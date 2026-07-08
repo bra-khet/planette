@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Route canonical importer results through the existing state/store mutation path.**
+**This sprint: Add the pure QR export payload generator contract.**
 
-Scope strictly limited to the state/store bridge for already-canonical `ImportedProfile` records. No QR generation/decoding, importer UI, channel adapters, tooltip system, settings, or window polish in this sprint.
+Scope strictly limited to `qr-generator.ts` payload serialization around `MyProfile` that round-trips through `importProfile()`. No QR image styling/decoding, importer UI, channel adapters, tooltip system, settings, or window polish in this sprint.
 
 ---
 
@@ -120,6 +120,17 @@ Scope strictly limited to the state/store bridge for already-canonical `Imported
 - Verification: `npm run test:state`, `npm run test:importer`, `npm run test:profiles`, `npm run test:dots`, and `npm run build` passed.
 - Commit: `Sprint: Phase 3 importer-to-store bridge`.
 - Next clean slice: QR payload generator contract (`qr-generator.ts` payload serialization that round-trips through `importProfile()`), before QR styling/image/channel adapters.
+
+## Session: 2026-07-08 — Phase 3 QR Payload Generator Contract
+- User committed the importer-to-store bridge after the previous session hit the usage-limit approval cutoff; latest git log confirmed `Sprint: Phase 3 importer-to-store bridge` is on `main`.
+- Refreshed `TODO.md`, `claude-progress.md`, the roadmap, and architecture docs; hardening backlog ranked the QR payload generator contract as the next clean Phase 3 import/export slice.
+- Added `src/import-export/qr-generator.ts` with `createProfileExportPayload(profile, { now })` and `ProfileExportError`.
+- The generator validates and trims `MyProfile`, emits compact single-line JSON, stamps a fresh `exportedAt`, omits spoofed/import-only fields by construction, and stays independent of QR image libraries, UI, Tauri, and storage.
+- Added `src/import-export/qr-generator.test.ts` and `scripts/test-qr-generator.mjs`; exposed as `npm run test:qr`.
+- Baseline verification before the slice: `npm run test:state` and `npm run test:importer` passed.
+- Sprint verification after implementation: `npm run test:qr`, `npm run test:importer`, `npm run test:state`, `git diff --check`, and `npm run build` passed.
+- Commit: `Sprint: Phase 3 QR payload generator contract`.
+- Next clean slice: QR image styling/preview using the payload generator, or minimal raw JSON import UI through `importProfile()` + `addImportedProfile()`.
 
 ---
 

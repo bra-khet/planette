@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** Phase 3 importer-to-store bridge complete; QR payload generator next
+**Status:** Phase 3 QR payload generator contract complete; QR image export/preview next
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Route canonical importer results through the existing state/store mutation path.
+This sprint: Add the pure QR export payload generator contract.
 
-Do not add QR generation/decoding, importer UI, channel adapters, tooltips, settings, or window polish in this exchange.
+Do not add QR image styling/decoding, importer UI, channel adapters, tooltips, settings, or window polish in this exchange.
 
 ---
 
@@ -59,6 +59,7 @@ Do not add QR generation/decoding, importer UI, channel adapters, tooltips, sett
 - [x] Stable deterministic content id + source/importedAt provenance
 - [x] Focused importer tests (`npm run test:importer`)
 - [x] Importer-to-store/state bridge (`ProfilesStateController.addImportedProfile()`)
+- [x] QR export payload generator contract (`src/import-export/qr-generator.ts`)
 - [ ] qr-code-styling for export with center icon
 - [ ] QR preview + multiple export formats
 - [ ] Channel adapters for clipboard image, file/text, camera
@@ -86,6 +87,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:state`
 - `npm run test:dots`
 - `npm run test:importer`
+- `npm run test:qr`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

@@ -14,6 +14,7 @@
     "test:state": "node scripts/test-profile-state.mjs",
     "test:dots": "node scripts/test-friend-dots.mjs",
     "test:importer": "node scripts/test-importer.mjs",
+    "test:qr": "node scripts/test-qr-generator.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

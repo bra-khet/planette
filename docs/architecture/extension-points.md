@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.9 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 importer-to-store bridge)
+**Version:** v1.10 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 QR payload generator contract)
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/dev-workspace/v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -34,12 +34,12 @@
 ## Import / export — v1
 
 - **Unified entry:** `src/import-export/importer.ts` — `importProfile(input: Blob | string, source: ImportSource, options?)` is as-built for raw JSON/text schema validation.
-- **QR export:** `src/import-export/qr-generator.ts` — `qr-code-styling` wrapper, center icon from `myProfile.avatarIcon`.
+- **QR export:** `src/import-export/qr-generator.ts` — payload serialization is as-built via `createProfileExportPayload()`. The future `qr-code-styling` wrapper should embed this payload and optionally use `myProfile.avatarIcon` as the center icon.
 - **Persistence bridge:** successful imports are persisted by `ProfilesStateController.addImportedProfile(profile)`, which delegates to `ProfilesStore.upsertImported()`.
 - **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin planned adapters; they should produce `Blob`/`string`, delegate to `importer.ts`, then call the state bridge.
 - **Sun↔globe?** N/A — importer and adapters must not touch `GlobeScene` directly; state snapshots already refresh globe dots.
-- **Sync points:** QR payload schema ↔ `types.ts` ↔ importer validation/hash algorithm ↔ store bridge; record `source` + `importedAt` on every path.
-- **Gotcha:** Importer currently ignores spoofed `id/source/importedAt` from payloads and derives provenance from the caller; keep that boundary when adding QR decode or store writes.
+- **Sync points:** QR payload schema ↔ `types.ts` ↔ exporter validation ↔ importer validation/hash algorithm ↔ store bridge; record `source` + `importedAt` on every import path.
+- **Gotcha:** Exporter emits only `MyProfile` fields plus `exportedAt`; importer ignores spoofed `id/source/importedAt` from payloads and derives provenance from the caller. Keep that boundary when adding QR decode or store writes.
 
 ## UI surfaces — v1
 
@@ -74,8 +74,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.9.
+Extension points: docs/architecture/extension-points.md v1.10.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 3: importer schema gate + addImportedProfile state bridge are real; QR payload generator is next.
+Phase 3: importer schema gate + addImportedProfile state bridge + QR payload generator are real; QR image styling/preview is next.
 ```

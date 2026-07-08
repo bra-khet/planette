@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 3 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, and the importer-to-store state bridge are as-built. QR payload export, channel adapters, and tray are next.
+**Current phase:** v0 Phase 3 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, the importer-to-store state bridge, and the pure QR export payload generator are as-built. QR image styling/preview, channel adapters, and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -41,7 +41,7 @@ src/
 ├── globe/           GlobeScene.ts + DayNightShader.ts + friend-dots.ts (as-built)
 ├── time/            sun-position.ts (as-built)
 ├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
-├── import-export/   importer.ts (as-built schema gate); qr-generator, clipboard, camera-scan (planned)
+├── import-export/   importer.ts + qr-generator.ts (as-built schema/payload contracts); clipboard, camera-scan (planned)
 ├── ui/              ProfilePanel.ts (as-built); more panels/modals planned
 ├── state/           store.ts (as-built profile + imported-profile state bridge)
 └── main.ts          bootstrap
@@ -73,4 +73,5 @@ docs/
 - `npm run test:state` — profile UI state bridge
 - `npm run test:dots` — additive globe friend-dot markers
 - `npm run test:importer` — raw JSON/text import schema gate
+- `npm run test:qr` — QR export payload contract round-tripping through importer
 - Prefer project tooling; avoid bare `python` in Codex workspaces per global rules.
