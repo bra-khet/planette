@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the Phase 2 `ProfilesStore` persistence contract with adapter-backed JSON tests.**
+**This sprint: Wire the Phase 2 Tauri app-data filesystem adapter and scoped permissions for `profiles.json`.**
 
-Scope strictly limited to the Phase 2 store-contract foundation. No UI forms, Tauri fs wiring, globe dots, QR/import code, or window polish in this sprint.
+Scope strictly limited to the Phase 2 durable-storage wiring. No UI forms, import flows, globe dots, settings, or window polish in this sprint.
 
 ---
 
@@ -64,6 +64,15 @@ Scope strictly limited to the Phase 2 store-contract foundation. No UI forms, Ta
 - Added `src/friends/profiles-store.test.ts` and `scripts/test-profiles-store.mjs`; exposed as `npm run test:profiles`.
 - Accepted ADR-0002 in practice: JSON-first storage for v0, with the adapter seam preserved for Tauri fs now and SQLite later if needed.
 - Next slice: implement the Tauri app-data fs adapter/capability wiring for `profiles.json`, then start the profile editor/manual friend UI.
+
+## Session: 2026-07-08 — Phase 2 Tauri Profiles Storage Wiring
+- Added `src/friends/tauri-profiles-storage.ts`, a Tauri fs adapter for the existing `ProfilesStore` contract.
+- The adapter reads/writes `profiles.json` relative to `BaseDirectory.AppData`, maps missing files to `null`, creates the app-data directory before writes, and exposes `createTauriProfilesStore()`.
+- Added `src/friends/tauri-profiles-storage.test.ts` and `scripts/test-tauri-profiles-storage.mjs`; exposed as `npm run test:profiles-fs`.
+- Installed `@tauri-apps/plugin-fs` and `tauri-plugin-fs`; registered the Rust plugin in `src-tauri/src/lib.rs`.
+- Scoped `src-tauri/capabilities/default.json` to `fs:allow-read-text-file`, `fs:allow-write-text-file`, `fs:allow-mkdir`, and `fs:scope` for app-data `profiles.json`.
+- Verification included TypeScript adapter tests and `cargo check` after fetching `tauri-plugin-fs v2.5.1`.
+- Next slice: start the Phase 2 UI/state bridge for My Profile editing and manual friend entry.
 
 ---
 

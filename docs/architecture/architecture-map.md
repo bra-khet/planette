@@ -1,6 +1,6 @@
 # Architecture Map — planette
 
-**Version:** v2.0 · **Reflects branch/tag:** `main` (Phase 2 ProfilesStore contract landed) · **Updated:** 2026-07-08  
+**Version:** v2.1 · **Reflects branch/tag:** `main` (Phase 2 Tauri profiles storage wiring landed) · **Updated:** 2026-07-08  
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/planette-v0-initialization-roadmap.md`.  
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
@@ -11,6 +11,7 @@
 - `v1.2` (2026-07-08) — `GlobeScene` now consumes `getSunState()` through `DayNightShader`; procedural terminator renders in dev.
 - `v1.3` (2026-07-08) — Phase 2 friend domain/status foundation landed: shared profile types and `SunState`-driven day/night/twilight status helpers.
 - `v2.0` (2026-07-08) — Phase 2 persistence boundary landed: adapter-backed `ProfilesStore` defines `load()`, `save()`, and `upsertImported()` before Tauri fs wiring.
+- `v2.1` (2026-07-08) — Phase 2 durable storage wiring landed: `tauri-profiles-storage.ts`, fs plugin registration, and scoped app-data permissions.
 
 > Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
 
@@ -24,7 +25,7 @@ A **Tauri v2** desktop widget (Windows primary) showing a small, frameless 3D gl
 
 **Glance → Share → Import** — run the widget, see global illumination, export your profile as QR, import others' profiles so their dots appear.
 
-**Current as-built (Phase 2 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Shared friend/profile types, pure day/night/twilight status helpers, and the adapter-backed `ProfilesStore` contract now exist in `src/friends/`. Tauri fs app-data wiring, UI forms, globe dots, QR, and tray are **not yet implemented**.
+**Current as-built (Phase 2 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Shared friend/profile types, pure day/night/twilight status helpers, the adapter-backed `ProfilesStore` contract, and Tauri app-data `profiles.json` wiring now exist in `src/friends/`. UI forms, globe dots, QR, and tray are **not yet implemented**.
 
 ---
 
@@ -35,11 +36,11 @@ Unlike a multi-CSP browser extension, planette has **two runtime layers** plus t
 | Layer | Runtime | Responsibility | Key entry |
 |-------|---------|----------------|-----------|
 | **WebView (frontend)** | Vite + TypeScript in Tauri window | Globe render, UI, sun calc, import/export logic, state | `src/main.ts`, `index.html` |
-| **Rust shell** | Tauri v2 host | Window config, future fs/clipboard/tray/camera permissions | `src-tauri/src/lib.rs`, `tauri.conf.json` |
-| **Local app data** | OS filesystem (via Tauri fs plugin, Phase 2+) | `profiles.json` persistence | `src/friends/profiles-store.ts` *(adapter contract as-built; Tauri fs adapter planned)* |
+| **Rust shell** | Tauri v2 host | Window config, fs plugin host, future clipboard/tray/camera permissions | `src-tauri/src/lib.rs`, `tauri.conf.json` |
+| **Local app data** | OS filesystem via Tauri fs plugin | `profiles.json` persistence | `src/friends/profiles-store.ts` + `src/friends/tauri-profiles-storage.ts` |
 | **Peer artifacts** | Out-of-process (QR PNG, JSON text, clipboard) | Profile sharing primitive; no live sync in v0 | `src/import-export/*` *(planned)* |
 
-**Capability boundary:** permissions live in `src-tauri/capabilities/default.json`. Phase 0 grants `core:default`, `core:window:default`, `opener:default` only. Fs and clipboard permissions are staged for Phase 2–3 per roadmap.
+**Capability boundary:** permissions live in `src-tauri/capabilities/default.json`. Phase 2 grants app-data `profiles.json` fs read/write/mkdir scope. Clipboard permissions remain staged for Phase 3 per roadmap.
 
 **Window config source of truth:** `src-tauri/tauri.conf.json` — 320×320 frameless widget (`decorations: false`), resizable, `alwaysOnTop` toggle-ready.
 
@@ -60,6 +61,7 @@ flowchart TD
         Time[time/sun-position]
         Friends[friends/types + status]
         Store[friends/profiles-store]
+        TauriStore[friends/tauri-profiles-storage]
         Import[import-export/* — planned]
         UI[ui/* — planned]
         State[state/store — planned]
@@ -67,6 +69,7 @@ flowchart TD
         Time --> Globe
         Globe --> Shader
         Time --> Friends
+        TauriStore --> Store
         Store --> Friends
         Friends --> Globe
         Import --> Friends
@@ -80,7 +83,7 @@ flowchart TD
     end
 
     subgraph OS["OS / peer"]
-        FS[(app data dir / profiles.json — Tauri adapter planned)]
+        FS[(app data dir / profiles.json)]
         Clip[clipboard]
         Cam[camera — planned]
         QR[QR PNG / JSON files]
@@ -195,14 +198,14 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 | Datum | Holder | Writer | Reader(s) | Status |
 |-------|--------|--------|-----------|--------|
-| `myProfile` | `ProfilesDocument`; durable target `profiles.json` | `ProfilesStore` | UI editor, QR export | Store contract as-built; Tauri fs adapter planned |
-| `imported[]` | `ProfilesDocument`; durable target `profiles.json` | `ProfilesStore` (via importer/manual add) | Friends list, globe dots | Store contract as-built; Tauri fs adapter planned |
+| `myProfile` | `profiles.json` in Tauri app data | `ProfilesStore` through `tauri-profiles-storage.ts` | UI editor, QR export | Durable storage as-built; UI planned |
+| `imported[]` | `profiles.json` in Tauri app data | `ProfilesStore` (via importer/manual add) through `tauri-profiles-storage.ts` | Friends list, globe dots | Durable storage as-built; UI/import planned |
 | App settings (window, auto-rotate) | `settings.json` or section in profiles | `state/store` | UI, `GlobeScene` | Planned |
 | Sun vector cache | In-memory | `GlobeScene` refresh loop via `sun-position`; callers pass `SunState` to status helpers | Globe shader and friend status | **As-built** |
 | Debug handle | `window.__planetteGlobe` | `main.ts` | DevTools only | **As-built** |
 
 - **Invariant:** *One writer per persisted datum; `ProfilesStore` is the only module that writes `profiles.json`.* — roadmap I3/I7.
-- **Phase 2:** `ProfilesStore` owns profile-document reads/writes through an injected text adapter; the concrete Tauri fs adapter is still planned.
+- **Phase 2:** `ProfilesStore` owns profile-document reads/writes through an injected text adapter; `tauri-profiles-storage.ts` is the concrete Tauri fs adapter for app-data `profiles.json`.
 
 ---
 
@@ -273,6 +276,16 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 *Map prediction:* **Matches code.** Verified by `npm run test:profiles`.
 
+### Trace F — Phase 2 as-built: Tauri app-data persistence
+
+1. UI/state code will call `createTauriProfilesStore()` from `src/friends/tauri-profiles-storage.ts`.
+2. That factory wraps `ProfilesStore` with an adapter backed by `@tauri-apps/plugin-fs`.
+3. Reads call `readTextFile('profiles.json', { baseDir: BaseDirectory.AppData })`; missing files return `null` so `ProfilesStore.load()` produces the empty document.
+4. Writes call `mkdir('', { baseDir: BaseDirectory.AppData, recursive: true })` before `writeTextFile('profiles.json', value, { baseDir: BaseDirectory.AppData })`.
+5. Rust hosts the fs plugin via `tauri_plugin_fs::init()` and the default capability scopes access to app-data `profiles.json`.
+
+*Map prediction:* **Matches code.** Verified by `npm run test:profiles-fs` and `cargo check`.
+
 ---
 
 ## 7. Confidence ledger (Phase 2)
@@ -283,14 +296,13 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | Globe render loop | **High** | `GlobeScene.ts` complete; resize + dispose paths present |
 | Module skeleton | **High** | Roadmap §9 folders exist with `.gitkeep` |
 | Sun calc ↔ lighting | **High** | `src/time/sun-position.ts` and `src/globe/DayNightShader.ts` are tested; `GlobeScene` now refreshes shader uniforms from `getSunState()` |
-| Friends / persistence | **Med** | Friend types, status helpers, and adapter-backed `ProfilesStore` exist with tests; Tauri fs adapter is still planned |
+| Friends / persistence | **Med/High** | Friend types, status helpers, `ProfilesStore`, and Tauri app-data adapter exist with tests; UI write-through is still planned |
 | Import/export | **Low** | No implementation; QR libs not in `package.json` |
 | State / UI layer | **Low** | `src/ui/`, `src/state/` empty |
 | Rust IPC surface | **Med** | Only `opener` plugin; fs/clipboard/tray deferred |
 
 **Open questions / low-confidence → ADR stubs:**
 
-- Tauri fs adapter/capability shape for `profiles.json` → next Phase 2 slice
 - Frontend state: vanilla event bus vs Zustand → *no ADR yet; decide in Phase 2*
 
 **Self-critique (explicit):**
@@ -319,11 +331,11 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ```
 architecture-hardening resume.
-Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v2.0.
-Phase: 2 in progress — friend/profile types, SunState-driven status helpers, and ProfilesStore contract landed.
-Layers: WebView (src/) ↔ Rust shell (src-tauri/) ↔ ProfilesStore/profiles.json adapter planned ↔ QR/JSON peers.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v2.1.
+Phase: 2 in progress — friend/profile types, status helpers, ProfilesStore, and Tauri profiles fs adapter landed.
+Layers: WebView (src/) ↔ Rust shell/fs plugin (src-tauri/) ↔ app-data profiles.json ↔ QR/JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.
-As-built: globe lighting + src/friends/types.ts + src/friends/status.ts + src/friends/profiles-store.ts.
-Top open questions: Tauri fs adapter/capability shape; vanilla state store vs Zustand.
+As-built: globe lighting + src/friends/types.ts + src/friends/status.ts + src/friends/profiles-store.ts + src/friends/tauri-profiles-storage.ts.
+Top open questions: vanilla state store vs Zustand; profile editor/manual friend UI shape.
 Read docs/architecture/architecture-map.md then docs/planette-v0-initialization-roadmap.md §7–9.
 ```

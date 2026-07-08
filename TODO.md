@@ -8,9 +8,9 @@
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add the Phase 2 `ProfilesStore` persistence contract with adapter-backed JSON tests. Do not add UI forms, Tauri fs wiring, globe dots, QR/import code, or window polish in this exchange.
+This sprint: Wire the Phase 2 Tauri app-data filesystem adapter and scoped permissions for `profiles.json`. Do not add UI forms, import flows, globe dots, settings, or window polish in this exchange.
 
-Do not expand beyond this Phase 2 store-contract foundation.
+Do not expand beyond this Phase 2 durable-storage wiring.
 
 ---
 
@@ -45,7 +45,8 @@ Do not expand beyond this Phase 2 store-contract foundation.
 - [x] Focused friend status tests (`npm run test:friends`)
 - [x] ProfilesStore JSON contract with injected storage adapter (`src/friends/profiles-store.ts`)
 - [x] Focused profiles store tests (`npm run test:profiles`)
-- [ ] Tauri fs adapter + app-data `profiles.json` wiring
+- [x] Tauri fs adapter + app-data `profiles.json` wiring (`src/friends/tauri-profiles-storage.ts`)
+- [x] Focused Tauri profiles adapter tests (`npm run test:profiles-fs`)
 - My Profile editor
 - Manual add friend
 - Render dots on globe + status
@@ -75,6 +76,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:globe`
 - `npm run test:friends`
 - `npm run test:profiles`
+- `npm run test:profiles-fs`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

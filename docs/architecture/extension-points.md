@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.3 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 ProfilesStore contract landed)  
+**Version:** v1.4 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 Tauri profiles storage wiring landed)  
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/planette-v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -25,7 +25,7 @@
 
 ## Friends & persistence — v1
 
-- **CRUD / load / save:** `src/friends/profiles-store.ts` — adapter-backed `ProfilesStore` contract is as-built; Tauri app-data fs adapter for `profiles.json` is planned next.
+- **CRUD / load / save:** `src/friends/profiles-store.ts` — adapter-backed `ProfilesStore` contract is as-built; `src/friends/tauri-profiles-storage.ts` writes `profiles.json` in Tauri app data.
 - **Types:** `src/friends/types.ts` — `ProfileLocation`, `MyProfile`, `ImportedProfile`; schema changes bump this file first.
 - **Status derivation:** `src/friends/status.ts` — reads `SunState` + profile lat/lon; returns day/twilight/night labels for UI and dot color.
 - **Sync points:** type shape ↔ importer validation ↔ QR JSON payload ↔ globe dot renderer.
@@ -51,7 +51,7 @@
 ## Tauri / OS integration — v1
 
 - **Window behavior:** `src-tauri/tauri.conf.json` + future Rust commands for always-on-top, tray, minimize-on-close.
-- **Permissions:** `src-tauri/capabilities/default.json` — add `fs`, `clipboard` scopes when modules land (Phase 2–3).
+- **Permissions:** `src-tauri/capabilities/default.json` — fs read/write/mkdir scopes for app-data `profiles.json` are as-built; clipboard scopes remain Phase 3.
 - **Plugins:** register in `src-tauri/src/lib.rs`; expose minimal command surface — prefer TS business logic in WebView.
 - **Sync points:** capability identifier ↔ Rust plugin init ↔ `@tauri-apps/api` imports in TS adapters.
 - **Gotcha:** Do not put profile JSON parsing in Rust; keeps I3 module boundary clean.
@@ -73,8 +73,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.3.
+Extension points: docs/architecture/extension-points.md v1.4.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 2: friend types/status and ProfilesStore contract are real; Tauri fs adapter/import/UI/state remain planned.
+Phase 2: friend types/status, ProfilesStore contract, and Tauri profiles fs adapter are real; import/UI/state remain planned.
 ```

@@ -12,15 +12,15 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 2 in progress — sun-driven globe, friend profile/status domain, and adapter-backed `ProfilesStore` contract are as-built. Tauri fs adapter, UI forms, globe dots, import/export, and tray are next.
+**Current phase:** v0 Phase 2 in progress — sun-driven globe, friend profile/status domain, adapter-backed `ProfilesStore`, and Tauri app-data `profiles.json` adapter are as-built. UI forms, globe dots, import/export, and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
 | Layer | Runtime | Responsibility | Key entry |
 |-------|---------|----------------|-----------|
 | **WebView** | Vite + TS | Globe, UI, sun calc, import logic | `src/main.ts`, `src/globe/GlobeScene.ts` |
-| **Rust shell** | Tauri v2 | Window, plugins (fs/clipboard/tray staged) | `src-tauri/src/lib.rs` |
-| **App data** | Filesystem | `profiles.json` (Phase 2+) | `src/friends/profiles-store.ts` *(planned)* |
+| **Rust shell** | Tauri v2 | Window, fs plugin, plugins for clipboard/tray staged | `src-tauri/src/lib.rs` |
+| **App data** | Filesystem | `profiles.json` (Phase 2+) | `src/friends/profiles-store.ts`, `src/friends/tauri-profiles-storage.ts` |
 | **Peer artifacts** | QR / JSON / clipboard | Sharing primitive | `src/import-export/*` *(planned)* |
 
 Capabilities: `src-tauri/capabilities/default.json`. Window: `tauri.conf.json` (320×320, frameless).
@@ -40,7 +40,7 @@ First-class concerns for planette (this skill was migrated from a browser-extens
 src/
 ├── globe/           GlobeScene.ts + DayNightShader.ts (as-built); friend-dots (planned)
 ├── time/            sun-position.ts (as-built)
-├── friends/         types.ts, status.ts, profiles-store.ts (as-built)
+├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
 ├── import-export/   qr-generator, importer, clipboard, camera-scan (planned)
 ├── ui/              panels, modals (planned)
 ├── state/           lightweight store (planned)
@@ -69,4 +69,5 @@ docs/
 - `npm run tauri dev` — requires Rust/cargo in PATH
 - `npm run build` — `tsc && vite build`
 - `npm run test:profiles` — adapter-backed profile document store
+- `npm run test:profiles-fs` — Tauri app-data profiles adapter
 - Prefer project tooling; avoid bare `python` in Codex workspaces per global rules.

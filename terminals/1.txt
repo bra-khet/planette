@@ -1,0 +1,7 @@
+---
+pid: 58292
+cwd: "C:\Users\robin\claude-code\planette"
+command: "npx tauri dev 2>&1"
+started_at: 2026-07-08T15:27:55.993Z
+running_for_ms: 12549998 
+---

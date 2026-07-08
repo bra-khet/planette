@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.4 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 ProfilesStore contract landed)
+**Version:** v1.5 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 Tauri profiles storage wiring landed)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -14,7 +14,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
 | 1 | **GlobeScene lifecycle on window hide** | Widget runs long-lived (roadmap §10 perf); render loop always runs while page is visible to JS | I6 — low CPU when idle | Pause rAF on `document.visibilitychange` / Tauri focus events; resume on focus | `GlobeScene.ts`, `main.ts` | DevTools performance: no rAF when minimized | **Not** full tray integration or process-level suspend — frontend pause only |
 | 2 | **Importer schema gate** | Invariant I5 untested; QR round-trip is Phase 3 deliverable | I5 — canonical import shape | `importer.ts` with `zod` or hand-rolled validator + content-hash `id`; reject partial profiles with explicit error type | `import-export/`, `friends/types.ts` | Fixture tests: valid QR JSON, corrupt JSON, duplicate import | **Not** camera pipeline, clipboard adapter, or qr-code-styling — parser + dedup only |
-| 3 | **Tauri capability staging checklist** | Med confidence on IPC; fs/clipboard not yet granted | I1 — local-first offline | Document ordered permission adds in `capabilities/default.json` with matching plugin entries in `lib.rs` | `src-tauri/` config only | `tauri dev` boots after each permission add | **Not** custom Rust commands for profile CRUD — keep logic in TS |
+| 3 | **Profile UI write-through smoke** | ProfilesStore and Tauri adapter exist; UI still planned | I3, I7 — UI must call store, not fs directly | Add My Profile/manual friend UI against `createTauriProfilesStore()` with a small state bridge | `ui/`, `state/`, `friends/` | Save profile, restart, load persisted JSON | **Not** importer, QR export, or custom Rust CRUD — UI only calls store APIs |
 
 ---
 
@@ -35,6 +35,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.2` (2026-07-08) — Sun-to-globe lighting integration completed; lifecycle pause is now the top active hardening item.
 - `v1.3` (2026-07-08) — Friend status foundation landed; ProfilesStore write-through remains the primary Phase 2 hardening target.
 - `v1.4` (2026-07-08) — ProfilesStore write-through contract landed with adapter-backed JSON tests; Tauri fs adapter remains a separate wiring slice.
+- `v1.5` (2026-07-08) — Tauri profiles fs adapter and scoped capability wiring landed; next persistence risk is UI write-through.
 
 ## Completed hardening
 
@@ -43,14 +44,15 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Sun module wired into globe lighting | `GlobeScene` now refreshes `DayNightShader` from `getSunState()`; verified by `npm run test:globe`, visual browser smoke, and `npm run tauri dev` smoke. |
 | Friend status consumes shared SunState | `friends/status.ts` derives day/twilight/night from `SunState.direction`; verified by `npm run test:friends`. |
 | ProfilesStore write-through contract | `friends/profiles-store.ts` exposes `load()`, `save()`, and `upsertImported()` behind `ProfilesStorageAdapter`; verified by `npm run test:profiles`. |
+| Tauri profiles fs adapter + capability staging | `friends/tauri-profiles-storage.ts`, `src-tauri/src/lib.rs`, and `src-tauri/capabilities/default.json` wire app-data `profiles.json`; verified by `npm run test:profiles-fs` and `cargo check`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.4 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
-Next Phase 2 item: Tauri fs adapter/capability staging for ProfilesStore, then importer schema gate.
+Hardening backlog v1.5 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Next Phase 2 item: profile UI write-through to createTauriProfilesStore(), then importer schema gate.
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.
 ```

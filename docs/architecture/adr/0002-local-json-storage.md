@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-07-08
-- **Reflects branch/tag:** `main` (Phase 2 ProfilesStore contract landed)
+- **Reflects branch/tag:** `main` (Phase 2 Tauri profiles storage wiring landed)
 - **Deciders:** Architecture init session; Phase 2 ProfilesStore implementation session
 
 ## Context
@@ -32,7 +32,7 @@ Use a single JSON document for v0 profile persistence, accessed through `Profile
 
 - **Positive:** Phase 2 can ship fast with a Tauri fs adapter only.
 - **Negative / accepted cost:** Full-file save races if UI spams writes — mitigate with debounced save in store, not a DB.
-- **Follow-ups:** Add the Tauri fs adapter and matching capability scope for app-data `profiles.json`.
+- **Follow-ups:** Connect the profile editor and manual friend UI to `createTauriProfilesStore()`.
 
 ## References
 
