@@ -4,7 +4,7 @@
 **Date:** 2026-07-08  
 **Baseline:** Fresh Tauri + Vite + TypeScript scaffold  
 **Tentative product name:** planette (little planet desktop buddy)  
-**Owner:** Luke (LRahbREAL)  
+**Owner:** bra-khet    
 **Repo:** Initialized on GitHub (mostly-empty README)  
 
 **This file wins for:** v0 scope, architecture, modular structure, phased roadmap to alpha/beta MVP, tech choices, invariants, and initialization steps. It is the founding living document for the project.

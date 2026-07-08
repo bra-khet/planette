@@ -1,7 +1,7 @@
 # claude-progress — planette
 
 **Initialized:** 2026-07-08  
-**Owner / Primary:** Luke (LRahbREAL)  
+**Owner / Primary:** bra-khet  
 **Current phase:** v0 Phase 1 (Core Globe + Real-time Illumination) — **IN PROGRESS**  
 **Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 

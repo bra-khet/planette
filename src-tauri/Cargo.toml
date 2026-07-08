@@ -2,7 +2,7 @@
 name = "planette"
 version = "0.0.1"
 description = "planette — little planet desktop buddy (v0 MVP)"
-authors = ["Luke (LRahbREAL)"]
+authors = ["bra-khet"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
