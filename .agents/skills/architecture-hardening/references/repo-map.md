@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 3 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, the importer-to-store state bridge, and the pure QR export payload generator are as-built. QR image styling/preview, channel adapters, and tray are next.
+**Current phase:** v0 Phase 3 in progress — sun-driven globe with drag rotation, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, the importer-to-store state bridge, and the pure QR export payload generator are as-built. QR image styling/preview, channel adapters, and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -38,7 +38,7 @@ First-class concerns for planette (this skill was migrated from a browser-extens
 
 ```
 src/
-├── globe/           GlobeScene.ts + DayNightShader.ts + friend-dots.ts (as-built)
+├── globe/           GlobeScene.ts + DayNightShader.ts + friend-dots.ts + globe-drag-controls.ts (as-built)
 ├── time/            sun-position.ts (as-built)
 ├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
 ├── import-export/   importer.ts + qr-generator.ts (as-built schema/payload contracts); clipboard, camera-scan (planned)

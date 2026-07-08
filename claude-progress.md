@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the pure QR export payload generator contract.**
+**This sprint: Fix globe click-drag rotation.**
 
-Scope strictly limited to `qr-generator.ts` payload serialization around `MyProfile` that round-trips through `importProfile()`. No QR image styling/decoding, importer UI, channel adapters, tooltip system, settings, or window polish in this sprint.
+Scope strictly limited to the canvas pointer-drag path for rotating the existing globe root. No QR image styling/decoding, importer UI, channel adapters, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
 
 ---
 
@@ -131,6 +131,16 @@ Scope strictly limited to `qr-generator.ts` payload serialization around `MyProf
 - Sprint verification after implementation: `npm run test:qr`, `npm run test:importer`, `npm run test:state`, `git diff --check`, and `npm run build` passed.
 - Commit: `Sprint: Phase 3 QR payload generator contract`.
 - Next clean slice: QR image styling/preview using the payload generator, or minimal raw JSON import UI through `importProfile()` + `addImportedProfile()`.
+
+## Session: 2026-07-08 — BUG FIX: Globe Drag Rotation
+- User QA finding: the canvas showed the click/drag cursor but dragging did not rotate the globe.
+- Root cause: `src/styles.css` advertised `cursor: grab`, but `GlobeScene` had no pointer/mouse drag controls; the code comment still said drag controls had not landed.
+- Added `src/globe/globe-drag-controls.ts`, a small pointer controller that captures primary drags, applies pointer deltas to the existing globe root rotation, clamps vertical rotation, and disposes its listeners.
+- Wired `GlobeScene` to create/dispose `GlobeDragControls` against the same globe root used by auto-rotation and friend-dot anchoring.
+- Added `src/globe/globe-drag-controls.test.ts` and folded it into `npm run test:globe`; the test was red before implementation because the controls module did not exist, then green after the fix.
+- Updated canvas CSS with `touch-action: none` so pointer drags reach the control layer.
+- Verification: `npm run test:globe`, `npm run test:dots`, `git diff --check`, and `npm run build` passed.
+- Commit: `Sprint: Fix globe drag rotation`.
 
 ---
 

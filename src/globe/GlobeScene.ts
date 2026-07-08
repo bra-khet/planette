@@ -17,6 +17,7 @@ import {
   disposeFriendDotsGroup,
   syncFriendDotsGroup,
 } from './friend-dots.js';
+import { GlobeDragControls } from './globe-drag-controls.js';
 import type { ImportedProfile } from '../friends/types.js';
 import { getSunState, type SunState } from '../time/sun-position.js';
 
@@ -34,6 +35,7 @@ export class GlobeScene {
   private globe: THREE.Mesh;
   private globeMaterial: THREE.ShaderMaterial;
   private friendDotsGroup: THREE.Group;
+  private dragControls: GlobeDragControls;
   private importedProfiles: ImportedProfile[] = [];
   private animationId: number | null = null;
   private autoRotateSpeed: number;
@@ -83,6 +85,11 @@ export class GlobeScene {
     // Fix: Parent friend dots to the rotating globe mesh instead of the scene so dots stay glued to longitude/latitude.
     // Sync: Keep src/globe/friend-dots.ts createFriendDotsGroup(parent) anchoring contract aligned.
     this.friendDotsGroup = createFriendDotsGroup(this.globe);
+
+    // BUG FIX: Globe drag rotation
+    // Fix: Wire pointer-drag controls to the same globe root that auto-rotation and friend-dot anchoring use.
+    // Sync: Keep src/globe/globe-drag-controls.ts and #globe-canvas cursor/touch-action styles aligned.
+    this.dragControls = new GlobeDragControls(canvas, this.globe);
 
     this.refreshSunState(true);
 
@@ -155,6 +162,10 @@ export class GlobeScene {
 
   dispose() {
     this.stop();
+    // BUG FIX: Globe drag rotation
+    // Fix: Dispose pointer listeners with the WebGL scene so closed/recreated widgets do not keep stale drag handlers.
+    // Sync: Keep src/globe/globe-drag-controls.ts listener registrations aligned.
+    this.dragControls.dispose();
     disposeFriendDotsGroup(this.friendDotsGroup);
     this.friendDotsGroup.removeFromParent();
     this.globe.geometry.dispose();

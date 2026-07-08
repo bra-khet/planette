@@ -1,14 +1,12 @@
-// CHANGED: Add a focused compile-and-run harness for globe day/night shader tests.
-// WHY: The Phase 1 renderer slice needs test coverage without introducing a test runner.
+// CHANGED: Add a focused compile-and-run harness for globe renderer tests.
+// WHY: Globe rendering and controls need coverage without introducing a test runner.
 
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const outDir = join('.tmp', 'day-night-shader-tests');
-const tscBin = process.platform === 'win32'
-  ? join('node_modules', '.bin', 'tsc.cmd')
-  : join('node_modules', '.bin', 'tsc');
+const outDir = join('.tmp', 'globe-tests');
+const tscBin = join('node_modules', 'typescript', 'bin', 'tsc');
 
 rmSync(outDir, { recursive: true, force: true });
 
@@ -28,25 +26,30 @@ const compileArgs = [
   '--rootDir',
   'src',
   'src/globe/DayNightShader.test.ts',
+  'src/globe/globe-drag-controls.test.ts',
 ];
 
-const compile = spawnSync(tscBin, compileArgs, {
+const compile = spawnSync(process.execPath, [tscBin, ...compileArgs], {
   cwd: process.cwd(),
   stdio: 'inherit',
-  shell: process.platform === 'win32',
 });
 
 if (compile.status !== 0) {
   process.exit(compile.status ?? 1);
 }
 
-const test = spawnSync(
-  process.execPath,
-  [join(outDir, 'globe', 'DayNightShader.test.js')],
-  {
+const testFiles = [
+  join(outDir, 'globe', 'DayNightShader.test.js'),
+  join(outDir, 'globe', 'globe-drag-controls.test.js'),
+];
+
+for (const testFile of testFiles) {
+  const test = spawnSync(process.execPath, [testFile], {
     cwd: process.cwd(),
     stdio: 'inherit',
-  }
-);
+  });
 
-process.exit(test.status ?? 1);
+  if (test.status !== 0) {
+    process.exit(test.status ?? 1);
+  }
+}

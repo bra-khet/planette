@@ -27,6 +27,10 @@ html, body, #app {
   width: 100%;
   height: 100%;
   background: #000;
+  /* BUG FIX: Globe drag rotation
+     Fix: Disable browser touch gestures on the canvas so pointer drags reach GlobeDragControls.
+     Sync: Keep src/globe/globe-drag-controls.ts pointer handlers aligned. */
+  touch-action: none;
   cursor: grab;
 }
 

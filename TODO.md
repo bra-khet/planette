@@ -2,13 +2,13 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** Phase 3 QR payload generator contract complete; QR image export/preview next
+**Status:** Globe drag rotation bug fixed; Phase 3 QR image export/preview next
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add the pure QR export payload generator contract.
+This sprint: Fix globe click-drag rotation.
 
 Do not add QR image styling/decoding, importer UI, channel adapters, tooltips, settings, or window polish in this exchange.
 
@@ -35,7 +35,8 @@ Do not add QR image styling/decoding, importer UI, channel adapters, tooltips, s
 - [x] Three.js globe shader/lighting driven by sun vector (`src/globe/DayNightShader.ts`)
 - [x] Add focused shader wiring coverage (`npm run test:globe`)
 - [x] Auto-update sun uniform loop in `GlobeScene`
-- [ ] (deferred) Controls (drag rotate, auto-rotate toggle, presets)
+- [x] Drag rotate controls (`src/globe/globe-drag-controls.ts`)
+- [ ] (deferred) Controls: auto-rotate toggle and presets
 - [ ] (deferred) Window polish: always-on-top toggle, tray icon + menu, minimize on close
 - Deliverable: Live day/night globe
 

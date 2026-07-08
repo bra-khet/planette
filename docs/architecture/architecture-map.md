@@ -1,6 +1,6 @@
 # Architecture Map — planette
 
-**Version:** v3.2 · **Reflects branch/tag:** `main` (Phase 3 QR payload generator contract) · **Updated:** 2026-07-08
+**Version:** v3.3 · **Reflects branch/tag:** `main` (globe drag rotation bug fix) · **Updated:** 2026-07-08
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/dev-workspace/v0-initialization-roadmap.md`.  
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
@@ -18,6 +18,7 @@
 - `v3.0` (2026-07-08) — Phase 3 import primitive added: `src/import-export/importer.ts` validates raw JSON/text payloads into canonical `ImportedProfile` records with stable content ids.
 - `v3.1` (2026-07-08) — Importer-to-store bridge landed: `ProfilesStateController.addImportedProfile()` routes canonical import results through the existing store writer.
 - `v3.2` (2026-07-08) — QR payload generator contract landed: `src/import-export/qr-generator.ts` serializes validated `MyProfile` payloads that round-trip through `importProfile()`.
+- `v3.3` (2026-07-08) — Globe drag rotation bug fixed: `src/globe/globe-drag-controls.ts` now applies pointer drags to the same globe root used by auto-rotation and friend-dot anchoring.
 
 > Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
 
@@ -31,7 +32,7 @@ A **Tauri v2** desktop widget (Windows primary) showing a small, frameless 3D gl
 
 **Glance → Share → Import** — run the widget, see global illumination, export your profile as QR, import others' profiles so their dots appear.
 
-**Current as-built (Phase 3 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Shared friend/profile types, status helpers, `ProfilesStore`, Tauri app-data `profiles.json` wiring, a vanilla profile/import state bridge, a compact profile/manual friend panel, additive status-colored globe friend dots, the raw JSON/text `importProfile()` schema gate, `ProfilesStateController.addImportedProfile()`, and the pure `createProfileExportPayload()` QR payload generator now exist. QR image styling/decoding, channel adapters, import UI, and tray are **not yet implemented**.
+**Current as-built (Phase 3 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`) and pointer drag rotation (`src/globe/globe-drag-controls.ts`). Shared friend/profile types, status helpers, `ProfilesStore`, Tauri app-data `profiles.json` wiring, a vanilla profile/import state bridge, a compact profile/manual friend panel, additive status-colored globe friend dots, the raw JSON/text `importProfile()` schema gate, `ProfilesStateController.addImportedProfile()`, and the pure `createProfileExportPayload()` QR payload generator now exist. QR image styling/decoding, channel adapters, import UI, and tray are **not yet implemented**.
 
 ---
 
@@ -63,6 +64,7 @@ flowchart TD
     subgraph WebView["WebView — src/"]
         Main[main.ts bootstrap]
         Globe[globe/GlobeScene]
+        Controls[globe/globe-drag-controls]
         Shader[globe/DayNightShader]
         Time[time/sun-position]
         Friends[friends/types + status]
@@ -76,6 +78,7 @@ flowchart TD
         Main --> UI
         Main --> State
         Main --> TauriStore
+        Globe --> Controls
         Time --> Globe
         Globe --> Shader
         Time --> Friends
@@ -202,8 +205,8 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 ### 4.2 Visual composition
 
 - **Layers (bottom → top):** globe base mesh (day/night textures + shader) → atmosphere/clouds *(Phase 4, optional)* → friend dots/sprites + labels → HUD overlay (`index.html` `#hud`).
-- **Invariant:** *Friend dots are additive overlays anchored in globe-local coordinates; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads `ImportedProfile[]` + `SunState` and builds marker meshes; `GlobeScene` parents the dot group to the rotating globe mesh; lighting still reads the sun module only (roadmap invariant I4).
-- **Phase 2 as-built:** Single `SphereGeometry` mesh with procedural day/night shader, twilight band, subtle guide lines, and small additive friend-dot meshes. No textures, atmosphere mesh, hover labels, or tooltip system yet.
+- **Invariant:** *Friend dots are additive overlays anchored in globe-local coordinates; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads `ImportedProfile[]` + `SunState` and builds marker meshes; `GlobeScene` parents the dot group to the rotating globe mesh; `globe-drag-controls.ts` rotates that same root; lighting still reads the sun module only (roadmap invariant I4).
+- **Phase 2/3 as-built:** Single `SphereGeometry` mesh with procedural day/night shader, twilight band, subtle guide lines, pointer drag rotation, and small additive friend-dot meshes. No textures, atmosphere mesh, hover labels, or tooltip system yet.
 
 ### 4.3 Import/export contracts
 
@@ -234,7 +237,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | I1 | Core features work offline; no backend in v0 | State | Roadmap §7; no network deps in `package.json` | **High** |
 | I2 | Approximate locations only; explicit export | Import/export | Roadmap §7; UI copy *(planned)* | **Med** — UI not built |
 | I3 | Globe module does not import QR or parse profiles | Composition | Module boundaries §9; `globe/` has no import-export imports | **High** — only `GlobeScene.ts` exists, clean |
-| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `friends/status.ts` and `friend-dots.ts` consume the same shape; tests cover both seams | **High** |
+| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `friends/status.ts` and `friend-dots.ts` consume the same shape; drag controls rotate the same globe root; tests cover these seams | **High** |
 | I5 | All export/import paths → canonical profile schema | Import/export | `importer.ts` schema gate + `qr-generator.ts` payload contract + state/store bridge tests; QR image/channel adapters planned | **Med** — raw JSON/text + export payload + store bridge done, full QR image round-trip pending |
 | I6 | Small frameless widget; tray-friendly close | Rust shell | `tauri.conf.json` decorations/size; tray *(planned Phase 1)* | **Med** — window ok, tray missing |
 | I7 | One directory per major concern | Modularity | `src/{globe,time,friends,import-export,ui,state}/` skeleton | **High** |
@@ -248,10 +251,11 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 1. `npm run tauri dev` → Vite serves `index.html` at `:1420` (`tauri.conf.json` `devUrl`).
 2. `main.ts` on `DOMContentLoaded` finds `#globe-canvas`, constructs `GlobeScene`.
 3. `GlobeScene` creates WebGL renderer, sphere mesh, starts `requestAnimationFrame` loop.
-4. User resizes window → `handleResize()` updates camera aspect + renderer size.
-5. `beforeunload` → `globe.dispose()` cleans GPU resources.
+4. User drags the canvas → `globe-drag-controls.ts` applies pointer deltas to the globe root rotation.
+5. User resizes window → `handleResize()` updates camera aspect + renderer size.
+6. `beforeunload` → `globe.dispose()` cleans GPU resources and drag listeners.
 
-*Map prediction:* **Matches code.** No persistence or Tauri commands on this path yet.
+*Map prediction:* **Matches code.** No persistence or Tauri commands on this path yet; drag control coverage lives in `npm run test:globe`.
 
 ### Trace B — Target v0: QR round-trip (planned, Phase 3)
 
@@ -364,6 +368,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 |-----------|------------|----------------|
 | Tauri window shell | **High** | `tauri.conf.json`, `capabilities/default.json`, `lib.rs` inspected; `npm run tauri dev` per TODO |
 | Globe render loop | **High** | `GlobeScene.ts` complete; resize + dispose paths present |
+| Globe drag controls | **High** | `globe-drag-controls.ts` handles pointer deltas, capture/release, and dispose; covered by `npm run test:globe` |
 | Module skeleton | **High** | Roadmap §9 folders exist with `.gitkeep` |
 | Sun calc ↔ lighting | **High** | `src/time/sun-position.ts` and `src/globe/DayNightShader.ts` are tested; `GlobeScene` now refreshes shader uniforms from `getSunState()` |
 | Friends / persistence | **High** | Friend types, status helpers, `ProfilesStore`, Tauri app-data adapter, profile UI write-through, and globe dots exist with focused tests |
@@ -401,11 +406,11 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ```
 architecture-hardening resume.
-Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v3.2.
-Phase: 3 in progress — importer schema gate + addImportedProfile state/store bridge + QR payload generator exist.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v3.3.
+Phase: 3 in progress — globe drag rotation + importer schema gate + addImportedProfile state/store bridge + QR payload generator exist.
 Layers: WebView (src/) ↔ Rust shell/fs plugin (src-tauri/) ↔ app-data profiles.json ↔ QR/JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.
-As-built: globe lighting + src/friends/* + state/ProfilePanel/addImportedProfile + friend-dots + importer.ts + qr-generator.ts.
+As-built: globe lighting + drag controls + src/friends/* + state/ProfilePanel/addImportedProfile + friend-dots + importer.ts + qr-generator.ts.
 Top open question: QR image styling/preview, then import UI/channel adapters.
 Read docs/architecture/architecture-map.md then docs/dev-workspace/v0-initialization-roadmap.md §7–9.
 ```
