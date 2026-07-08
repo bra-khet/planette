@@ -27,3 +27,4 @@ dist-ssr
 # User Specific
 .ignore/
 mcps/
+terminals/
