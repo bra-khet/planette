@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.7 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 friend dots landed)
+**Version:** v1.8 · **Updated:** 2026-07-08 · **Reflects:** `main` (friend-dot anchoring bug fixed)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -38,6 +38,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.5` (2026-07-08) — Tauri profiles fs adapter and scoped capability wiring landed; next persistence risk is UI write-through.
 - `v1.6` (2026-07-08) — Profile UI write-through landed; next Phase 2 visual risk is additive friend-dot rendering.
 - `v1.7` (2026-07-08) — Friend-dot renderer landed; next Phase 3 risk is importer schema validation before QR/channel adapters.
+- `v1.8` (2026-07-08) — Friend-dot anchoring bug fixed; renderer now treats dots as globe-local children rather than scene-fixed siblings.
 
 ## Completed hardening
 
@@ -49,13 +50,14 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Tauri profiles fs adapter + capability staging | `friends/tauri-profiles-storage.ts`, `src-tauri/src/lib.rs`, and `src-tauri/capabilities/default.json` wire app-data `profiles.json`; verified by `npm run test:profiles-fs` and `cargo check`. |
 | Profile UI write-through | `state/store.ts` and `ui/ProfilePanel.ts` persist My Profile and manual friends through `ProfilesStore`; verified by `npm run test:state` and `npm run build`. |
 | Friend dot additive renderer | `globe/friend-dots.ts`, `GlobeScene.setImportedProfiles()`, and `main.ts` snapshot subscription render status-colored imported locations; verified by `npm run test:dots`, adjacent suites, build, and local Chrome smoke. |
+| Friend dot globe anchoring | `GlobeScene` now parents `friendDotsGroup` to the rotating globe mesh; regression verified by `npm run test:dots` and local Chrome scene smoke. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.7 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Hardening backlog v1.8 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
 Next Phase 3 item: importer schema gate, then importer-to-store bridge.
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.

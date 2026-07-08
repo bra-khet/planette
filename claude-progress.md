@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Render persisted imported friends as additive, status-colored globe dots driven by the existing ProfilesStateController.**
+**This sprint: Fix friend dots so they stay anchored to globe latitude/longitude while the globe rotates.**
 
-Scope strictly limited to the Phase 2 friend-dot renderer. No QR/import flows, tooltip system, settings, or window polish in this sprint.
+Scope strictly limited to the visual anchoring bug in the Phase 2 friend-dot renderer. No QR/import flows, tooltip system, settings, or window polish in this sprint.
 
 ---
 
@@ -91,6 +91,15 @@ Scope strictly limited to the Phase 2 friend-dot renderer. No QR/import flows, t
 - Visual smoke: Vite dev served locally; Playwright with local Chrome injected one sample friend and confirmed marker count plus nonblank screenshot pixels at desktop and widget viewports.
 - Verification: `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, `npm run test:state`, `npm run test:sun`, `npm run test:profiles`, `npm run test:profiles-fs`, and `npm run build` passed.
 - Phase 2 is now complete. Next clean slice: Phase 3 importer schema gate (`importProfile()` parser, schema validation, stable/dedup id), before QR generator or camera/clipboard adapters.
+
+## Session: 2026-07-08 — BUG FIX: Friend Dot Globe Anchoring
+- QA finding: friend dots rendered at the right latitude/longitude point initially, but stayed fixed on screen while the globe mesh rotated beneath them.
+- Root cause: `GlobeScene` parented `friendDotsGroup` directly to the scene while only the globe mesh was auto-rotating.
+- Fix: `createFriendDotsGroup(parent)` can now attach to a globe root, and `GlobeScene` creates the dot group as a child of the rotating globe mesh.
+- Added regression coverage in `src/globe/friend-dots.test.ts`: a marker's world position now changes when its globe root rotates.
+- Browser smoke: local Chrome confirmed `friendDotsGroup.parent === globe` and a marker moved from front `z=1.035` to side `x=1.035` after a 90-degree globe rotation.
+- Verification: `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, and `npm run build` passed.
+- Commit: `Sprint: Fix friend dot globe anchoring`.
 
 ---
 

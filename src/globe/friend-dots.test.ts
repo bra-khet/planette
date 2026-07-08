@@ -33,6 +33,11 @@ function assertClose(actual: number, expected: number, label: string) {
   );
 }
 
+function getWorldPosition(object: THREE.Object3D): THREE.Vector3 {
+  object.updateWorldMatrix(true, true);
+  return object.getWorldPosition(new THREE.Vector3());
+}
+
 const sunState: SunState = {
   at: new Date('2026-07-08T12:00:00Z'),
   julianDay: 2_460_000,
@@ -101,5 +106,34 @@ assertEqual(group.children.length, 1, 'sync should replace stale markers');
 
 disposeFriendDotsGroup(group);
 assertEqual(group.children.length, 0, 'dispose should clear group children');
+
+const globeRoot = new THREE.Object3D();
+const anchoredGroup = createFriendDotsGroup(globeRoot);
+syncFriendDotsGroup(anchoredGroup, markers.slice(0, 1));
+const anchoredDot = anchoredGroup.children[0];
+assert(anchoredDot instanceof THREE.Mesh, 'anchored child should be a mesh');
+
+const anchoredBeforeRotation = getWorldPosition(anchoredDot);
+globeRoot.rotation.y = Math.PI / 2;
+const anchoredAfterRotation = getWorldPosition(anchoredDot);
+
+assertEqual(anchoredGroup.parent, globeRoot, 'friend dots should be parented to globe root');
+assertClose(
+  anchoredBeforeRotation.z,
+  FRIEND_DOT_SURFACE_RADIUS,
+  'anchored marker starts on front of globe'
+);
+assertClose(
+  anchoredAfterRotation.x,
+  FRIEND_DOT_SURFACE_RADIUS,
+  'anchored marker rotates with globe root'
+);
+assertClose(
+  anchoredAfterRotation.z,
+  0,
+  'anchored marker leaves fixed front position after globe rotation'
+);
+
+disposeFriendDotsGroup(anchoredGroup);
 
 console.log('friend dot tests passed');

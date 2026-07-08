@@ -1,6 +1,6 @@
 # Architecture docs — planette
 
-**Version:** v1.4 · **Updated:** 2026-07-08  
+**Version:** v1.5 · **Updated:** 2026-07-08  
 **Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
 ---
@@ -12,6 +12,7 @@
 - `v1.2` (2026-07-08) — Updated carry-forward block after Phase 2 Tauri profiles fs adapter landed.
 - `v1.3` (2026-07-08) — Updated carry-forward block after Phase 2 profile editor/manual friend UI landed.
 - `v1.4` (2026-07-08) — Updated carry-forward block after Phase 2 friend dots landed; corrected roadmap link to actual repo path.
+- `v1.5` (2026-07-08) — Updated carry-forward block after friend-dot globe anchoring bug fix.
 
 ## Index (outbound)
 
@@ -74,8 +75,8 @@ Re-run a full or partial pass when any of these occur:
 ## Resume in a new chat (carry-forward)
 
 ```
-planette architecture docs index: docs/architecture/README.md v1.4.
-Start: architecture-map.md (v2.3) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
-Phase 3 ready: Phase 2 profile UI, persistence, and globe dots are complete.
+planette architecture docs index: docs/architecture/README.md v1.5.
+Start: architecture-map.md (v2.4) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
+Phase 3 ready: Phase 2 profile UI, persistence, and globe dots are complete; dots are anchored to the rotating globe.
 Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
 ```

@@ -1,6 +1,6 @@
 # Architecture Map — planette
 
-**Version:** v2.3 · **Reflects branch/tag:** `main` (Phase 2 friend dots landed) · **Updated:** 2026-07-08  
+**Version:** v2.4 · **Reflects branch/tag:** `main` (friend-dot anchoring bug fixed) · **Updated:** 2026-07-08  
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/dev-workspace/v0-initialization-roadmap.md`.  
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
@@ -14,6 +14,7 @@
 - `v2.1` (2026-07-08) — Phase 2 durable storage wiring landed: `tauri-profiles-storage.ts`, fs plugin registration, and scoped app-data permissions.
 - `v2.2` (2026-07-08) — Phase 2 UI/state bridge landed: `ProfilesStateController` and `ProfilePanel` edit My Profile and manually add friends through `ProfilesStore`.
 - `v2.3` (2026-07-08) — Phase 2 friend-dot renderer landed: imported profiles now flow from `ProfilesStateController` into additive status-colored globe markers.
+- `v2.4` (2026-07-08) — Friend-dot anchoring bug fixed: dot group is parented to the rotating globe mesh so markers move with longitude/latitude.
 
 > Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
 
@@ -192,7 +193,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 ### 4.2 Visual composition
 
 - **Layers (bottom → top):** globe base mesh (day/night textures + shader) → atmosphere/clouds *(Phase 4, optional)* → friend dots/sprites + labels → HUD overlay (`index.html` `#hud`).
-- **Invariant:** *Friend dots are additive overlays; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads `ImportedProfile[]` + `SunState` and builds marker meshes; lighting still reads the sun module only (roadmap invariant I4).
+- **Invariant:** *Friend dots are additive overlays anchored in globe-local coordinates; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads `ImportedProfile[]` + `SunState` and builds marker meshes; `GlobeScene` parents the dot group to the rotating globe mesh; lighting still reads the sun module only (roadmap invariant I4).
 - **Phase 2 as-built:** Single `SphereGeometry` mesh with procedural day/night shader, twilight band, subtle guide lines, and small additive friend-dot meshes. No textures, atmosphere mesh, hover labels, or tooltip system yet.
 
 ### 4.3 Import/export contracts
@@ -312,8 +313,9 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 4. `GlobeScene` stores a cloned imported-profile list, then calls `buildFriendDotMarkers(imported, currentSunState)`.
 5. `friend-dots.ts` derives each marker position from lat/lon and each color from `friends/status.ts` using the shared `SunState`.
 6. `syncFriendDotsGroup()` replaces stale dot meshes and disposes old geometry/materials.
+7. `createFriendDotsGroup(this.globe)` keeps the dot group under the rotating globe mesh so marker world positions move with auto-rotation.
 
-*Map prediction:* **Matches code.** Verified by `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, `npm run test:state`, `npm run build`, and a local Chrome screenshot smoke.
+*Map prediction:* **Matches code.** Verified by `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, `npm run test:state`, `npm run build`, and local Chrome scene/screenshot smokes.
 
 ---
 
@@ -326,7 +328,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | Module skeleton | **High** | Roadmap §9 folders exist with `.gitkeep` |
 | Sun calc ↔ lighting | **High** | `src/time/sun-position.ts` and `src/globe/DayNightShader.ts` are tested; `GlobeScene` now refreshes shader uniforms from `getSunState()` |
 | Friends / persistence | **High** | Friend types, status helpers, `ProfilesStore`, Tauri app-data adapter, profile UI write-through, and globe dots exist with focused tests |
-| Friend dot renderer | **High** | `src/globe/friend-dots.ts` has pure marker tests and a visual smoke through `GlobeScene.setImportedProfiles()` |
+| Friend dot renderer | **High** | `src/globe/friend-dots.ts` has pure marker tests, including globe-root rotation anchoring, plus a visual smoke through `GlobeScene.setImportedProfiles()` |
 | Import/export | **Low** | No implementation; QR libs not in `package.json` |
 | State / UI layer | **Med** | `src/state/store.ts` and `src/ui/ProfilePanel.ts` exist; no settings, importer UI, or dot interaction yet |
 | Rust IPC surface | **Med** | Only `opener` plugin; fs/clipboard/tray deferred |
@@ -360,7 +362,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ```
 architecture-hardening resume.
-Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v2.3.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v2.4.
 Phase: 3 ready — Phase 2 is complete, including profile UI, persistence, and globe dots.
 Layers: WebView (src/) ↔ Rust shell/fs plugin (src-tauri/) ↔ app-data profiles.json ↔ QR/JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.

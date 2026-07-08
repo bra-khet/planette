@@ -30,7 +30,7 @@ Capabilities: `src-tauri/capabilities/default.json`. Window: `tauri.conf.json` (
 First-class concerns for planette (this skill was migrated from a browser-extension variant):
 
 1. **Sun calc ↔ globe lighting.** `src/time/sun-position.ts` is sole authority; globe shader and friend status both consume it. See map §4.1.
-2. **Visual composition.** Globe base → optional atmosphere → friend dots → HUD. Dots are additive; never drive lighting. `src/globe/`, `index.html` `#hud`.
+2. **Visual composition.** Globe base → optional atmosphere → friend dots → HUD. Dots are additive, parented under the rotating globe root, and never drive lighting. `src/globe/`, `index.html` `#hud`.
 3. **Import/export contracts.** Single `importProfile()` in `src/import-export/importer.ts`; all paths normalize to `ImportedProfile`. `src/friends/types.ts`.
 4. **State ownership.** `ProfilesStore` sole writer to `profiles.json`. Settings separate. See map §4.4.
 

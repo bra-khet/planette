@@ -60,9 +60,13 @@ export function buildFriendDotMarkers(
   });
 }
 
-export function createFriendDotsGroup(): THREE.Group {
+// BUG FIX: Friend dot globe anchoring
+// Fix: Let callers attach the dot group to the rotating globe root so markers move with the surface.
+// Sync: Keep src/globe/GlobeScene.ts using this anchored creation path.
+export function createFriendDotsGroup(parent?: THREE.Object3D): THREE.Group {
   const group = new THREE.Group();
   group.name = 'planette-friend-dots';
+  parent?.add(group);
   return group;
 }
 

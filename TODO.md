@@ -8,7 +8,7 @@
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Render persisted imported friends as additive, status-colored globe dots driven by the existing ProfilesStateController.
+This sprint: Fix friend dots so they stay anchored to globe latitude/longitude while the globe rotates.
 
 Do not add QR/import flows, tooltips, settings, or window polish in this exchange.
 

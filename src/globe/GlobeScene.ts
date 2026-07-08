@@ -79,8 +79,10 @@ export class GlobeScene {
     this.globe = new THREE.Mesh(geometry, this.globeMaterial);
     this.scene.add(this.globe);
 
-    this.friendDotsGroup = createFriendDotsGroup();
-    this.scene.add(this.friendDotsGroup);
+    // BUG FIX: Friend dot globe anchoring
+    // Fix: Parent friend dots to the rotating globe mesh instead of the scene so dots stay glued to longitude/latitude.
+    // Sync: Keep src/globe/friend-dots.ts createFriendDotsGroup(parent) anchoring contract aligned.
+    this.friendDotsGroup = createFriendDotsGroup(this.globe);
 
     this.refreshSunState(true);
 
@@ -154,7 +156,7 @@ export class GlobeScene {
   dispose() {
     this.stop();
     disposeFriendDotsGroup(this.friendDotsGroup);
-    this.scene.remove(this.friendDotsGroup);
+    this.friendDotsGroup.removeFromParent();
     this.globe.geometry.dispose();
     this.globeMaterial.dispose();
     this.renderer.dispose();
