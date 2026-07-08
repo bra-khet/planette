@@ -1,0 +1,63 @@
+/* CHANGED: Replaced demo styles with frameless widget globe styles for Phase 0.
+   WHY: Deliver runnable spinning Three.js sphere in small always-visible desktop buddy per v0 roadmap. */
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  color: #e6e6e6;
+  background-color: #0a0a0c;
+}
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0a0c;
+  user-select: none;
+}
+
+#app {
+  position: relative;
+}
+
+#globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  cursor: grab;
+}
+
+#globe-canvas:active {
+  cursor: grabbing;
+}
+
+.hud {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  font-size: 11px;
+  opacity: 0.85;
+  z-index: 10;
+}
+
+.hud .title {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  background: rgba(0,0,0,0.55);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+/* Legacy logo rules retained only for asset references; not used in Phase 0 globe */
+.logo {
+  height: 4em;
+  padding: 0.8em;
+}

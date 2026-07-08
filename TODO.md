@@ -1,0 +1,73 @@
+# TODO — planette
+
+**Project:** planette (little planet desktop buddy)  
+**Current phase:** Phase 0 — Project Initialization & Scaffold (per docs/dev-workspace/v0-initialization-roadmap.md)  
+**Status:** In progress  
+**Date:** 2026-07-08
+
+---
+
+## Sprint Contract (this exchange)
+This sprint: Execute Phase 0 initialization — customize scaffold to planette, create claude-progress.md + TODO.md + initial src/ module folders, add Three.js + basic spinning globe widget (frameless small window), update README with vision, configure tauri.conf for widget behavior, make `npm run tauri dev` runnable.
+
+Do not expand beyond Phase 0 deliverables.
+
+---
+
+## Phase 0 Checklist (Initialization)
+- [x] Tauri v2 project scaffolded via `npm create tauri-app@latest` (vanilla-ts template)
+- [x] Customize names/identifiers (planette, correct bundle id)
+- [x] Update tauri.conf.json: small frameless widget window (320x320), resizable, alwaysOnTop toggle ready
+- [x] Configure capabilities/permissions skeleton (core + window; fs/clipboard staged for Phase 2+)
+- [x] Add Three.js + @types/three; replace template UI with minimal Three.js spinning sphere (hello-world globe)
+- [x] Basic widget styling / CSS (frameless friendly, dark globe bg, drag region)
+- [x] Create initial folder structure under `src/` matching §9 (globe/ populated with GlobeScene; others + .gitkeep)
+- [x] Update README.md: one-paragraph vision, link to roadmap, "Status: v0 in progress"
+- [x] Create claude-progress.md and TODO.md (and any other project docs)
+- [ ] (deferred) Copy/organize roadmap — kept in docs/dev-workspace/ for now (history)
+- [x] Ensure `npm run tauri dev` launches: frontend + cargo check clean (full GUI run in user terminal with cargo in PATH)
+- [ ] Git commit: "Sprint: Phase 0 initialization - scaffold + basic globe widget + project files"
+
+## Phase 1 — Core Globe + Real-time Illumination (next)
+- Implement sun position calculator (`src/time/sun-position.ts`)
+- Three.js globe with day/night textures + shader/lighting driven by sun vector
+- Auto-update loop, controls (drag rotate, auto-rotate toggle, presets)
+- Window polish: always-on-top toggle, tray icon + menu, minimize on close
+- Tests for sun calc
+- Deliverable: Live day/night globe
+
+## Phase 2 — Friends Data Model + Local Storage + Basic UI
+- FriendsStore / ProfilesStore (JSON via Tauri fs)
+- My Profile editor
+- Manual add friend
+- Render dots on globe + status
+- Local persistence
+
+## Phase 3 — Stylized QR Export + Unified Import
+- qr-code-styling for export with center icon
+- Unified importer supporting clipboard image, file, text, camera
+- QR preview + multiple export formats
+
+## Phase 4 — Polish, Integration, Packaging & Alpha
+- Tooltips, visuals (atmosphere), perf, error states, settings
+- Windows installer build
+- README + help + privacy
+- QA checklist
+
+## Phase 5 — Optional Beta Hardening
+- ...
+
+See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap.md`.
+
+---
+
+## Quick Commands
+- `npm install`
+- `npm run tauri dev`  (note: requires cargo/rust in PATH)
+- After changes to Rust: may need rebuild
+
+## Notes
+- Local-first, no accounts, QR for sharing in v0.
+- Primary target: Windows desktop widget.
+- Keep modular from day 1 — no monolith.
+- Use project .gitignore (Tauri template provides good base + node/rust ignores).

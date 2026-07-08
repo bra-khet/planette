@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>planette</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <!-- Phase 0: minimal frameless widget shell for the globe -->
+    <div id="app">
+      <canvas id="globe-canvas"></canvas>
+      <!-- Future: overlay controls, status, tray affordances -->
+      <div id="hud" class="hud">
+        <!-- data-tauri-drag-region lets user drag the frameless window -->
+        <span class="title" data-tauri-drag-region>planette</span>
+        <!-- Phase 0: placeholder for later always-on-top toggle etc. -->
+      </div>
+    </div>
+  </body>
+</html>
