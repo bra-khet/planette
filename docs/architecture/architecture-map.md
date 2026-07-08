@@ -1,1 +1,292 @@
-# Architecture Map — Planette
+# Architecture Map — planette
+
+**Version:** v1.0 · **Reflects branch/tag:** `main` (Phase 0 complete) · **Updated:** 2026-07-08  
+**Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/planette-v0-initialization-roadmap.md`.  
+**Re-run:** `architecture-hardening` (full) or a named phase.
+
+### Changelog
+
+- `v1.0` (2026-07-08) — Initial map. Phase 0 as-built: Tauri v2 shell, `GlobeScene` hello-world sphere, module skeleton. Forward-looking sections marked *planned*.
+
+> Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
+
+---
+
+## 1. What the product is
+
+A **Tauri v2** desktop widget (Windows primary) showing a small, frameless 3D globe with a real-time day/night terminator. Users share approximate location profiles via stylized QR codes and see friends as dots on the globe with day/night/twilight status — **local-first, no accounts**.
+
+3-phase *user* mental model (distinct from architecture-hardening phases):
+
+**Glance → Share → Import** — run the widget, see global illumination, export your profile as QR, import others' profiles so their dots appear.
+
+**Current as-built (Phase 0):** Runnable widget window with a spinning blue `MeshPhongMaterial` sphere (`src/globe/GlobeScene.ts`). Sun calc, textures, friends, QR, and tray are **not yet implemented** — sections below describe the target architecture with confidence ratings.
+
+---
+
+## 2. Execution layers
+
+Unlike a multi-CSP browser extension, planette has **two runtime layers** plus two external boundaries. A fix in Rust does not automatically apply to the WebView (and vice versa); persistence and OS APIs cross the Tauri IPC seam.
+
+| Layer | Runtime | Responsibility | Key entry |
+|-------|---------|----------------|-----------|
+| **WebView (frontend)** | Vite + TypeScript in Tauri window | Globe render, UI, sun calc, import/export logic, state | `src/main.ts`, `index.html` |
+| **Rust shell** | Tauri v2 host | Window config, future fs/clipboard/tray/camera permissions | `src-tauri/src/lib.rs`, `tauri.conf.json` |
+| **Local app data** | OS filesystem (via Tauri fs plugin, Phase 2+) | `profiles.json` persistence | `src/friends/profiles-store.ts` *(planned)* |
+| **Peer artifacts** | Out-of-process (QR PNG, JSON text, clipboard) | Profile sharing primitive; no live sync in v0 | `src/import-export/*` *(planned)* |
+
+**Capability boundary:** permissions live in `src-tauri/capabilities/default.json`. Phase 0 grants `core:default`, `core:window:default`, `opener:default` only. Fs and clipboard permissions are staged for Phase 2–3 per roadmap.
+
+**Window config source of truth:** `src-tauri/tauri.conf.json` — 320×320 frameless widget (`decorations: false`), resizable, `alwaysOnTop` toggle-ready.
+
+---
+
+## 3. Diagrams
+
+### 3.1 Context map
+
+*Verified against:* `tauri.conf.json`, `src-tauri/capabilities/default.json`, `src/main.ts`.
+
+```mermaid
+flowchart TD
+    subgraph WebView["WebView — src/"]
+        Main[main.ts bootstrap]
+        Globe[globe/GlobeScene]
+        Time[time/sun-position — planned]
+        Friends[friends/profiles-store — planned]
+        Import[import-export/* — planned]
+        UI[ui/* — planned]
+        State[state/store — planned]
+        Main --> Globe
+        Time --> Globe
+        Friends --> Globe
+        Import --> Friends
+        State --> UI
+        State --> Globe
+    end
+
+    subgraph Rust["Rust shell — src-tauri/"]
+        Lib[lib.rs + plugins]
+        Cap[capabilities/default.json]
+    end
+
+    subgraph OS["OS / peer"]
+        FS[(app data dir / profiles.json)]
+        Clip[clipboard]
+        Cam[camera — planned]
+        QR[QR PNG / JSON files]
+    end
+
+    WebView <-->|Tauri IPC — fs, clipboard, window| Rust
+    Rust --> FS
+    Rust --> Clip
+    Rust --> Cam
+    QR -->|scan / paste / file| Import
+    Import -->|export| QR
+```
+
+### 3.2 Data flow (profile → globe dot)
+
+*Target v0 path; import modules not yet present. Verified module map in* `docs/planette-v0-initialization-roadmap.md` §9.
+
+```mermaid
+flowchart LR
+    Edit[My Profile editor] --> Store[ProfilesStore.write]
+    Store --> JSON[(profiles.json)]
+
+    Export[qr-generator] --> QR[Stylized QR PNG]
+    Export --> Raw[Minified JSON in QR payload]
+
+    QR --> Imp[importer.importProfile]
+    Paste[paste / file / camera] --> Imp
+    Imp --> Canon[Canonical ImportedProfile]
+    Canon --> Store
+
+    JSON --> Read[ProfilesStore.read]
+    Read --> Dots[friend-dots renderer]
+    Sun[sun-position.ts] --> Light[DayNightShader / lighting]
+    Sun --> Status[status.ts day/night/twilight]
+    Light --> Globe[GlobeScene]
+    Status --> Dots
+    Dots --> Globe
+```
+
+### 3.3 State machine — import deduplication
+
+*Planned behavior per roadmap §4 and invariant I5.*
+
+```mermaid
+stateDiagram-v2
+    [*] --> ParseInput
+    ParseInput --> DecodeQR: image Blob
+    ParseInput --> ParseJSON: text / file
+    DecodeQR --> ValidateSchema
+    ParseJSON --> ValidateSchema
+    ValidateSchema --> HashContent: valid MyProfile shape
+    ValidateSchema --> RejectInvalid: schema fail
+    HashContent --> CheckDuplicate
+    CheckDuplicate --> SkipExisting: id already in imported[]
+    CheckDuplicate --> AppendProfile: new id
+    AppendProfile --> PersistJSON
+    PersistJSON --> NotifyGlobe
+    NotifyGlobe --> [*]
+    SkipExisting --> [*]
+    RejectInvalid --> [*]
+```
+
+### 3.4 Sequence — clipboard image import (planned)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as ui/FriendsPanel
+    participant Clip as import-export/clipboard
+    participant Imp as import-export/importer
+    participant Store as friends/profiles-store
+    participant Globe as globe/friend-dots
+
+    User->>UI: Paste QR image
+    UI->>Clip: readClipboardImage()
+    Clip->>Clip: Tauri clipboard API
+    Clip-->>UI: Blob
+    UI->>Imp: importProfile(blob, source='paste')
+    Imp->>Imp: decode QR → parse JSON → hash id
+    Imp->>Store: upsertImported(profile)
+    Store->>Store: write profiles.json via Tauri fs
+    Store-->>Globe: emit profilesChanged
+    Globe->>Globe: rebuild dot meshes + status
+```
+
+---
+
+## 4. First-class concerns (the spine)
+
+Every architecture refresh keeps a current section on each. Canonical detail lives in the roadmap; this map is the cross-cutting index.
+
+### 4.1 Sun calc ↔ globe lighting boundary
+
+- **Current state (Phase 0):** Static `DirectionalLight` at fixed position in `GlobeScene.ts` — placeholder only. No `sun-position.ts` yet.
+- **Target invariant:** *The sun-position module is the sole authority for subsolar direction; globe lighting and friend status both derive from the same sun vector at the same timestamp.* — enforced at `src/time/sun-position.ts` (planned) + consumers in `globe/DayNightShader.ts` and `friends/status.ts`.
+- **Known fidelity gaps (accepted for v0):** Glance-level accuracy is sufficient (roadmap §10); no sub-minute precision required. Shader may approximate twilight band vs discrete status enum.
+
+### 4.2 Visual composition
+
+- **Layers (bottom → top):** globe base mesh (day/night textures + shader) → atmosphere/clouds *(Phase 4, optional)* → friend dots/sprites + labels → HUD overlay (`index.html` `#hud`).
+- **Invariant:** *Friend dots are additive overlays; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads positions from `ImportedProfile` only; lighting reads sun module only (roadmap invariant I4).
+- **Phase 0 as-built:** Single blue `SphereGeometry` mesh + ambient + two directional lights. No dots, no shader.
+
+### 4.3 Import/export contracts
+
+- **Registry (planned):** `src/import-export/importer.ts` — single `importProfile(input, source)` entry; `src/import-export/qr-generator.ts` — export wrapper.
+- **Canonical payload:** `MyProfile` / `ImportedProfile` interfaces in `src/friends/types.ts` (roadmap §4).
+- **Invariant:** *Every import path (QR image, file, clipboard, camera, raw JSON, manual form) normalizes to the same `ImportedProfile` shape before persistence.* — invariant I5; tests required per roadmap Phase 3.
+- **Phase 0:** Module folders exist (`.gitkeep` only); no wire format implemented.
+
+### 4.4 State ownership
+
+| Datum | Holder | Writer | Reader(s) | Status |
+|-------|--------|--------|-----------|--------|
+| `myProfile` | `profiles.json` | `ProfilesStore` | UI editor, QR export | Planned |
+| `imported[]` | `profiles.json` | `ProfilesStore` (via importer) | Friends list, globe dots | Planned |
+| App settings (window, auto-rotate) | `settings.json` or section in profiles | `state/store` | UI, `GlobeScene` | Planned |
+| Sun vector cache | In-memory | `sun-position` tick / rAF loop | Globe + status | Planned |
+| Debug handle | `window.__planetteGlobe` | `main.ts` | DevTools only | **As-built** |
+
+- **Invariant:** *One writer per persisted datum; `ProfilesStore` is the only module that writes `profiles.json`.* — roadmap I3/I7.
+- **Phase 0:** No persistence; `GlobeScene` instance exposed on `window` for debugging (`src/main.ts`).
+
+---
+
+## 5. Invariants (Phase 2)
+
+| # | Invariant | Concern | Enforced at | Confidence |
+|---|-----------|---------|-------------|------------|
+| I1 | Core features work offline; no backend in v0 | State | Roadmap §7; no network deps in `package.json` | **High** |
+| I2 | Approximate locations only; explicit export | Import/export | Roadmap §7; UI copy *(planned)* | **Med** — UI not built |
+| I3 | Globe module does not import QR or parse profiles | Composition | Module boundaries §9; `globe/` has no import-export imports | **High** — only `GlobeScene.ts` exists, clean |
+| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` currently uses static lights — **violation of target invariant, accepted Phase 0 debt** | **Low** until Phase 1 |
+| I5 | All import paths → canonical `ImportedProfile` | Import/export | `importer.ts` *(planned)* + tests | **Low** — not implemented |
+| I6 | Small frameless widget; tray-friendly close | Rust shell | `tauri.conf.json` decorations/size; tray *(planned Phase 1)* | **Med** — window ok, tray missing |
+| I7 | One directory per major concern | Modularity | `src/{globe,time,friends,import-export,ui,state}/` skeleton | **High** |
+
+---
+
+## 6. Money-path traces (Phase 2)
+
+### Trace A — Phase 0 as-built: launch widget
+
+1. `npm run tauri dev` → Vite serves `index.html` at `:1420` (`tauri.conf.json` `devUrl`).
+2. `main.ts` on `DOMContentLoaded` finds `#globe-canvas`, constructs `GlobeScene`.
+3. `GlobeScene` creates WebGL renderer, sphere mesh, starts `requestAnimationFrame` loop.
+4. User resizes window → `handleResize()` updates camera aspect + renderer size.
+5. `beforeunload` → `globe.dispose()` cleans GPU resources.
+
+*Map prediction:* **Matches code.** No persistence or Tauri commands on this path yet.
+
+### Trace B — Target v0: QR round-trip (planned, Phase 3)
+
+1. User edits My Profile in UI → `ProfilesStore` writes `profiles.json`.
+2. Export → `qr-generator` embeds minified JSON + center icon → PNG download / clipboard.
+3. Peer scans QR → user pastes image → `clipboard.ts` → `importer.importProfile(blob)`.
+4. Importer decodes, validates schema, hashes `id`, dedupes, appends to `imported[]`.
+5. Store emits change → `friend-dots.ts` places meshes at lat/lon.
+6. `status.ts` computes day/night from shared `sun-position` output → dot color/label.
+7. `GlobeScene` render loop draws globe + dots; HUD tooltip on hover.
+
+*Map prediction:* **Not verifiable** — modules are `.gitkeep` placeholders. Trace documents intended integration for Phase 3 QA.
+
+---
+
+## 7. Confidence ledger (Phase 2)
+
+| Subsystem | Confidence | Evidence / why |
+|-----------|------------|----------------|
+| Tauri window shell | **High** | `tauri.conf.json`, `capabilities/default.json`, `lib.rs` inspected; `npm run tauri dev` per TODO |
+| Globe render loop | **High** | `GlobeScene.ts` complete; resize + dispose paths present |
+| Module skeleton | **High** | Roadmap §9 folders exist with `.gitkeep` |
+| Sun calc ↔ lighting | **Low** | `src/time/` empty; static lights in GlobeScene |
+| Friends / persistence | **Low** | No `profiles-store.ts`; fs plugin not in `Cargo.toml` |
+| Import/export | **Low** | No implementation; QR libs not in `package.json` |
+| State / UI layer | **Low** | `src/ui/`, `src/state/` empty |
+| Rust IPC surface | **Med** | Only `opener` plugin; fs/clipboard/tray deferred |
+
+**Open questions / low-confidence → ADR stubs:**
+
+- Sun calc library vs custom pure TS → `docs/architecture/adr/0001-sun-calc-authority.md`
+- JSON file vs SQLite for profiles → `docs/architecture/adr/0002-local-json-storage.md`
+- Frontend state: vanilla event bus vs Zustand → *no ADR yet; decide in Phase 2*
+
+**Self-critique (explicit):**
+
+- Assumed roadmap module names match future implementation — verified against §9 only, not code.
+- `tauri_app_lib` crate name is template residue (`Cargo.toml`); harmless but may confuse — not renamed in Phase 0.
+- CSP is `null` in config — acceptable for local widget; revisit if loading remote textures (NASA URLs) in Phase 1.
+
+---
+
+## 8. Related docs
+
+| Doc | Owns |
+|-----|------|
+| `docs/planette-v0-initialization-roadmap.md` | v0 scope, phased roadmap, data model, invariants I1–I7 |
+| `docs/dev-workspace/v0-initialization-roadmap.md` | Historical copy of roadmap at init time |
+| `docs/architecture/extension-points.md` | Where new features plug in |
+| `docs/architecture/hardening-backlog.md` | Ranked anticipatory hardening |
+| `docs/architecture/adr/` | Structural decision records |
+| `README.md` | User-facing quick start |
+| `TODO.md` / `claude-progress.md` | Sprint state and handoff |
+
+---
+
+## Resume in a new chat (carry-forward)
+
+```
+architecture-hardening resume.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v1.0.
+Phase: 0 complete — spinning GlobeScene widget; Phase 1 next (sun calc + day/night).
+Layers: WebView (src/) ↔ Rust shell (src-tauri/) ↔ profiles.json (planned) ↔ QR/JSON peers.
+Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.
+As-built: src/globe/GlobeScene.ts + src/main.ts; static lights (Phase 0 debt).
+Top open questions: sun calc lib choice (ADR-0001); JSON vs SQLite (ADR-0002).
+Read docs/architecture/architecture-map.md then docs/planette-v0-initialization-roadmap.md §7–9.
+```

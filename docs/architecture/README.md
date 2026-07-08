@@ -1,22 +1,74 @@
-# Architecture docs — Planette
+# Architecture docs — planette
 
+**Version:** v1.0 · **Updated:** 2026-07-08  
+**Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
-## Index
+---
 
-[Placeholder]
+## Index (outbound)
 
-## Canonical docs
+| Doc | Wins for |
+|-----|----------|
+| [architecture-map.md](./architecture-map.md) | Execution layers, diagrams, first-class concerns, invariants, confidence ledger |
+| [extension-points.md](./extension-points.md) | Where new globe/sun/friends/import/ui features plug in |
+| [hardening-backlog.md](./hardening-backlog.md) | Ranked anticipatory hardening (ROI-scored) |
+| [adr/](./adr/) | Structural decision records |
 
-[Placeholder]
+## Canonical peers (inbound — extend, don't duplicate)
+
+| Doc | Owns |
+|-----|------|
+| [docs/planette-v0-initialization-roadmap.md](../planette-v0-initialization-roadmap.md) | v0 vision, scope, phased roadmap, data model, invariants I1–I7, module map §9 |
+| [docs/dev-workspace/v0-initialization-roadmap.md](../dev-workspace/v0-initialization-roadmap.md) | Snapshot at project init (historical) |
+| [README.md](../../README.md) | User-facing quick start |
+| [TODO.md](../../TODO.md) | Sprint checklist and phase status |
+| [claude-progress.md](../../claude-progress.md) | Session timeline and handoff |
+
+When architecture docs and the roadmap disagree on *intent*, the roadmap wins until an ADR supersedes it. When they disagree on *as-built reality*, the architecture map wins — file a roadmap changelog entry.
+
+---
 
 ## Update triggers (when to re-run `/architecture-hardening`)
 
-[Placeholder]
+Re-run a full or partial pass when any of these occur:
+
+1. **New execution layer** — e.g. Rust commands surface, worker thread, secondary window.
+2. **New persistence class** — JSON → SQLite, settings split, new app-data file.
+3. **New import primitive** — sync provider, new QR schema version, additional clipboard format.
+4. **New globe concern** — shader pass, atmosphere layer, non-additive overlay that touches lighting.
+5. **Invariant violation or repeated bug class** — create `docs/bug-archive.md` when bugs accumulate; feed Phase 3.
+6. **Phase landing** — update map + confidence ledger after each roadmap phase deliverable.
+
+---
 
 ## Version policy
 
-[Placeholder]
+- **architecture-map.md:** `vMAJOR.MINOR` — MINOR for refresh, MAJOR for layer/persistence/import primitive add/remove.
+- **extension-points.md / hardening-backlog.md:** independent version per registry.
+- **ADRs:** immutable once Accepted; supersede with new ADR number.
+- Every living doc: dated changelog at top + **Resume in a new chat** block at bottom.
+
+---
 
 ## Standards
 
-[Placeholder]
+1. **Update-don't-duplicate:** Grep `docs/` before creating a file. Cross-link canonical owners; architecture-map is an index, not a re-host of roadmap §4 data models.
+2. **Evidence citations:** Assertions cite `file:line`, roadmap §, or ADR. Unverified claims go in the confidence ledger as Low.
+3. **Diagrams:** Mermaid in architecture-map; spot-check against code after each phase.
+4. **Carry-forward blocks:** ≤20 lines, paste-ready for cold AI sessions.
+5. **Skill adaptation:** The `architecture-hardening` skill was ported from a Chrome MV3 project. Planette equivalents:
+   - preview↔bake → **sun calc↔globe lighting**
+   - message contracts → **import/export contracts**
+   - six CSP contexts → **WebView + Rust shell + local FS + peer artifacts**
+   - Update `.agents/skills/architecture-hardening/references/repo-map.md` when the skeleton shifts.
+
+---
+
+## Resume in a new chat (carry-forward)
+
+```
+planette architecture docs index: docs/architecture/README.md v1.0.
+Start: architecture-map.md (v1.0) → roadmap §7–9 → extension-points.md.
+Phase 0 done; Phase 1 = sun calc + day/night globe.
+Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
+```
