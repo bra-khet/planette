@@ -1,6 +1,6 @@
 # Architecture docs — planette
 
-**Version:** v1.6 · **Updated:** 2026-07-08
+**Version:** v1.7 · **Updated:** 2026-07-08
 **Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
 ---
@@ -14,6 +14,7 @@
 - `v1.4` (2026-07-08) — Updated carry-forward block after Phase 2 friend dots landed; corrected roadmap link to actual repo path.
 - `v1.5` (2026-07-08) — Updated carry-forward block after friend-dot globe anchoring bug fix.
 - `v1.6` (2026-07-08) — Updated carry-forward block after the Phase 3 raw JSON importer schema gate landed.
+- `v1.7` (2026-07-08) — Updated carry-forward block after importer results gained a state/store persistence bridge.
 
 ## Index (outbound)
 
@@ -76,8 +77,8 @@ Re-run a full or partial pass when any of these occur:
 ## Resume in a new chat (carry-forward)
 
 ```
-planette architecture docs index: docs/architecture/README.md v1.6.
-Start: architecture-map.md (v3.0) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
-Phase 3 in progress: raw JSON importer schema gate exists; QR export/channel adapters/store bridge remain next.
+planette architecture docs index: docs/architecture/README.md v1.7.
+Start: architecture-map.md (v3.1) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
+Phase 3 in progress: importer schema gate + state/store bridge exist; QR payload generator is next.
 Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
 ```

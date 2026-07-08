@@ -3,6 +3,7 @@
 
 import { ProfilesStore, type ProfilesStorageAdapter } from '../friends/profiles-store.js';
 import type { ImportedProfile, MyProfile } from '../friends/types.js';
+import { importProfile } from '../import-export/importer.js';
 import {
   ProfilesStateController,
   createManualImportedProfile,
@@ -92,6 +93,43 @@ assertEqual(addedFriend.locations[0].name, 'Milan-ish', 'manual friend location 
 const snapshot = controller.getSnapshot();
 assertEqual(snapshot.document.imported.length, 2, 'manual friend should persist in state');
 assertEqual(snapshot.document.imported[1].displayName, 'Mira', 'manual friend display name');
+
+const importedFromJson = await importProfile(
+  JSON.stringify({
+    displayName: 'Avery',
+    locations: [{ name: 'Oslo-ish', lat: 59.91, lon: 10.75 }],
+  }),
+  'json',
+  { now }
+);
+const addedImport = await controller.addImportedProfile(importedFromJson);
+assertEqual(addedImport.id, importedFromJson.id, 'imported profile id should pass through state');
+assertEqual(addedImport.source, 'json', 'imported profile source should pass through state');
+assertEqual(
+  controller.getSnapshot().document.imported.length,
+  3,
+  'imported profile should be appended through state'
+);
+assertEqual(
+  controller.getSnapshot().document.imported[2].displayName,
+  'Avery',
+  'imported profile should persist in state'
+);
+
+await controller.addImportedProfile({
+  ...importedFromJson,
+  lastSeen: now() + 1,
+});
+assertEqual(
+  controller.getSnapshot().document.imported.length,
+  3,
+  'same imported profile id should replace instead of duplicating'
+);
+assertEqual(
+  controller.getSnapshot().document.imported[2].lastSeen,
+  now() + 1,
+  'same imported profile id should keep latest metadata'
+);
 
 const manualProfile = createManualImportedProfile({
   displayName: '  Friend Name  ',

@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the Phase 3 `importProfile()` schema gate for raw JSON/text payloads.**
+**This sprint: Route canonical importer results through the existing state/store mutation path.**
 
-Scope strictly limited to the pure importer schema gate. No QR generation/decoding, importer UI, store wiring, tooltip system, settings, or window polish in this sprint.
+Scope strictly limited to the state/store bridge for already-canonical `ImportedProfile` records. No QR generation/decoding, importer UI, channel adapters, tooltip system, settings, or window polish in this sprint.
 
 ---
 
@@ -110,6 +110,16 @@ Scope strictly limited to the pure importer schema gate. No QR generation/decodi
 - Verification: `npm run test:importer`, `npm run test:profiles`, `npm run test:state`, `npm run test:dots`, and `npm run build` passed.
 - Commit: `Sprint: Phase 3 importer schema gate`.
 - Next clean slice: route importer results through the existing state/store mutation path, or build QR export payload generation before channel adapters.
+
+## Session: 2026-07-08 — Phase 3 Importer-to-Store Bridge
+- User confirmed `terminals/1.txt` was handled/gitignored and asked for the next documented Phase 3 slice.
+- Refreshed `TODO.md`, `claude-progress.md`, the roadmap, and architecture docs; hardening backlog ranked importer-to-store bridge as the next clean slice.
+- Added `ProfilesStateController.addImportedProfile(profile)` so canonical `ImportedProfile` records persist through the existing state/controller path and `ProfilesStore.upsertImported()`.
+- Routed `addManualFriend()` through the same imported-profile method, preserving the existing manual add behavior while removing a future parallel write path.
+- Extended `src/state/store.test.ts` so a real `importProfile()` result is appended through state and a same-id imported profile replaces instead of duplicating.
+- Verification: `npm run test:state`, `npm run test:importer`, `npm run test:profiles`, `npm run test:dots`, and `npm run build` passed.
+- Commit: `Sprint: Phase 3 importer-to-store bridge`.
+- Next clean slice: QR payload generator contract (`qr-generator.ts` payload serialization that round-trips through `importProfile()`), before QR styling/image/channel adapters.
 
 ---
 

@@ -96,6 +96,12 @@ export class ProfilesStateController {
   async addManualFriend(input: ManualFriendInput): Promise<ImportedProfile> {
     const profile = createManualImportedProfile(input, this.now);
 
+    return this.addImportedProfile(profile);
+  }
+
+  // CHANGED: Add the Phase 3 importer-to-store bridge.
+  // WHY: Import adapters need one state/controller path to persist ImportedProfile results without direct store writes.
+  async addImportedProfile(profile: ImportedProfile): Promise<ImportedProfile> {
     this.setStatus('saving');
     try {
       this.document = await this.store.upsertImported(profile);

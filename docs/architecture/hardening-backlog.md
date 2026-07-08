@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.9 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 importer schema gate)
+**Version:** v1.10 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 importer-to-store bridge)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -13,8 +13,8 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Rank | Item | Evidence | Invariant protected | Surgical change | Blast radius | Verification | Non-goals (explicit) |
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
 | 1 | **GlobeScene lifecycle on window hide** | Widget runs long-lived (roadmap §10 perf); render loop always runs while page is visible to JS | I6 — low CPU when idle | Pause rAF on `document.visibilitychange` / Tauri focus events; resume on focus | `GlobeScene.ts`, `main.ts` | DevTools performance: no rAF when minimized | **Not** full tray integration or process-level suspend — frontend pause only |
-| 2 | **Importer-to-store state bridge** | `importer.ts` now creates canonical `ImportedProfile` records; manual add already uses `ProfilesStateController` | I5 — canonical import shape; I7 — no parallel write paths | Route successful `importProfile()` results through the existing state/store mutation path | `import-export/`, `state/`, `friends/` | Import fixture becomes a persisted profile and appears as a dot | **Not** QR scanner UI or clipboard permissions — bridge only after parser exists |
-| 3 | **QR payload generator contract** | Phase 3 export must produce payloads accepted by the schema gate | I5 — canonical import shape | Add `qr-generator.ts` payload serialization around `MyProfile` before image styling | `import-export/`, `friends/types.ts` | Export fixture round-trips through `importProfile()` | **Not** QR styling, image copy, or phone scan QA in the same parser contract slice |
+| 2 | **QR payload generator contract** | Phase 3 export must produce payloads accepted by the schema gate | I5 — canonical import shape | Add `qr-generator.ts` payload serialization around `MyProfile` before image styling | `import-export/`, `friends/types.ts` | Export fixture round-trips through `importProfile()` | **Not** QR styling, image copy, or phone scan QA in the same parser contract slice |
+| 3 | **Import UI text path** | Importer and state bridge exist, but no user-facing raw JSON import path exists | I5 — canonical import shape; I7 — no parallel write paths | Add minimal raw JSON paste panel/action that calls `importProfile()` then `addImportedProfile()` | `ui/`, `state/`, `import-export/` | Paste fixture persists and dot appears | **Not** QR scanner, clipboard image permissions, or camera in the same UI slice |
 
 ---
 
@@ -40,6 +40,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.7` (2026-07-08) — Friend-dot renderer landed; next Phase 3 risk is importer schema validation before QR/channel adapters.
 - `v1.8` (2026-07-08) — Friend-dot anchoring bug fixed; renderer now treats dots as globe-local children rather than scene-fixed siblings.
 - `v1.9` (2026-07-08) — Importer schema gate landed; next import risk is routing canonical results through the existing state/store writer.
+- `v1.10` (2026-07-08) — Importer-to-store state bridge landed; next import risk is making exported QR payloads match the schema gate before image styling.
 
 ## Completed hardening
 
@@ -53,14 +54,15 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Friend dot additive renderer | `globe/friend-dots.ts`, `GlobeScene.setImportedProfiles()`, and `main.ts` snapshot subscription render status-colored imported locations; verified by `npm run test:dots`, adjacent suites, build, and local Chrome smoke. |
 | Friend dot globe anchoring | `GlobeScene` now parents `friendDotsGroup` to the rotating globe mesh; regression verified by `npm run test:dots` and local Chrome scene smoke. |
 | Importer schema gate | `import-export/importer.ts` validates raw JSON/text into canonical `ImportedProfile` records with stable ids and explicit errors; verified by `npm run test:importer`. |
+| Importer-to-store state bridge | `ProfilesStateController.addImportedProfile()` persists canonical imports through `ProfilesStore.upsertImported()`; verified by `npm run test:state`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.9 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
-Next Phase 3 item: importer-to-store bridge, then QR payload generator contract.
+Hardening backlog v1.10 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Next Phase 3 item: QR payload generator contract, then import UI text path.
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.
 ```

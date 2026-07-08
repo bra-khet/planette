@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** Phase 3 importer schema gate complete; importer-to-store or QR payload next
+**Status:** Phase 3 importer-to-store bridge complete; QR payload generator next
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add the Phase 3 `importProfile()` schema gate for raw JSON/text payloads.
+This sprint: Route canonical importer results through the existing state/store mutation path.
 
-Do not add QR generation/decoding, importer UI, store wiring, tooltips, settings, or window polish in this exchange.
+Do not add QR generation/decoding, importer UI, channel adapters, tooltips, settings, or window polish in this exchange.
 
 ---
 
@@ -58,7 +58,7 @@ Do not add QR generation/decoding, importer UI, store wiring, tooltips, settings
 - [x] Unified importer schema gate (`src/import-export/importer.ts`) for raw JSON/text payloads
 - [x] Stable deterministic content id + source/importedAt provenance
 - [x] Focused importer tests (`npm run test:importer`)
-- [ ] Importer-to-store/state bridge
+- [x] Importer-to-store/state bridge (`ProfilesStateController.addImportedProfile()`)
 - [ ] qr-code-styling for export with center icon
 - [ ] QR preview + multiple export formats
 - [ ] Channel adapters for clipboard image, file/text, camera

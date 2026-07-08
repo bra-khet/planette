@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 3 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, and the raw JSON importer schema gate are as-built. QR export, channel adapters, importer store bridge, and tray are next.
+**Current phase:** v0 Phase 3 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, and the importer-to-store state bridge are as-built. QR payload export, channel adapters, and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -43,7 +43,7 @@ src/
 ├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
 ├── import-export/   importer.ts (as-built schema gate); qr-generator, clipboard, camera-scan (planned)
 ├── ui/              ProfilePanel.ts (as-built); more panels/modals planned
-├── state/           store.ts (as-built profile state bridge)
+├── state/           store.ts (as-built profile + imported-profile state bridge)
 └── main.ts          bootstrap
 
 src-tauri/           lib.rs, tauri.conf.json, capabilities/

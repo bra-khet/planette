@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.8 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 importer schema gate)
+**Version:** v1.9 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 importer-to-store bridge)
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/dev-workspace/v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -29,14 +29,15 @@
 - **Types:** `src/friends/types.ts` — `ProfileLocation`, `MyProfile`, `ImportedProfile`; schema changes bump this file first.
 - **Status derivation:** `src/friends/status.ts` — reads `SunState` + profile lat/lon; returns day/twilight/night labels for UI and dot color.
 - **Sync points:** type shape ↔ importer validation ↔ QR JSON payload ↔ globe dot renderer.
-- **Gotcha:** Manual add now calls `ProfilesStateController.addManualFriend()` and globe dots subscribe to state snapshots; QR import must also call store/state APIs — no parallel write paths (invariant I5).
+- **Gotcha:** Manual add and canonical imports both route through `ProfilesStateController`; QR import must keep using `addImportedProfile()` — no direct `ProfilesStore` calls from UI/channel adapters (invariant I5).
 
 ## Import / export — v1
 
 - **Unified entry:** `src/import-export/importer.ts` — `importProfile(input: Blob | string, source: ImportSource, options?)` is as-built for raw JSON/text schema validation.
 - **QR export:** `src/import-export/qr-generator.ts` — `qr-code-styling` wrapper, center icon from `myProfile.avatarIcon`.
-- **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin planned adapters; they should produce `Blob`/`string` and delegate to `importer.ts`.
-- **Sun↔globe?** N/A — but importer must not touch `GlobeScene` directly; emit store event only.
+- **Persistence bridge:** successful imports are persisted by `ProfilesStateController.addImportedProfile(profile)`, which delegates to `ProfilesStore.upsertImported()`.
+- **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin planned adapters; they should produce `Blob`/`string`, delegate to `importer.ts`, then call the state bridge.
+- **Sun↔globe?** N/A — importer and adapters must not touch `GlobeScene` directly; state snapshots already refresh globe dots.
 - **Sync points:** QR payload schema ↔ `types.ts` ↔ importer validation/hash algorithm ↔ store bridge; record `source` + `importedAt` on every path.
 - **Gotcha:** Importer currently ignores spoofed `id/source/importedAt` from payloads and derives provenance from the caller; keep that boundary when adding QR decode or store writes.
 
@@ -73,8 +74,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.8.
+Extension points: docs/architecture/extension-points.md v1.9.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 3: raw JSON/text importer schema gate is real; QR generator/channel adapters/store bridge are next.
+Phase 3: importer schema gate + addImportedProfile state bridge are real; QR payload generator is next.
 ```
