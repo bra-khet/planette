@@ -1,6 +1,6 @@
 # Architecture docs — planette
 
-**Version:** v1.2 · **Updated:** 2026-07-08  
+**Version:** v1.3 · **Updated:** 2026-07-08  
 **Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
 ---
@@ -10,6 +10,7 @@
 - `v1.0` (2026-07-08) — Initial architecture-docs index and update standards.
 - `v1.1` (2026-07-08) — Updated carry-forward block after Phase 2 `ProfilesStore` contract landed.
 - `v1.2` (2026-07-08) — Updated carry-forward block after Phase 2 Tauri profiles fs adapter landed.
+- `v1.3` (2026-07-08) — Updated carry-forward block after Phase 2 profile editor/manual friend UI landed.
 
 ## Index (outbound)
 
@@ -73,8 +74,8 @@ Re-run a full or partial pass when any of these occur:
 ## Resume in a new chat (carry-forward)
 
 ```
-planette architecture docs index: docs/architecture/README.md v1.2.
-Start: architecture-map.md (v2.1) → roadmap §7–9 → extension-points.md.
-Phase 2 in progress: sun-driven globe, friend status, ProfilesStore, and Tauri profiles fs adapter landed.
+planette architecture docs index: docs/architecture/README.md v1.3.
+Start: architecture-map.md (v2.2) → roadmap §7–9 → extension-points.md.
+Phase 2 in progress: profile editor/manual friend UI writes through ProfilesStore.
 Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
 ```

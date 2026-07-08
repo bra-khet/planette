@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Wire the Phase 2 Tauri app-data filesystem adapter and scoped permissions for `profiles.json`.**
+**This sprint: Build minimal UI to edit MyProfile (displayName + locations) and manually add an imported friend (name + lat/lon), persisted via the existing ProfilesStore.**
 
-Scope strictly limited to the Phase 2 durable-storage wiring. No UI forms, import flows, globe dots, settings, or window polish in this sprint.
+Scope strictly limited to the Phase 2 UI/state bridge. No QR/import flows, globe dots, settings, or window polish in this sprint.
 
 ---
 
@@ -73,6 +73,15 @@ Scope strictly limited to the Phase 2 durable-storage wiring. No UI forms, impor
 - Scoped `src-tauri/capabilities/default.json` to `fs:allow-read-text-file`, `fs:allow-write-text-file`, `fs:allow-mkdir`, and `fs:scope` for app-data `profiles.json`.
 - Verification included TypeScript adapter tests and `cargo check` after fetching `tauri-plugin-fs v2.5.1`.
 - Next slice: start the Phase 2 UI/state bridge for My Profile editing and manual friend entry.
+
+## Session: 2026-07-08 — Phase 2 Profile Editor + Manual Friend UI
+- Added `src/state/store.ts`, a vanilla `ProfilesStateController` that loads/saves through `ProfilesStore`, appends My Profile locations, and creates `manual` imported friends.
+- Added deterministic manual friend profile creation with source/import timestamp metadata and coordinate validation.
+- Added `src/state/store.test.ts` and `scripts/test-profile-state.mjs`; exposed as `npm run test:state`.
+- Added `src/ui/ProfilePanel.ts`, a compact overlay panel for editing My Profile display name, adding profile locations, and manually adding friends by name/lat/lon.
+- Mounted the panel from `src/main.ts` with `new ProfilesStateController(createTauriProfilesStore())`; UI does not touch Tauri fs directly.
+- Updated `index.html` and `src/styles.css` for the profile panel while keeping the globe canvas as the primary view.
+- Next slice: render persisted imported friends as additive globe dots with status, or start the importer schema gate before QR work.
 
 ---
 

@@ -8,9 +8,9 @@
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Wire the Phase 2 Tauri app-data filesystem adapter and scoped permissions for `profiles.json`. Do not add UI forms, import flows, globe dots, settings, or window polish in this exchange.
+This sprint: Build minimal UI to edit MyProfile (displayName + locations) and manually add an imported friend (name + lat/lon), persisted via the existing ProfilesStore.
 
-Do not expand beyond this Phase 2 durable-storage wiring.
+Do not add QR/import flows, globe dots, settings, or window polish in this exchange.
 
 ---
 
@@ -47,10 +47,12 @@ Do not expand beyond this Phase 2 durable-storage wiring.
 - [x] Focused profiles store tests (`npm run test:profiles`)
 - [x] Tauri fs adapter + app-data `profiles.json` wiring (`src/friends/tauri-profiles-storage.ts`)
 - [x] Focused Tauri profiles adapter tests (`npm run test:profiles-fs`)
-- My Profile editor
-- Manual add friend
+- [x] Profile state bridge (`src/state/store.ts`)
+- [x] Focused profile state tests (`npm run test:state`)
+- [x] My Profile editor (displayName + locations)
+- [x] Manual add friend (name + lat/lon)
 - Render dots on globe + status
-- Local persistence
+- [x] Local persistence through `createTauriProfilesStore()`
 
 ## Phase 3 — Stylized QR Export + Unified Import
 - qr-code-styling for export with center icon
@@ -77,6 +79,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:friends`
 - `npm run test:profiles`
 - `npm run test:profiles-fs`
+- `npm run test:state`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

@@ -11,6 +11,7 @@
     "test:friends": "node scripts/test-friend-status.mjs",
     "test:profiles": "node scripts/test-profiles-store.mjs",
     "test:profiles-fs": "node scripts/test-tauri-profiles-storage.mjs",
+    "test:state": "node scripts/test-profile-state.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

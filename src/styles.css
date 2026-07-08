@@ -2,7 +2,7 @@
    WHY: Deliver runnable spinning Three.js sphere in small always-visible desktop buddy per v0 roadmap. */
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, Avenir, Helvetica, Arial, sans-serif;
   font-size: 12px;
   color: #e6e6e6;
   background-color: #0a0a0c;
@@ -54,6 +54,131 @@ html, body, #app {
   background: rgba(0,0,0,0.55);
   padding: 2px 6px;
   border-radius: 3px;
+}
+
+.profiles-panel {
+  position: absolute;
+  top: 36px;
+  right: 8px;
+  bottom: 8px;
+  width: min(224px, calc(100% - 16px));
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.profile-panel-shell {
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid rgba(115, 194, 183, 0.26);
+  border-radius: 7px;
+  background: rgba(7, 12, 18, 0.78);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+.panel-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 10px;
+}
+
+.panel-section:last-of-type {
+  margin-bottom: 6px;
+}
+
+.panel-section h2 {
+  margin: 0 0 8px;
+  color: #f3d58b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel-form {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.compact-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.76fr);
+}
+
+.full-row {
+  grid-column: 1 / -1;
+}
+
+.panel-form label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: rgba(232, 240, 237, 0.76);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.panel-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid rgba(133, 210, 199, 0.26);
+  border-radius: 5px;
+  padding: 5px 6px;
+  color: #f8fbfa;
+  background: rgba(2, 7, 12, 0.78);
+  font: inherit;
+}
+
+.panel-form input:focus {
+  outline: 2px solid rgba(243, 213, 139, 0.72);
+  outline-offset: 1px;
+}
+
+.panel-form button {
+  min-height: 26px;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: #061015;
+  background: #85d2c7;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-form button:focus-visible {
+  outline: 2px solid #f3d58b;
+  outline-offset: 2px;
+}
+
+.mini-list {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mini-list li {
+  overflow-wrap: anywhere;
+  border-radius: 5px;
+  padding: 5px 6px;
+  color: rgba(247, 251, 250, 0.9);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.mini-list .empty-row {
+  color: rgba(247, 251, 250, 0.58);
+}
+
+.panel-status {
+  min-height: 14px;
+  margin: 0;
+  color: rgba(243, 213, 139, 0.92);
+  font-size: 10px;
 }
 
 /* Legacy logo rules retained only for asset references; not used in Phase 0 globe */

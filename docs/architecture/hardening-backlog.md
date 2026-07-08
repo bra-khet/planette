@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.5 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 Tauri profiles storage wiring landed)
+**Version:** v1.6 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 profile editor/manual friend UI landed)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -14,7 +14,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
 | 1 | **GlobeScene lifecycle on window hide** | Widget runs long-lived (roadmap §10 perf); render loop always runs while page is visible to JS | I6 — low CPU when idle | Pause rAF on `document.visibilitychange` / Tauri focus events; resume on focus | `GlobeScene.ts`, `main.ts` | DevTools performance: no rAF when minimized | **Not** full tray integration or process-level suspend — frontend pause only |
 | 2 | **Importer schema gate** | Invariant I5 untested; QR round-trip is Phase 3 deliverable | I5 — canonical import shape | `importer.ts` with `zod` or hand-rolled validator + content-hash `id`; reject partial profiles with explicit error type | `import-export/`, `friends/types.ts` | Fixture tests: valid QR JSON, corrupt JSON, duplicate import | **Not** camera pipeline, clipboard adapter, or qr-code-styling — parser + dedup only |
-| 3 | **Profile UI write-through smoke** | ProfilesStore and Tauri adapter exist; UI still planned | I3, I7 — UI must call store, not fs directly | Add My Profile/manual friend UI against `createTauriProfilesStore()` with a small state bridge | `ui/`, `state/`, `friends/` | Save profile, restart, load persisted JSON | **Not** importer, QR export, or custom Rust CRUD — UI only calls store APIs |
+| 3 | **Friend dot additive renderer** | Manual friends can now persist but are not visible on the globe | I4 — dots are additive overlays; lighting remains sun-driven | Add `globe/friend-dots.ts` consuming imported profiles + status map from state | `globe/`, `state/`, `friends/status.ts` | Add manual friend, see dot/status update without shader changes | **Not** QR/import or label-heavy tooltip system — dots only |
 
 ---
 
@@ -36,6 +36,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.3` (2026-07-08) — Friend status foundation landed; ProfilesStore write-through remains the primary Phase 2 hardening target.
 - `v1.4` (2026-07-08) — ProfilesStore write-through contract landed with adapter-backed JSON tests; Tauri fs adapter remains a separate wiring slice.
 - `v1.5` (2026-07-08) — Tauri profiles fs adapter and scoped capability wiring landed; next persistence risk is UI write-through.
+- `v1.6` (2026-07-08) — Profile UI write-through landed; next Phase 2 visual risk is additive friend-dot rendering.
 
 ## Completed hardening
 
@@ -45,14 +46,15 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Friend status consumes shared SunState | `friends/status.ts` derives day/twilight/night from `SunState.direction`; verified by `npm run test:friends`. |
 | ProfilesStore write-through contract | `friends/profiles-store.ts` exposes `load()`, `save()`, and `upsertImported()` behind `ProfilesStorageAdapter`; verified by `npm run test:profiles`. |
 | Tauri profiles fs adapter + capability staging | `friends/tauri-profiles-storage.ts`, `src-tauri/src/lib.rs`, and `src-tauri/capabilities/default.json` wire app-data `profiles.json`; verified by `npm run test:profiles-fs` and `cargo check`. |
+| Profile UI write-through | `state/store.ts` and `ui/ProfilePanel.ts` persist My Profile and manual friends through `ProfilesStore`; verified by `npm run test:state` and `npm run build`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.5 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
-Next Phase 2 item: profile UI write-through to createTauriProfilesStore(), then importer schema gate.
+Hardening backlog v1.6 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Next Phase 2 item: additive friend-dot renderer, then importer schema gate.
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.
 ```

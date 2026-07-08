@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.4 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 Tauri profiles storage wiring landed)  
+**Version:** v1.5 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 profile editor/manual friend UI landed)  
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/planette-v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -29,7 +29,7 @@
 - **Types:** `src/friends/types.ts` — `ProfileLocation`, `MyProfile`, `ImportedProfile`; schema changes bump this file first.
 - **Status derivation:** `src/friends/status.ts` — reads `SunState` + profile lat/lon; returns day/twilight/night labels for UI and dot color.
 - **Sync points:** type shape ↔ importer validation ↔ QR JSON payload ↔ globe dot renderer.
-- **Gotcha:** Manual add and QR import must both call store APIs — no parallel write paths (invariant I5).
+- **Gotcha:** Manual add now calls `ProfilesStateController.addManualFriend()`; QR import must also call store APIs — no parallel write paths (invariant I5).
 
 ## Import / export — v1
 
@@ -42,9 +42,9 @@
 
 ## UI surfaces — v1
 
-- **Panels / modals:** `src/ui/*` — FriendsPanel, Settings, QRPreviewModal, GlobeView wrapper.
-- **Bootstrap:** `src/main.ts` mounts UI chrome; keeps globe canvas lifecycle separate from panel open/close.
-- **State binding:** `src/state/store.ts` — subscribe/emit or lightweight store; UI and globe listen, do not cross-import.
+- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms; FriendsPanel, Settings, QRPreviewModal remain planned.
+- **Bootstrap:** `src/main.ts` mounts `ProfilePanel` beside `GlobeScene`; keeps globe canvas lifecycle separate from panel actions.
+- **State binding:** `src/state/store.ts` is the vanilla profile state bridge; UI calls controller methods, not storage or Tauri fs.
 - **Sync points:** HUD `data-tauri-drag-region` (`index.html`) ↔ window drag behavior; settings ↔ `GlobeScene` auto-rotate speed.
 - **Gotcha:** Avoid monolith `App.tsx` that imports importer + globe + store in one file — split per roadmap §9.
 
@@ -73,8 +73,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.4.
+Extension points: docs/architecture/extension-points.md v1.5.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 2: friend types/status, ProfilesStore contract, and Tauri profiles fs adapter are real; import/UI/state remain planned.
+Phase 2: friend types/status, ProfilesStore, Tauri profiles fs adapter, state bridge, and profile/manual friend UI are real.
 ```

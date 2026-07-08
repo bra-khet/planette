@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 2 in progress — sun-driven globe, friend profile/status domain, adapter-backed `ProfilesStore`, and Tauri app-data `profiles.json` adapter are as-built. UI forms, globe dots, import/export, and tray are next.
+**Current phase:** v0 Phase 2 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, and profile/manual friend UI are as-built. Globe dots, import/export, and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -42,8 +42,8 @@ src/
 ├── time/            sun-position.ts (as-built)
 ├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
 ├── import-export/   qr-generator, importer, clipboard, camera-scan (planned)
-├── ui/              panels, modals (planned)
-├── state/           lightweight store (planned)
+├── ui/              ProfilePanel.ts (as-built); more panels/modals planned
+├── state/           store.ts (as-built profile state bridge)
 └── main.ts          bootstrap
 
 src-tauri/           lib.rs, tauri.conf.json, capabilities/
@@ -70,4 +70,5 @@ docs/
 - `npm run build` — `tsc && vite build`
 - `npm run test:profiles` — adapter-backed profile document store
 - `npm run test:profiles-fs` — Tauri app-data profiles adapter
+- `npm run test:state` — profile UI state bridge
 - Prefer project tooling; avoid bare `python` in Codex workspaces per global rules.
