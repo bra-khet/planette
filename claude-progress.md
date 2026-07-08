@@ -2,7 +2,7 @@
 
 **Initialized:** 2026-07-08  
 **Owner / Primary:** bra-khet  
-**Current phase:** v0 Phase 3 (Stylized QR Export + Unified Import) — **READY TO START**  
+**Current phase:** v0 Phase 3 (Stylized QR Export + Unified Import) — **IN PROGRESS**
 **Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 
 ---
@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Fix friend dots so they stay anchored to globe latitude/longitude while the globe rotates.**
+**This sprint: Add the Phase 3 `importProfile()` schema gate for raw JSON/text payloads.**
 
-Scope strictly limited to the visual anchoring bug in the Phase 2 friend-dot renderer. No QR/import flows, tooltip system, settings, or window polish in this sprint.
+Scope strictly limited to the pure importer schema gate. No QR generation/decoding, importer UI, store wiring, tooltip system, settings, or window polish in this sprint.
 
 ---
 
@@ -100,6 +100,16 @@ Scope strictly limited to the visual anchoring bug in the Phase 2 friend-dot ren
 - Browser smoke: local Chrome confirmed `friendDotsGroup.parent === globe` and a marker moved from front `z=1.035` to side `x=1.035` after a 90-degree globe rotation.
 - Verification: `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, and `npm run build` passed.
 - Commit: `Sprint: Fix friend dot globe anchoring`.
+
+## Session: 2026-07-08 — Phase 3 Importer Schema Gate
+- Refreshed `TODO.md`, `claude-progress.md`, and `docs/dev-workspace/v0-initialization-roadmap.md`; architecture docs pointed to importer schema validation as the next Phase 3 seam.
+- Added `src/import-export/importer.ts` with pure `importProfile(input, source, options)` support for raw JSON strings and text-like `Blob` inputs.
+- The importer validates/normalizes shared `MyProfile` payloads, trims display names/locations/notes, rejects corrupt JSON and partial profiles with `ProfileImportError`, ignores spoofed `id/source/importedAt`, and returns canonical `ImportedProfile` records.
+- Added deterministic content-derived `profile-...` ids that are stable across JSON property order, whitespace, source channel, and import timestamp.
+- Added `src/import-export/importer.test.ts` and `scripts/test-importer.mjs`; exposed as `npm run test:importer`.
+- Verification: `npm run test:importer`, `npm run test:profiles`, `npm run test:state`, `npm run test:dots`, and `npm run build` passed.
+- Commit: `Sprint: Phase 3 importer schema gate`.
+- Next clean slice: route importer results through the existing state/store mutation path, or build QR export payload generation before channel adapters.
 
 ---
 

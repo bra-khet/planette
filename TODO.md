@@ -1,16 +1,16 @@
 # TODO — planette
 
 **Project:** planette (little planet desktop buddy)  
-**Current phase:** Phase 3 — Stylized QR Export + Unified Import (next)  
-**Status:** Phase 2 complete; Phase 3 ready  
+**Current phase:** Phase 3 — Stylized QR Export + Unified Import
+**Status:** Phase 3 importer schema gate complete; importer-to-store or QR payload next
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Fix friend dots so they stay anchored to globe latitude/longitude while the globe rotates.
+This sprint: Add the Phase 3 `importProfile()` schema gate for raw JSON/text payloads.
 
-Do not add QR/import flows, tooltips, settings, or window polish in this exchange.
+Do not add QR generation/decoding, importer UI, store wiring, tooltips, settings, or window polish in this exchange.
 
 ---
 
@@ -55,9 +55,13 @@ Do not add QR/import flows, tooltips, settings, or window polish in this exchang
 - [x] Local persistence through `createTauriProfilesStore()`
 
 ## Phase 3 — Stylized QR Export + Unified Import
-- qr-code-styling for export with center icon
-- Unified importer supporting clipboard image, file, text, camera
-- QR preview + multiple export formats
+- [x] Unified importer schema gate (`src/import-export/importer.ts`) for raw JSON/text payloads
+- [x] Stable deterministic content id + source/importedAt provenance
+- [x] Focused importer tests (`npm run test:importer`)
+- [ ] Importer-to-store/state bridge
+- [ ] qr-code-styling for export with center icon
+- [ ] QR preview + multiple export formats
+- [ ] Channel adapters for clipboard image, file/text, camera
 
 ## Phase 4 — Polish, Integration, Packaging & Alpha
 - Tooltips, visuals (atmosphere), perf, error states, settings
@@ -81,6 +85,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:profiles-fs`
 - `npm run test:state`
 - `npm run test:dots`
+- `npm run test:importer`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

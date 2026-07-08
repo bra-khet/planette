@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.7 · **Updated:** 2026-07-08 · **Reflects:** `main` (friend-dot anchoring bug fixed)  
+**Version:** v1.8 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 importer schema gate)
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/dev-workspace/v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -33,12 +33,12 @@
 
 ## Import / export — v1
 
-- **Unified entry:** `src/import-export/importer.ts` — `importProfile(input: Blob | string, source: ImportSource)`.
+- **Unified entry:** `src/import-export/importer.ts` — `importProfile(input: Blob | string, source: ImportSource, options?)` is as-built for raw JSON/text schema validation.
 - **QR export:** `src/import-export/qr-generator.ts` — `qr-code-styling` wrapper, center icon from `myProfile.avatarIcon`.
-- **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin; they produce `Blob`/`string` and delegate to `importer.ts`.
+- **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin planned adapters; they should produce `Blob`/`string` and delegate to `importer.ts`.
 - **Sun↔globe?** N/A — but importer must not touch `GlobeScene` directly; emit store event only.
-- **Sync points:** QR payload schema ↔ `types.ts` ↔ dedup hash algorithm; record `source` + `importedAt` on every path.
-- **Gotcha:** High QR error correction + phone QA (roadmap risk §10); always offer raw JSON fallback.
+- **Sync points:** QR payload schema ↔ `types.ts` ↔ importer validation/hash algorithm ↔ store bridge; record `source` + `importedAt` on every path.
+- **Gotcha:** Importer currently ignores spoofed `id/source/importedAt` from payloads and derives provenance from the caller; keep that boundary when adding QR decode or store writes.
 
 ## UI surfaces — v1
 
@@ -73,8 +73,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.7.
+Extension points: docs/architecture/extension-points.md v1.8.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 2: friend types/status, ProfilesStore, Tauri profiles fs adapter, state bridge, profile/manual friend UI, and globe dots are real.
+Phase 3: raw JSON/text importer schema gate is real; QR generator/channel adapters/store bridge are next.
 ```
