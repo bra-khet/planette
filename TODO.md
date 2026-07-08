@@ -8,9 +8,9 @@
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Start Phase 2 by adding shared friend/profile types plus pure day/night/twilight status helpers that consume `SunState`. Do not add persistence, forms, globe dots, QR/import code, or window polish in this exchange.
+This sprint: Add the Phase 2 `ProfilesStore` persistence contract with adapter-backed JSON tests. Do not add UI forms, Tauri fs wiring, globe dots, QR/import code, or window polish in this exchange.
 
-Do not expand beyond this Phase 2 data/status foundation.
+Do not expand beyond this Phase 2 store-contract foundation.
 
 ---
 
@@ -43,7 +43,9 @@ Do not expand beyond this Phase 2 data/status foundation.
 - [x] Shared friend/profile types (`src/friends/types.ts`)
 - [x] Basic day/night/twilight status calculation from `SunState` (`src/friends/status.ts`)
 - [x] Focused friend status tests (`npm run test:friends`)
-- FriendsStore / ProfilesStore (JSON via Tauri fs)
+- [x] ProfilesStore JSON contract with injected storage adapter (`src/friends/profiles-store.ts`)
+- [x] Focused profiles store tests (`npm run test:profiles`)
+- [ ] Tauri fs adapter + app-data `profiles.json` wiring
 - My Profile editor
 - Manual add friend
 - Render dots on globe + status
@@ -72,6 +74,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:sun`
 - `npm run test:globe`
 - `npm run test:friends`
+- `npm run test:profiles`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

@@ -1,21 +1,19 @@
 # ADR-0002: Local profile persistence — JSON first
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-07-08
-- **Reflects branch/tag:** `main` (pre-Phase 2)
-- **Deciders:** Architecture init session
+- **Reflects branch/tag:** `main` (Phase 2 ProfilesStore contract landed)
+- **Deciders:** Architecture init session; Phase 2 ProfilesStore implementation session
 
 ## Context
 
 v0 needs local-first friend/profile storage with easy manual inspection and QR export alignment. Roadmap §4 specifies `profiles.json` in Tauri app data dir with migration path to SQLite later.
 
-**Decision needed:** Confirm JSON single-file persistence for v0 vs early SQLite adoption.
+Confirm JSON single-file persistence for v0 vs early SQLite adoption.
 
 ## Decision
 
-**Decision needed:** Accept JSON for v0 if Phase 2 store API is written with a storage adapter interface so SQLite swap does not rewrite UI/globe consumers.
-
-Provisional acceptance of JSON per roadmap — adapter pattern in `ProfilesStore` is the gate.
+Use a single JSON document for v0 profile persistence, accessed through `ProfilesStore` and a storage adapter interface. UI, importer, and globe consumers call store APIs; the concrete adapter can be Tauri fs now and a future SQLite-backed implementation later without changing those consumers.
 
 ## First-class concern impact
 
@@ -32,9 +30,9 @@ Provisional acceptance of JSON per roadmap — adapter pattern in `ProfilesStore
 
 ## Consequences
 
-- **Positive:** Phase 2 can ship fast with Tauri fs plugin only.
+- **Positive:** Phase 2 can ship fast with a Tauri fs adapter only.
 - **Negative / accepted cost:** Full-file save races if UI spams writes — mitigate with debounced save in store, not a DB.
-- **Follow-ups:** Hardening backlog rank #2; add fs permission when store lands.
+- **Follow-ups:** Add the Tauri fs adapter and matching capability scope for app-data `profiles.json`.
 
 ## References
 

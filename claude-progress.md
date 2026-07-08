@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Start Phase 2 by adding shared friend/profile types plus pure day/night/twilight status helpers that consume `SunState`.**
+**This sprint: Add the Phase 2 `ProfilesStore` persistence contract with adapter-backed JSON tests.**
 
-Scope strictly limited to the Phase 2 data/status foundation. No persistence, forms, globe dots, QR/import code, or window polish in this sprint.
+Scope strictly limited to the Phase 2 store-contract foundation. No UI forms, Tauri fs wiring, globe dots, QR/import code, or window polish in this sprint.
 
 ---
 
@@ -56,6 +56,14 @@ Scope strictly limited to the Phase 2 data/status foundation. No persistence, fo
 - Added labels matching roadmap language: "Day side (likely active)", "Night side (likely sleeping)", and "Twilight/transition".
 - Added `src/friends/status.test.ts` and `scripts/test-friend-status.mjs`; exposed as `npm run test:friends`.
 - Next slice: `ProfilesStore` / local JSON persistence via Tauri fs, with store tests before UI.
+
+## Session: 2026-07-08 — Phase 2 ProfilesStore Contract
+- Continued Phase 2 from the friend data/status foundation after context compaction.
+- Added `src/friends/profiles-store.ts` with a tested `ProfilesStore` boundary: `load()`, `save()`, `upsertImported()`, `ProfilesDocument`, and an injected `ProfilesStorageAdapter`.
+- Added lightweight validation so malformed `profiles.json` content fails loudly instead of being overwritten with empty data.
+- Added `src/friends/profiles-store.test.ts` and `scripts/test-profiles-store.mjs`; exposed as `npm run test:profiles`.
+- Accepted ADR-0002 in practice: JSON-first storage for v0, with the adapter seam preserved for Tauri fs now and SQLite later if needed.
+- Next slice: implement the Tauri app-data fs adapter/capability wiring for `profiles.json`, then start the profile editor/manual friend UI.
 
 ---
 

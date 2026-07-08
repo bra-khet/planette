@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 0 complete — spinning hello-world globe. Phase 1 next (sun calc + day/night).
+**Current phase:** v0 Phase 2 in progress — sun-driven globe, friend profile/status domain, and adapter-backed `ProfilesStore` contract are as-built. Tauri fs adapter, UI forms, globe dots, import/export, and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -38,9 +38,9 @@ First-class concerns for planette (this skill was migrated from a browser-extens
 
 ```
 src/
-├── globe/           GlobeScene.ts (as-built); DayNightShader, friend-dots (planned)
-├── time/            sun-position.ts (planned)
-├── friends/         types, profiles-store, status (planned)
+├── globe/           GlobeScene.ts + DayNightShader.ts (as-built); friend-dots (planned)
+├── time/            sun-position.ts (as-built)
+├── friends/         types.ts, status.ts, profiles-store.ts (as-built)
 ├── import-export/   qr-generator, importer, clipboard, camera-scan (planned)
 ├── ui/              panels, modals (planned)
 ├── state/           lightweight store (planned)
@@ -68,4 +68,5 @@ docs/
 - `npm install`
 - `npm run tauri dev` — requires Rust/cargo in PATH
 - `npm run build` — `tsc && vite build`
+- `npm run test:profiles` — adapter-backed profile document store
 - Prefer project tooling; avoid bare `python` in Codex workspaces per global rules.

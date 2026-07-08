@@ -1,9 +1,14 @@
 # Architecture docs — planette
 
-**Version:** v1.0 · **Updated:** 2026-07-08  
+**Version:** v1.1 · **Updated:** 2026-07-08  
 **Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
 ---
+
+## Changelog
+
+- `v1.0` (2026-07-08) — Initial architecture-docs index and update standards.
+- `v1.1` (2026-07-08) — Updated carry-forward block after Phase 2 `ProfilesStore` contract landed.
 
 ## Index (outbound)
 
@@ -67,8 +72,8 @@ Re-run a full or partial pass when any of these occur:
 ## Resume in a new chat (carry-forward)
 
 ```
-planette architecture docs index: docs/architecture/README.md v1.0.
-Start: architecture-map.md (v1.0) → roadmap §7–9 → extension-points.md.
-Phase 0 done; Phase 1 = sun calc + day/night globe.
+planette architecture docs index: docs/architecture/README.md v1.1.
+Start: architecture-map.md (v2.0) → roadmap §7–9 → extension-points.md.
+Phase 2 in progress: sun-driven globe, friend status, and ProfilesStore contract landed.
 Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
 ```

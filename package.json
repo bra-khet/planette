@@ -9,6 +9,7 @@
     "test:sun": "node scripts/test-sun-position.mjs",
     "test:globe": "node scripts/test-day-night-shader.mjs",
     "test:friends": "node scripts/test-friend-status.mjs",
+    "test:profiles": "node scripts/test-profiles-store.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },
