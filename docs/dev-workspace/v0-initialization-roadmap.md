@@ -313,7 +313,7 @@ Tests live alongside or in `scripts/test-*.mjs` (Node) + Playwright/e2e later.
 
 1. Clone / pull the GitHub repo into `planette/`.
 2. Run `npm create tauri-app@latest .` (or equivalent) if not already scaffolded.
-3. Copy this roadmap into `docs/planette-v0-initialization-roadmap.md`.
+3. Copy this roadmap into `docs/dev-workspace/v0-initialization-roadmap.md` if not already present.
 4. Update `README.md` with one-paragraph vision + link to this doc + "Status: v0 in progress".
 5. Create initial folder structure from §9.
 6. Implement Phase 0 scaffold + commit.
