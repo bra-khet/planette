@@ -5,35 +5,34 @@
   version — never create architecture-map-v2.md.
 -->
 
-# Architecture Map — Reddit Voice Notes
+# Architecture Map — planette
 
 **Version:** v1.0 · **Reflects branch/tag:** `<branch-or-tag>` · **Updated:** `<YYYY-MM-DD>`
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems
-fit together*; subsystem internals are owned by the canonical docs linked below.
+fit together*; v0 scope and data model are owned by
+`docs/planette-v0-initialization-roadmap.md`.
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
 ### Changelog
 - `v1.0` (`<YYYY-MM-DD>`) — initial map.
 
-> Bump MINOR for additive refreshes; MAJOR when a context, pipeline, or storage
-> class is added/removed. Keep newest entry on top.
+> Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence
+> class, or import primitive is added/removed. Keep newest entry on top.
 
 ---
 
-## 1. Execution contexts
+## 1. Execution layers
 
-<!-- Confirm against wxt.config.ts. See skill references/repo-map.md for the table. -->
+<!-- Confirm against tauri.conf.json, capabilities/default.json, lib.rs. See repo-map.md. -->
 
-| Context | Origin / CSP | eval | chrome.* | Responsibility | Entry |
-|---------|--------------|------|----------|----------------|-------|
-| Content script | reddit.com, isolated | n/a | limited | recorder, composer, capture | `entrypoints/content.ts` |
-| Background SW | ext, wasm-unsafe-eval | no | yes | relay, offscreen lifecycle | `entrypoints/background.ts` |
-| Offscreen | ext, wasm-unsafe-eval | no | yes | FFmpeg transcode + burn-in | `entrypoints/offscreen/main.ts` |
-| Sandbox | opaque, unsafe-eval | yes | no | Vosk STT | `public/vosk-sandbox.html` |
-| Design Studio | ext page | no | yes | preview/edit/bake | `entrypoints/design-studio/` |
-| Popup | ext page | no | yes | quick settings | `entrypoints/popup/` |
+| Layer | Runtime | Responsibility | Entry |
+|-------|---------|----------------|-------|
+| WebView | Vite + TS | Globe, UI, sun calc, import logic | `src/main.ts` |
+| Rust shell | Tauri v2 | Window, plugins (fs/clipboard/tray) | `src-tauri/src/lib.rs` |
+| App data | Filesystem | `profiles.json` | `src/friends/profiles-store.ts` |
+| Peer artifacts | QR / JSON / clipboard | Sharing primitive | `src/import-export/*` |
 
-**Boundary note:** fixes do not transfer between contexts (different CSP/origin).
+**Boundary note:** fixes in Rust do not transfer to the WebView (and vice versa).
 
 ## 2. Diagrams
 
@@ -42,7 +41,7 @@ fit together*; subsystem internals are owned by the canonical docs linked below.
 <!-- paste from diagram-cookbook §1, corrected to current code -->
 ```
 
-### 2.2 Data flow (record → attach)
+### 2.2 Data flow (profile → globe dot)
 ```mermaid
 <!-- diagram-cookbook §2 -->
 ```
@@ -52,40 +51,39 @@ fit together*; subsystem internals are owned by the canonical docs linked below.
 <!-- diagram-cookbook §3 — pick one lifecycle -->
 ```
 
-### 2.4 Pipeline sequence + relay
+### 2.4 Import sequence
 ```mermaid
 <!-- diagram-cookbook §4 -->
 ```
 
 ## 3. First-class concerns
 
-### 3.1 Preview ↔ bake boundary
+### 3.1 Sun calc ↔ globe lighting
 - **Current state:** `<one paragraph>`
-- **Invariant:** `<falsifiable sentence>` — enforced/cited at `<file / doc §>`
-- **Known fidelity gaps:** `<e.g. rainbow → stepped slices>`
+- **Invariant:** `<falsifiable sentence>` — enforced/cited at `<file / roadmap §>`
+- **Known fidelity gaps:** `<e.g. twilight band approximation>`
 
-### 3.2 Effect composition
-- **Layers:** voice (`-af`) · bars (canvas) · subtitles (drawtext burn-in)
+### 3.2 Visual composition
+- **Layers:** globe base · atmosphere *(optional)* · friend dots · HUD
 - **Compositing order:** `<bottom→top>`
-- **Invariant:** `<sentence>` — `<ref>`
+- **Invariant:** `<dots additive; lighting from sun module only>` — `<ref>`
 
-### 3.3 Message contracts
-- **Registry:** `src/messaging/types.ts`
-- **Pipelines:** transcode · transcribe · burn-in (shared START→ACK→…→COMPLETE)
-- **Relay:** `<jobId→tabId summary>` — `<ref>`
-- **Invariant:** `<sentence>` — `<ref>`
+### 3.3 Import/export contracts
+- **Registry:** `src/import-export/importer.ts`
+- **Channels:** QR image · file · clipboard · camera · raw JSON · manual form
+- **Invariant:** `<all paths → importProfile() → ImportedProfile>` — `<ref>`
 
 ### 3.4 State ownership
-- **prefs (`rvnUserPrefs`):** `<what>`
-- **IDB stores:** `<the 5 stores, one line each>`
-- **signals (`rvn.*.ready`):** `<list>`
-- **Invariant:** one writer per datum; blobs/text never in prefs — `<ref>`
+- **`profiles.json`:** `<myProfile + imported[]>`
+- **Settings:** `<separate file or section>`
+- **Ephemeral:** `<SunState cache in memory>`
+- **Invariant:** `ProfilesStore` sole writer — `<ref>`
 
 ## 4. Invariants (Phase 2)
 
 | # | Invariant | First-class concern | Enforced at | Confidence |
 |---|-----------|---------------------|-------------|------------|
-| 1 | `<...>` | preview↔bake | `<file>` | High/Med/Low |
+| 1 | `<...>` | sun↔globe | `<file>` | High/Med/Low |
 
 ## 5. Confidence ledger (Phase 2)
 
@@ -100,12 +98,11 @@ fit together*; subsystem internals are owned by the canonical docs linked below.
 
 | Doc | Owns |
 |-----|------|
-| `docs/design-studio.md` | Studio semantics, preview=bake, storage map |
-| `docs/transcription-architecture.md` | Vosk sandbox CSP stack |
-| `docs/engineering-principles.md` | semantic health, save pathways, pipeline-native |
-| `docs/bug-archive.md` | bug history |
-| `docs/architecture/extension-points.md` | where new features plug in |
-| `docs/architecture/hardening-backlog.md` | ranked hardening items |
+| `docs/planette-v0-initialization-roadmap.md` | v0 scope, roadmap, data model, invariants |
+| `docs/architecture/extension-points.md` | integration seams |
+| `docs/architecture/hardening-backlog.md` | ranked hardening |
+| `docs/architecture/adr/` | structural decisions |
+| `claude-progress.md` | session timeline |
 
 ---
 
@@ -113,10 +110,10 @@ fit together*; subsystem internals are owned by the canonical docs linked below.
 
 ```
 architecture-hardening resume.
-Repo: Reddit Voice Notes (Chrome MV3 / WXT). Branch: <branch>. Map: v<X.Y>.
-Contexts: content / background / offscreen(FFmpeg) / sandbox(Vosk) / Design Studio / popup.
-Spine: preview=bake | effects: voice(-af)+bars(canvas)+subs(drawtext) | wire: src/messaging/types.ts | state: rvnUserPrefs + 5 IDB stores + rvn.*.ready.
-First-class status: preview↔bake=<...>; composition=<...>; contracts=<...>; state=<...>.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: <branch>. Map: v<X.Y>.
+Layers: WebView / Rust shell / profiles.json / QR-JSON peers.
+Spine: sun↔globe | composition: globe+dots+HUD | import: importProfile() | state: ProfilesStore.
+First-class status: sun↔globe=<...>; composition=<...>; contracts=<...>; state=<...>.
 Top open question: <...>.
-Read docs/architecture/architecture-map.md then continue.
+Read docs/architecture/architecture-map.md then docs/planette-v0-initialization-roadmap.md §7–9.
 ```

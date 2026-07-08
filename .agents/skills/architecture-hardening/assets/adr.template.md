@@ -14,9 +14,10 @@
 
 ## Context
 
-What forces a decision? Link the trigger — a Phase-2 finding, a `BUG-###`
-pattern, or a planned feature. State the constraint honestly (CSP limit, WASM
-ceiling, MV3 lifecycle, payload size, etc.).
+What forces a decision? Link the trigger — a Phase-2 finding, a roadmap
+invariant, a `BUG-###` pattern (when `docs/bug-archive.md` exists), or a planned
+feature. State the constraint honestly (Tauri permission model, bundle size,
+widget perf budget, offline requirement, etc.).
 
 ## Decision
 
@@ -25,10 +26,10 @@ What we will do, in one or two sentences. If this is a stub, write
 
 ## First-class concern impact
 
-- **Preview ↔ bake:** <does this need both paths? do they agree? gap to document?>
-- **Effect composition:** <which layer; compositing-order change?>
-- **Message contracts:** <new/changed message family? `src/messaging/types.ts`?>
-- **State ownership:** <new datum/store/signal? who writes it?>
+- **Sun calc ↔ globe:** <does this affect lighting or status? shared sun module?>
+- **Visual composition:** <which layer; additive or changes compositing order?>
+- **Import/export:** <new channel or schema version? `importProfile()` changes?>
+- **State ownership:** <new persisted field? sole writer? profiles.json vs settings?>
 
 ## Options considered
 
@@ -46,5 +47,5 @@ What we will do, in one or two sentences. If this is a stub, write
 ## References
 
 - Code: `<file:line>`
-- Docs: `<doc §>`
-- Bugs: `<BUG-###>`
+- Docs: `<roadmap §>` or `<architecture-map §>`
+- Bugs: `<BUG-###>` (when applicable)

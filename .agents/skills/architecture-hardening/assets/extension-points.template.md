@@ -1,88 +1,83 @@
 <!--
   TEMPLATE — copy to docs/architecture/extension-points.md.
   This registry answers "where does a NEW <thing> plug in, and what must I keep
-  in sync?" Each seam versions independently (e.g. "Voice Effects v2") so you can
-  cite a precise contract from a future chat. UPDATE in place; bump the seam's
+  in sync?" Each seam versions independently (e.g. "Globe rendering — v2") so you
+  can cite a precise contract from a future chat. UPDATE in place; bump the seam's
   version when its contract changes. Delete this comment after first fill.
 -->
 
-# Extension Points — Reddit Voice Notes
+# Extension Points — planette
 
-**Updated:** `<YYYY-MM-DD>` · **Reflects:** `<branch-or-tag>`
+**Version:** v1.0 · **Updated:** `<YYYY-MM-DD>` · **Reflects:** `<branch-or-tag>`
 **Status:** Canonical registry of integration seams. Pair with
-`docs/architecture/architecture-map.md` (the spine) and the canonical subsystem docs.
+`docs/architecture/architecture-map.md` (the spine) and
+`docs/planette-v0-initialization-roadmap.md` (v0 scope).
 
 > For each seam: the **files to touch**, the **contract** to satisfy, the
 > **sync points** (places that must change together), and whether a new instance
-> needs **both a preview and a bake path** (the preview=bake promise).
+> needs **both a sun-calc path and a globe render path** (the sun↔globe promise).
 
 ---
 
-## Voice effects — v1
+## Globe rendering — v1
 
-- **Add a preset:** `<src/voice/presets.ts>` → register; intensity scaling in
-  `src/voice/resolve-config.ts`.
-- **Preview path:** `src/voice/preview-chain.ts` (Web Audio graph).
-- **Bake path:** filter graph in `src/voice/filter-graphs.ts` → applied as `-af`
-  in the transcode pass.
-- **Preview=bake?** YES — a preset MUST have both, and they must read the same
-  resolved config. A preview-only effect is a violation.
-- **Sync points:** preset id ↔ summary (`src/voice/voice-summary.ts`) ↔ Studio
-  control (`src/ui/design-studio/voice-controls.ts`).
-- **Gotcha:** Web Audio `AudioParam` uses `.value` assignment (BUG-008).
+- **Extend visuals:** `src/globe/GlobeScene.ts`, `src/globe/DayNightShader.ts`.
+- **Add friend markers:** `src/globe/friend-dots.ts` — receives profiles + status;
+  never parses QR or reads filesystem.
+- **Sun-driven lighting?** YES — consume `src/time/sun-position.ts`; no ad-hoc
+  `Date` math in `GlobeScene`.
+- **Sync points:** sun vector type ↔ shader uniforms ↔ status thresholds.
+- **Gotcha:** dispose dot meshes on profile delete; widget runs long-lived.
 
-## Subtitle effects — v1
+## Sun / time — v1
 
-- **Add a style/effect:** `<subtitle style config>` in
-  `src/transcription/types.ts` (`SubtitleStyleConfig`).
-- **Preview path:** `src/ui/design-studio/subtitle-*` + subtitle effects layer.
-- **Bake path:** `src/ffmpeg/subtitle-burnin.ts` (drawtext strategies).
-- **Preview=bake?** YES, with documented quantization where FFmpeg drawtext can't
-  match canvas (static `fontcolor` per filter → time-sliced approximations).
-- **Sync points:** style field ↔ preview render ↔ burn-in drawtext ↔ summary.
-- **Gotcha:** use `textfile=` for cue text (punctuation-safe, BUG-031); no silent
-  fallback on misconfig (BUG-030).
+- **Add calculation:** `src/time/sun-position.ts` — pure, Node-testable.
+- **Consumers:** globe shader, `friends/status.ts`, optional HUD clock.
+- **Sun↔globe?** YES — single `SunState` per tick for lighting and status.
+- **Sync points:** subsolar point ↔ `THREE.Vector3` direction ↔ twilight constants.
+- **Gotcha:** remove static `DirectionalLight` from Phase 0 when this lands.
 
-## Message pipelines — v1
+## Friends & persistence — v1
 
-- **Add a pipeline:** define `MSG_<NAME>_{START,ACK,OFFSCREEN,PROGRESS,COMPLETE,CANCEL}`
-  in `src/messaging/types.ts`, mirroring the existing shape.
-- **Relay:** add register/relay maps in `entrypoints/background.ts`
-  (`jobId→tabId`), reuse `relay-registry.ts`. Decide tab-relay vs extension-page
-  (`runtime.onMessage`) like burn-in's `skipTabRelay`.
-- **Worker:** handle in `entrypoints/offscreen/main.ts` (or sandbox for eval-heavy).
-- **Sync points:** failure path must broadcast COMPLETE **before** deleting the
-  tab map (BUG-032); cross-pipeline races (e.g. burn-in waits for transcribe
-  queue idle).
+- **CRUD:** `src/friends/profiles-store.ts` — sole writer to `profiles.json`.
+- **Types:** `src/friends/types.ts` — schema changes start here.
+- **Status:** `src/friends/status.ts` — sun module + lat/lon → day/night/twilight.
+- **Sync points:** types ↔ importer validation ↔ QR payload ↔ dot renderer.
+- **Gotcha:** manual add and QR import both call store APIs — no parallel writes.
 
-## Storage — v1
+## Import / export — v1
 
-- **New small datum:** `chrome.storage.local` key; add to the storage map
-  (`design-studio.md` §3.2); one writer only.
-- **New large/structured datum:** a `src/storage/*-db.ts` IDB store + relay if a
-  content script needs it (content scripts can't read extension IDB).
-- **New cross-context signal:** a `rvn.<x>.ready` key + a poll/listener.
-- **Preview=bake?** N/A, but: **never** put blobs or transcript text in prefs.
+- **Unified entry:** `src/import-export/importer.ts` — `importProfile(Blob | string, source)`.
+- **QR export:** `src/import-export/qr-generator.ts` — `qr-code-styling` + center icon.
+- **Adapters:** `clipboard.ts`, `camera-scan.ts` — thin; delegate to importer.
+- **Sun↔globe?** N/A — but importer must not touch `GlobeScene`; emit store event only.
+- **Sync points:** QR schema ↔ `types.ts` ↔ dedup hash; record `source` + `importedAt`.
+- **Gotcha:** offer raw JSON fallback; phone-scan QA for stylized QR.
 
-## Theme / background / canvas flair — v1
+## UI surfaces — v1
 
-- **Preset/background:** `src/theme/presets.ts`, `src/theme/backgrounds.ts`;
-  per-frame flair (bokeh/sparkle) reuses existing draw patterns — profile at the
-  preview fps before merge.
-- **Preview=bake?** YES — it appears in canvas capture, so it's in the export by
-  construction; keep layout constants fixed (waveform aggregation risk).
+- **Panels:** `src/ui/*` — FriendsPanel, Settings, QRPreviewModal.
+- **Bootstrap:** `src/main.ts` — globe lifecycle separate from panel open/close.
+- **State:** `src/state/store.ts` — UI and globe subscribe; no cross-import spaghetti.
+- **Sync points:** `data-tauri-drag-region` in `index.html` ↔ frameless drag.
+- **Gotcha:** split panels per roadmap §9 — avoid monolith App file.
 
-## Design Studio surfaces — v1
+## Tauri / OS integration — v1
 
-- **New section/control:** nest inside the four bounded sections; reuse
-  `studio-save-pathways.ts` / `studio-subpanel-guard.ts` (don't hand-roll
-  confirms). Preserve `data-studio-panel`, `data-summary-*` contracts.
-- **Dirty state:** respect the four independent dirty layers — don't collapse to
-  one boolean (`design-studio.md` §3.5).
+- **Window:** `tauri.conf.json` + Rust commands for always-on-top, tray, close behavior.
+- **Permissions:** `capabilities/default.json` — stage fs/clipboard with plugin init in `lib.rs`.
+- **Rule:** keep profile parsing in TS; Rust stays thin shell.
+- **Sync points:** capability scopes ↔ plugin registration ↔ `@tauri-apps/api` adapters.
+
+## Sync providers (post-v0) — stub
+
+- **Interface:** `SyncProvider` behind flag; `LocalOnly` + `QRManual` first.
+- **Rule:** never bypass `ProfilesStore` — not in v0 scope.
 
 ---
 
 ## How to extend this registry
-When a feature introduces a genuinely new seam, add a `## <Seam> — v1` section
-(don't fold it into an existing one if the contract differs). When an existing
-seam's contract changes, bump its version and add a one-line note of what changed.
+
+When a feature introduces a genuinely new seam, add a `## <Seam> — vN` section.
+When an existing seam's contract changes, bump its version and note what changed.
+Grep `docs/` first — extend an existing seam if the contract matches.

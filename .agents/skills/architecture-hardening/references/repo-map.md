@@ -27,7 +27,7 @@ Capabilities: `src-tauri/capabilities/default.json`. Window: `tauri.conf.json` (
 
 ## The four first-class concerns (the spine)
 
-Adapted from architecture-hardening skill (originally Chrome extension preview/bake):
+First-class concerns for planette (this skill was migrated from a browser-extension variant):
 
 1. **Sun calc ↔ globe lighting.** `src/time/sun-position.ts` is sole authority; globe shader and friend status both consume it. See map §4.1.
 2. **Visual composition.** Globe base → optional atmosphere → friend dots → HUD. Dots are additive; never drive lighting. `src/globe/`, `index.html` `#hud`.

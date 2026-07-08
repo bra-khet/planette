@@ -1,53 +1,54 @@
 ---
 name: architecture-hardening
 description: >-
-  Map, audit, and harden the architecture of this Chrome MV3 / WXT browser
-  extension, and keep living, versioned, diagram-rich docs in docs/architecture/
+  Map, audit, and harden the architecture of the planette Tauri v2 desktop
+  widget, and keep living, versioned, diagram-rich docs in docs/architecture/
   that survive context loss between sessions. Use this skill WHENEVER the user
-  wants to understand or document how the extension fits together; trace data,
-  message, or state flow across the content-script / background / offscreen /
-  vosk-sandbox / Design-Studio layers; review maintainability, tech debt,
-  coupling, or the preview-vs-bake boundary; plan how a NEW feature (voice
-  effect, subtitle effect, pipeline, storage store, message family) will
-  integrate BEFORE building it; or asks for an architecture diagram, ADR,
-  extension-point map, or a "get me back up to speed on this codebase" summary.
-  Also trigger on phrases like "architecture map", "harden", "tech-debt audit",
-  "how does X flow", "where does state live", "message contracts", "extension
-  points", or right before a large refactor. Strongly prefer this skill over
-  ad-hoc code exploration so hard-won context is captured durably instead of
-  re-derived and lost.
+  wants to understand or document how the app fits together; trace data or state
+  flow across the WebView / Rust shell / local app-data / peer-artifact layers;
+  review maintainability, tech debt, coupling, or the sun-calc-vs-globe-lighting
+  boundary; plan how a NEW feature (globe visual, friend dot style, import path,
+  storage adapter, Tauri plugin) will integrate BEFORE building it; or asks for
+  an architecture diagram, ADR, extension-point map, or a "get me back up to
+  speed on this codebase" summary. Also trigger on phrases like "architecture
+  map", "harden", "tech-debt audit", "how does X flow", "where does state live",
+  "import contracts", "extension points", or right before a large refactor.
+  Strongly prefer this skill over ad-hoc code exploration so hard-won context is
+  captured durably instead of re-derived and lost.
 ---
 
-# Architecture Analysis & Hardening
+# Architecture Analysis & Hardening — planette
 
 A repeatable, four-phase workflow for understanding, documenting, and
-incrementally hardening the **Reddit Voice Notes** Chrome extension as it grows.
+incrementally hardening the **planette** Tauri v2 desktop widget as it grows.
 
-The product it serves is unusual: six CSP-distinct execution contexts, three
-near-identical WASM pipelines, and a strict **preview-must-equal-bake** promise.
-That complexity is manageable only if each session can regain deep context fast
-and leave the next session better-oriented than it found it. **That carry-forward
-is the whole point of this skill** — every artifact you produce is written for a
-future reader (human or AI) who has *no memory of this conversation*.
+The product it serves: a small frameless **Three.js** globe with real-time
+day/night illumination, local-first friend profiles, and **stylized QR** sharing.
+Two runtime layers (WebView + Rust shell), a strict **sun-calc-must-drive-globe**
+promise, and a unified **importProfile()** contract. That complexity is modest
+but only manageable if each session can regain deep context fast and leave the
+next session better-oriented than it found it. **That carry-forward is the whole
+point of this skill** — every artifact you produce is written for a future reader
+(human or AI) who has *no memory of this conversation*.
 
 ## The prime directive: don't re-derive, extend
 
 Before exploring code, **read what already exists** — re-deriving the map from
 scratch wastes the session and risks contradicting documented truth:
 
-1. `references/repo-map.md` — the durable skeleton of this repo (contexts,
-   boundaries, message families, storage owners, key files). Your 60-second
-   re-orientation. Read it first, every time.
+1. `references/repo-map.md` — the durable skeleton of this repo (execution
+   layers, boundaries, import contracts, storage owners, key files). Your
+   60-second re-orientation. Read it first, every time.
 2. `docs/architecture/architecture-map.md` — the **living, versioned** map this
    skill maintains (may not exist yet on first run — Phase 1 creates it).
 3. The canonical subsystem docs, which **win on their topic** and must not be
    duplicated:
-   - `docs/design-studio.md` — Studio semantics, preview=bake, dirty layers,
-     storage map (the outbound index lives in its §12).
-   - `docs/transcription-architecture.md` — Vosk sandbox CSP stack.
-   - `docs/engineering-principles.md` — semantic health, save pathways,
-     pipeline-native effects.
-   - `docs/bug-archive.md` — `BUG-###` history; the raw material for Phase 3.
+   - `docs/planette-v0-initialization-roadmap.md` — v0 scope, phased roadmap,
+     data model, invariants I1–I7, module map §9.
+   - `docs/architecture/extension-points.md` — integration seams registry.
+   - `docs/architecture/hardening-backlog.md` — ranked anticipatory hardening.
+   - `docs/bug-archive.md` — bug history when it exists; raw material for Phase 3.
+   - `claude-progress.md` / `TODO.md` — sprint state and phase status.
 
 If something in the code contradicts these docs, that is a **finding**, not a
 fact to silently absorb — surface it (Phase 2) rather than overwriting either.
@@ -69,26 +70,26 @@ locate any subsystem in under two minutes.
 
 **Steps:**
 1. Re-orient from `references/repo-map.md` + the existing living map.
-2. Inventory the **execution contexts** and their CSP boundaries (the fixes that
-   do *not* transfer between layers are the high-value part — see repo-map).
+2. Inventory the **execution layers** and their boundaries (fixes in Rust do not
+   transfer to the WebView and vice versa — see repo-map).
 3. Draw/refresh four diagram families with Mermaid (recipes in the cookbook):
-   - **Context map** — the six contexts and who talks to whom.
-   - **Data flow** — record → transcode / transcribe (fork) → edit → bake → attach.
-   - **State machine** — one load-bearing lifecycle (job states, or `rvn.workflow.phase`).
-   - **Sequence** — one message pipeline end-to-end (START→ACK→OFFSCREEN→PROGRESS→COMPLETE/CANCEL + relay).
-4. Write/refresh the **four first-class concern** sections — these are the spine
-   of this codebase and must always be present:
-   **preview↔bake boundary · effect composition · message contracts · state ownership.**
+   - **Context map** — WebView, Rust shell, app data, peer artifacts.
+   - **Data flow** — profile edit → export QR → import → store → globe dots.
+   - **State machine** — one load-bearing lifecycle (import dedup, or app phase).
+   - **Sequence** — one import or persistence path end-to-end (e.g. clipboard → importer → store → globe).
+4. Write/refresh the **four first-class concern** sections — the spine of this
+   codebase and must always be present:
+   **sun calc↔globe lighting · visual composition · import/export contracts · state ownership.**
 5. Refresh the **extension-points registry** (`docs/architecture/extension-points.md`)
-   — the seams where new effects/pipelines/stores plug in, versioned (e.g.
-   "Voice Effects Extension Points v2").
+   — seams where new globe/sun/friends/import/ui features plug in, versioned
+   (e.g. "Globe rendering — v2").
 6. Bump the map version and add a dated changelog line.
 
 **Artifacts:** `docs/architecture/architecture-map.md` (versioned, Mermaid
 embedded) · `docs/architecture/extension-points.md` (versioned).
 
 **Success criteria:**
-- Every execution context, message family, and storage owner appears in the map.
+- Every execution layer, import primitive, and storage owner appears in the map.
 - All four first-class concerns have a current section.
 - Each diagram is spot-checked against code (cite the file you verified against).
 - Version bumped; changelog dated; a "Resume in a new chat" block present (Phase 4).
@@ -103,10 +104,10 @@ is worse than no map.
 
 **Steps:**
 1. For each first-class boundary, state the **invariant in one sentence** and
-   cite the file (and line if stable) that enforces it. Example invariant: "STT
-   reads the *raw* WebM clone, never the voice-modulated export."
-2. Trace **≥2 money paths** end-to-end (e.g. a subtitle from Vosk → segment edit
-   → Confirm & save → bake → attach). Confirm the map predicts the code.
+   cite the file (and line if stable) that enforces it. Example invariant: "Friend
+   status and globe lighting both read the same `SunState` from `sun-position.ts`."
+2. Trace **≥2 money paths** end-to-end (e.g. launch widget → live globe; QR
+   export → paste import → dot on globe). Confirm the map predicts the code.
 3. **Self-critique, explicitly** (don't bury it): assumptions you could not
    verify; places two docs disagree; coupling that surprised you; "what breaks
    if I change X." Rate confidence per subsystem **High / Med / Low** with evidence.
@@ -131,15 +132,15 @@ refactor crusade.
 
 **Steps:**
 1. Generate candidates from Phase-2 Low-confidence items + recurring bug classes
-   in `bug-archive.md` (e.g. relay-drop-on-failure, stale-offscreen, dirty-state
-   collapse). Each candidate cites evidence.
+   in `docs/bug-archive.md` when it exists (e.g. static lights after sun module
+   lands, duplicate profile write paths, rAF running when widget hidden). Each
+   candidate cites evidence.
 2. Score each: **(impact on upcoming work × bug likelihood) ÷ cost.** Keep only
    the high-ROI few.
 3. For each kept item, scope a **surgical** change: the invariant it protects,
    the blast radius, a test/QA hook, and — critically — an explicit
    **Out of scope / Non-goals** line that names the over-engineering you are
-   *rejecting* and why (this guard is mandatory; see the repo's own
-   "pipeline-native solutions" principle).
+   *rejecting* and why (mandatory; see roadmap invariant I7 — no monolith).
 4. If a feature is planned, show how each item makes that integration cleaner.
 5. Annotate any code you actually change with the repo's bug-fix comment style.
 
@@ -148,7 +149,7 @@ blast radius · non-goals) in `docs/architecture/hardening-backlog.md` · ADRs f
 structural choices.
 
 **Success criteria:**
-- Every item cites evidence (bug ref or Phase-2 finding).
+- Every item cites evidence (bug ref, roadmap invariant, or Phase-2 finding).
 - Every item has explicit scope **and** non-goals.
 - Nothing exceeds one focused sprint; at least one tempting-but-rejected
   over-engineering is named with its reason.
@@ -162,12 +163,13 @@ structural choices.
 
 **Steps:**
 1. **Placement & linkage:** new architecture docs live in `docs/architecture/`;
-   link them into the existing inbound/outbound index (the `design-studio.md` §12
-   pattern). Give each a canonical "this file wins on its topic" header.
+   maintain `docs/architecture/README.md` as the outbound index; add inbound
+   links back to `docs/planette-v0-initialization-roadmap.md` for product scope.
 2. **Versioning:** every living doc carries `vMAJOR.MINOR` + a dated changelog;
    registries (extension-points, hardening backlog) version independently.
-3. **Update triggers:** enumerate what forces a re-run — new execution context,
-   new message family, new IDB store, new effect type, or a bug class repeating.
+3. **Update triggers:** enumerate what forces a re-run — new execution layer,
+   new persistence class, new import primitive, new globe shader pass, or a bug
+   class repeating.
 4. **Carry-forward block:** end every major doc with a ≤20-line "Resume in a new
    chat" block that re-seeds a cold session (paste-ready).
 5. **Update-don't-duplicate:** before creating any doc, grep `docs/` for the
@@ -189,22 +191,22 @@ blocks appended to each living doc.
 When the user is *about to add* a feature, don't run the full sweep — run the
 focused integration analysis in `references/phase-playbooks.md`
 (§ Feature integration). In short: locate the **extension point** it should use;
-check it against the four first-class concerns (especially: does it need a
-preview *and* a bake path, and do those agree?); name the **message/state**
-surface it touches; then emit only the Phase-3 hardening that de-risks *this*
-addition. Output an ADR proposing the integration.
+check it against the four first-class concerns (especially: does lighting/status
+need the shared sun module, and do import paths normalize through
+`importProfile()`?); name the **state/Tauri** surface it touches; then emit only
+the Phase-3 hardening that de-risks *this* addition. Output an ADR proposing the
+integration.
 
 ## Update-don't-duplicate rules (read before writing any doc)
 
 - The canonical docs **win on their topic.** Add a cross-link; never restate
   their content in `docs/architecture/`. The architecture map is the *index and
-  cross-cutting view*, not a re-host of Studio or transcription internals.
-- One topic → one home. If you're tempted to create `architecture-map-v2.md`,
-  you're doing it wrong: bump the version *inside* the existing file.
-- When superseding older notes, follow the repo's pattern — state "this file
-  wins for current X; older docs remain authoritative for history."
-- Keep the outbound index in `docs/architecture/README.md` and add an inbound
-  link from any doc you touch back to the relevant canonical owner.
+  cross-cutting view*, not a re-host of roadmap §4 data models.
+- One topic → one home. Bump the version *inside* the existing file — never
+  `architecture-map-v2.md`.
+- When superseding older notes, state "this file wins for current X; older docs
+  remain authoritative for history."
+- Keep the outbound index in `docs/architecture/README.md`.
 
 ## Invocation templates (paste these in a future session)
 
