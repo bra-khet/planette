@@ -2,8 +2,8 @@
 
 **Initialized:** 2026-07-08  
 **Owner / Primary:** Luke (LRahbREAL)  
-**Current phase:** v0 Phase 0 (Initialization & Scaffold)  
-**Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed in this session)
+**Current phase:** v0 Phase 0 (Initialization & Scaffold) — **COMPLETE**  
+**Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 
 ---
 
@@ -70,3 +70,8 @@ Scope strictly limited to Phase 0 deliverables and meta files. No Phase 1 sun ca
 ---
 
 **Ready for Phase 0 completion and commit.**
+
+## Post-commit
+- Commit hash recorded via `git commit`.
+- Next session: update this file with "Session: ..." header, review TODO, proceed to Phase 1.
+- User should run in their shell: `npm install` (if lock changed), ensure cargo in PATH, `npm run tauri dev` to see the spinning globe widget.

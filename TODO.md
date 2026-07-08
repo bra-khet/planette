@@ -24,9 +24,9 @@ Do not expand beyond Phase 0 deliverables.
 - [x] Create initial folder structure under `src/` matching §9 (globe/ populated with GlobeScene; others + .gitkeep)
 - [x] Update README.md: one-paragraph vision, link to roadmap, "Status: v0 in progress"
 - [x] Create claude-progress.md and TODO.md (and any other project docs)
-- [ ] (deferred) Copy/organize roadmap — kept in docs/dev-workspace/ for now (history)
+- [x] (deferred) Copy/organize roadmap — kept in docs/dev-workspace/ + copied to docs/planette-v0-initialization-roadmap.md per doc's own "next steps"
 - [x] Ensure `npm run tauri dev` launches: frontend + cargo check clean (full GUI run in user terminal with cargo in PATH)
-- [ ] Git commit: "Sprint: Phase 0 initialization - scaffold + basic globe widget + project files"
+- [x] Git commit: "Sprint: Phase 0 initialization - scaffold + basic globe widget + project files"
 
 ## Phase 1 — Core Globe + Real-time Illumination (next)
 - Implement sun position calculator (`src/time/sun-position.ts`)
