@@ -1,0 +1,2 @@
+# planette
+Globe desktop buddy
