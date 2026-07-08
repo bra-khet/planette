@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.0 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 0)  
+**Version:** v1.1 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 1 lighting landed)  
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/planette-v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -9,7 +9,7 @@
 
 ## Globe rendering — v1
 
-- **Extend visuals:** `src/globe/GlobeScene.ts` (scene graph, rAF loop), `src/globe/DayNightShader.ts` *(planned)*.
+- **Extend visuals:** `src/globe/GlobeScene.ts` (scene graph, rAF loop), `src/globe/DayNightShader.ts` (procedural day/night material).
 - **Add friend markers:** `src/globe/friend-dots.ts` — receives `ImportedProfile[]` + status map; never parses QR or reads filesystem directly.
 - **Sun-driven lighting?** YES — any lighting change must consume `src/time/sun-position.ts` output, not ad-hoc `Date` math in `GlobeScene`.
 - **Sync points:** sun vector type ↔ shader uniforms ↔ `friends/status.ts` thresholds.
@@ -21,7 +21,7 @@
 - **Consumers:** `GlobeScene` / `DayNightShader`, `friends/status.ts`, optional HUD clock display.
 - **Sun↔globe?** YES — single module, single timestamp per tick; do not fork "display sun" vs "status sun".
 - **Sync points:** subsolar lat/lon ↔ `THREE.Vector3` direction ↔ twilight band constants in `status.ts`.
-- **Gotcha:** Phase 0 uses static lights in `GlobeScene.ts`; remove when Phase 1 lands (documented debt in architecture-map §4.1).
+- **Gotcha:** `GlobeScene` now consumes `getSunState()` for lighting; future friend status must consume the same `SunState` shape instead of duplicating solar math.
 
 ## Friends & persistence — v1
 
@@ -73,8 +73,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.0.
+Extension points: docs/architecture/extension-points.md v1.1.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 0: only GlobeScene.ts is real; all other seams are planned contracts.
+Phase 1: GlobeScene.ts + sun-position.ts + DayNightShader.ts are real; friends/import/state remain planned contracts.
 ```

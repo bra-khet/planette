@@ -8,9 +8,9 @@
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Start Phase 1 by adding the pure `src/time/sun-position.ts` calculator, focused sun tests, and the ADR decision for the sun authority. Do not wire the globe shader, controls, tray, or window behavior in this exchange.
+This sprint: Wire `getSunState()` into `GlobeScene` through a procedural day/night shader so dev launches show a visible terminator. Do not add textures, drag controls, tray behavior, or friend status in this exchange.
 
-Do not expand beyond this Phase 1 sun-calculation slice.
+Do not expand beyond this Phase 1 sun-to-globe lighting slice.
 
 ---
 
@@ -32,8 +32,10 @@ Do not expand beyond this Phase 1 sun-calculation slice.
 - [x] Implement sun position calculator (`src/time/sun-position.ts`)
 - [x] Add focused Node-testable coverage for sun calc (`npm run test:sun`)
 - [x] Accept ADR-0001: pure TypeScript sun-position authority
-- Three.js globe with day/night textures + shader/lighting driven by sun vector
-- Auto-update loop, controls (drag rotate, auto-rotate toggle, presets)
+- [x] Three.js globe shader/lighting driven by sun vector (`src/globe/DayNightShader.ts`)
+- [x] Add focused shader wiring coverage (`npm run test:globe`)
+- [x] Auto-update sun uniform loop in `GlobeScene`
+- Controls (drag rotate, auto-rotate toggle, presets)
 - Window polish: always-on-top toggle, tray icon + menu, minimize on close
 - Deliverable: Live day/night globe
 
@@ -65,6 +67,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 ## Quick Commands
 - `npm install`
 - `npm run test:sun`
+- `npm run test:globe`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

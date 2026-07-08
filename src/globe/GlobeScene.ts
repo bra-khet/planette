@@ -1,14 +1,23 @@
 // src/globe/GlobeScene.ts
-// Phase 0 hello-world spinning globe (simple lit sphere).
-// CHANGED: Initial Three.js widget implementation.
-// WHY: Satisfy Phase 0 deliverable — runnable frameless widget showing a live rotating globe.
-// Later phases: replace with day/night shader, textures, sun vector, friend dots, OrbitControls, etc.
+// BUG FIX: Sun-state lighting authority
+// Fix: Replace hardcoded static lights with getSunState()-driven day/night shader updates.
+// Sync: Keep src/globe/DayNightShader.ts and src/time/sun-position.ts aligned on SunState.direction.
+// CHANGED: Wire the Phase 1 sun state into the visible globe material.
+// WHY: Tauri dev should show the real day/night terminator instead of a placeholder lit sphere.
 
 import * as THREE from 'three';
+
+import {
+  createDayNightMaterial,
+  updateDayNightMaterial,
+} from './DayNightShader.js';
+import { getSunState } from '../time/sun-position.js';
 
 export interface GlobeOptions {
   canvas: HTMLCanvasElement;
   autoRotateSpeed?: number;
+  clock?: () => Date;
+  sunUpdateIntervalMs?: number;
 }
 
 export class GlobeScene {
@@ -16,11 +25,22 @@ export class GlobeScene {
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private globe: THREE.Mesh;
+  private globeMaterial: THREE.ShaderMaterial;
   private animationId: number | null = null;
   private autoRotateSpeed: number;
+  private clock: () => Date;
+  private sunUpdateIntervalMs: number;
+  private nextSunUpdateAt = 0;
 
-  constructor({ canvas, autoRotateSpeed = 0.0015 }: GlobeOptions) {
+  constructor({
+    canvas,
+    autoRotateSpeed = 0.0015,
+    clock = () => new Date(),
+    sunUpdateIntervalMs = 1_000,
+  }: GlobeOptions) {
     this.autoRotateSpeed = autoRotateSpeed;
+    this.clock = clock;
+    this.sunUpdateIntervalMs = sunUpdateIntervalMs;
 
     // Renderer sized to canvas element (will resize on window)
     this.renderer = new THREE.WebGLRenderer({
@@ -42,28 +62,13 @@ export class GlobeScene {
     );
     this.camera.position.set(0, 0, 2.8);
 
-    // Globe: simple sphere (will evolve to textured + day/night)
+    // Globe: procedural day/night sphere until texture loading lands.
     const geometry = new THREE.SphereGeometry(1, 48, 48);
-    const material = new THREE.MeshPhongMaterial({
-      color: 0x2f6db5, // earth-ish blue base for v0
-      shininess: 8,
-      flatShading: false,
-    });
-    this.globe = new THREE.Mesh(geometry, material);
+    this.globeMaterial = createDayNightMaterial(getSunState(this.clock()));
+    this.globe = new THREE.Mesh(geometry, this.globeMaterial);
     this.scene.add(this.globe);
 
-    // Simple lighting to give 3D "terminator-ish" feel even in Phase 0
-    const ambient = new THREE.AmbientLight(0x404040, 0.7);
-    this.scene.add(ambient);
-
-    const sunLight = new THREE.DirectionalLight(0xfff2cc, 1.0);
-    sunLight.position.set(2, 1, 2);
-    this.scene.add(sunLight);
-
-    // Subtle rim / back light
-    const backLight = new THREE.DirectionalLight(0x112244, 0.4);
-    backLight.position.set(-3, -1, -2);
-    this.scene.add(backLight);
+    this.refreshSunState(true);
 
     // Resize handling (widget can be resized by user)
     window.addEventListener('resize', () => this.handleResize());
@@ -85,11 +90,25 @@ export class GlobeScene {
   private animate = () => {
     this.animationId = requestAnimationFrame(this.animate);
 
-    // Slow auto-rotate (Phase 0). Future: driven by real sun or user drag.
+    this.refreshSunState();
+
+    // Slow auto-rotate keeps the terminator readable before drag controls land.
     this.globe.rotation.y += this.autoRotateSpeed;
 
     this.renderer.render(this.scene, this.camera);
   };
+
+  private refreshSunState(force = false) {
+    const now = this.clock();
+    const nowMs = now.getTime();
+
+    if (!force && nowMs < this.nextSunUpdateAt) {
+      return;
+    }
+
+    updateDayNightMaterial(this.globeMaterial, getSunState(now));
+    this.nextSunUpdateAt = nowMs + this.sunUpdateIntervalMs;
+  }
 
   start() {
     if (this.animationId == null) {
@@ -107,7 +126,7 @@ export class GlobeScene {
   dispose() {
     this.stop();
     this.globe.geometry.dispose();
-    (this.globe.material as THREE.Material).dispose();
+    this.globeMaterial.dispose();
     this.renderer.dispose();
   }
 }

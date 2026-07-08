@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Start Phase 1 by adding the pure `src/time/sun-position.ts` calculator, focused sun tests, and the ADR decision for the sun authority.**
+**This sprint: Wire `getSunState()` into `GlobeScene` through a procedural day/night shader so dev launches show a visible terminator.**
 
-Scope strictly limited to the sun-calculation slice. No shader, textures, controls, tray, or friend status work in this sprint.
+Scope strictly limited to the sun-to-globe lighting slice. No texture loading, drag controls, tray behavior, or friend status work in this sprint.
 
 ---
 
@@ -34,10 +34,19 @@ Scope strictly limited to the sun-calculation slice. No shader, textures, contro
 - Verification: `npm run test:sun` passed; `npm run build` passed when rerun outside the sandbox access limitation. Vite still reports the existing Three.js chunk-size warning.
 
 ## Next Steps / Handoff (Phase 1)
-1. Wire `GlobeScene.ts` lighting to `getSunState()` and remove the static placeholder sun-light position.
-2. Add the day/night visual path (`DayNightShader.ts` or equivalent material strategy).
-3. Add update cadence and basic controls after lighting is driven by the shared sun module.
+1. Add basic controls after lighting is driven by the shared sun module: drag rotate, auto-rotate toggle, and presets.
+2. Decide whether the next visual slice is NASA day/night textures or a cleaner procedural style pass.
+3. Add window polish: always-on-top toggle, tray icon/menu, minimize-on-close.
 4. Keep `friends/status.ts` consuming the same `SunState` shape when Phase 2 begins.
+
+## Session: 2026-07-08 — Phase 1 Sun-to-Globe Lighting
+- Preserved pre-existing user edit in `docs/dev-workspace/v0-initialization-roadmap.md` (repo URL/hash update).
+- Added `src/globe/DayNightShader.ts`, a procedural shader material with daylight, night, twilight, and subtle guide-line styling.
+- Replaced `GlobeScene` placeholder lights with `getSunState()` + `updateDayNightMaterial()` refreshes; shader uniform updates every second.
+- Added `src/globe/DayNightShader.test.ts` and `scripts/test-day-night-shader.mjs`; exposed as `npm run test:globe`.
+- Visual smoke: local browser rendered the globe with a clear terminator and grid lines.
+- Desktop smoke: `npm run tauri dev` reached `target\debug\planette.exe` after injecting Cargo into PATH for the tool shell; smoke process was stopped afterward.
+- Verification: `npm run test:globe`, `npm run test:sun`, and `npm run build` passed. Vite still reports the known Three.js chunk-size warning.
 
 ---
 
