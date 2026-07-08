@@ -1,7 +1,7 @@
 # Architecture Map — planette
 
-**Version:** v2.2 · **Reflects branch/tag:** `main` (Phase 2 profile editor/manual friend UI landed) · **Updated:** 2026-07-08  
-**Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/planette-v0-initialization-roadmap.md`.  
+**Version:** v2.3 · **Reflects branch/tag:** `main` (Phase 2 friend dots landed) · **Updated:** 2026-07-08  
+**Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/dev-workspace/v0-initialization-roadmap.md`.  
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
 ### Changelog
@@ -13,6 +13,7 @@
 - `v2.0` (2026-07-08) — Phase 2 persistence boundary landed: adapter-backed `ProfilesStore` defines `load()`, `save()`, and `upsertImported()` before Tauri fs wiring.
 - `v2.1` (2026-07-08) — Phase 2 durable storage wiring landed: `tauri-profiles-storage.ts`, fs plugin registration, and scoped app-data permissions.
 - `v2.2` (2026-07-08) — Phase 2 UI/state bridge landed: `ProfilesStateController` and `ProfilePanel` edit My Profile and manually add friends through `ProfilesStore`.
+- `v2.3` (2026-07-08) — Phase 2 friend-dot renderer landed: imported profiles now flow from `ProfilesStateController` into additive status-colored globe markers.
 
 > Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
 
@@ -26,7 +27,7 @@ A **Tauri v2** desktop widget (Windows primary) showing a small, frameless 3D gl
 
 **Glance → Share → Import** — run the widget, see global illumination, export your profile as QR, import others' profiles so their dots appear.
 
-**Current as-built (Phase 2 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Shared friend/profile types, status helpers, `ProfilesStore`, Tauri app-data `profiles.json` wiring, a vanilla profile state bridge, and a compact profile/manual friend panel now exist. Globe dots, QR/import, and tray are **not yet implemented**.
+**Current as-built (Phase 2 complete):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Shared friend/profile types, status helpers, `ProfilesStore`, Tauri app-data `profiles.json` wiring, a vanilla profile state bridge, a compact profile/manual friend panel, and additive status-colored globe friend dots now exist. QR/import and tray are **not yet implemented**.
 
 ---
 
@@ -63,6 +64,7 @@ flowchart TD
         Friends[friends/types + status]
         Store[friends/profiles-store]
         TauriStore[friends/tauri-profiles-storage]
+        Dots[globe/friend-dots]
         Import[import-export/* — planned]
         UI[ui/ProfilePanel]
         State[state/store]
@@ -77,9 +79,10 @@ flowchart TD
         Store --> State
         State --> UI
         Store --> Friends
-        Friends --> Globe
+        Friends --> Dots
+        State --> Dots
+        Dots --> Globe
         Import --> Friends
-        State --> Globe
     end
 
     subgraph Rust["Rust shell — src-tauri/"]
@@ -104,7 +107,7 @@ flowchart TD
 
 ### 3.2 Data flow (profile → globe dot)
 
-*Target v0 path; import modules not yet present. Verified module map in* `docs/planette-v0-initialization-roadmap.md` §9.
+*Phase 2 path is as-built through manual friends; import/export modules remain planned. Verified module map in* `docs/dev-workspace/v0-initialization-roadmap.md` §9.
 
 ```mermaid
 flowchart LR
@@ -120,7 +123,7 @@ flowchart LR
     Canon --> Store
 
     JSON --> Read[ProfilesStore.read]
-    Read --> Dots[friend-dots renderer]
+    Read --> Dots[friend-dots renderer — as-built]
     Sun[sun-position.ts] --> Light[DayNightShader / lighting]
     Sun --> Status[status.ts day/night/twilight]
     Light --> Globe[GlobeScene]
@@ -189,22 +192,22 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 ### 4.2 Visual composition
 
 - **Layers (bottom → top):** globe base mesh (day/night textures + shader) → atmosphere/clouds *(Phase 4, optional)* → friend dots/sprites + labels → HUD overlay (`index.html` `#hud`).
-- **Invariant:** *Friend dots are additive overlays; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads positions from `ImportedProfile` only; lighting reads sun module only (roadmap invariant I4).
-- **Phase 1 as-built:** Single `SphereGeometry` mesh with procedural day/night shader, twilight band, and subtle guide lines. No dots, textures, atmosphere mesh, or labels yet.
+- **Invariant:** *Friend dots are additive overlays; they never drive or replace globe lighting.* — `globe/friend-dots.ts` reads `ImportedProfile[]` + `SunState` and builds marker meshes; lighting still reads the sun module only (roadmap invariant I4).
+- **Phase 2 as-built:** Single `SphereGeometry` mesh with procedural day/night shader, twilight band, subtle guide lines, and small additive friend-dot meshes. No textures, atmosphere mesh, hover labels, or tooltip system yet.
 
 ### 4.3 Import/export contracts
 
 - **Registry (planned):** `src/import-export/importer.ts` — single `importProfile(input, source)` entry; `src/import-export/qr-generator.ts` — export wrapper.
 - **Canonical payload:** `MyProfile` / `ImportedProfile` interfaces in `src/friends/types.ts` (roadmap §4) are now as-built.
 - **Invariant:** *Every import path (QR image, file, clipboard, camera, raw JSON, manual form) normalizes to the same `ImportedProfile` shape before persistence.* — invariant I5; tests required per roadmap Phase 3.
-- **Phase 0:** Module folders exist (`.gitkeep` only); no wire format implemented.
+- **Phase 2:** Module folder exists (`.gitkeep` only); no wire format implemented.
 
 ### 4.4 State ownership
 
 | Datum | Holder | Writer | Reader(s) | Status |
 |-------|--------|--------|-----------|--------|
 | `myProfile` | `profiles.json` in Tauri app data | `ProfilesStateController` → `ProfilesStore` through `tauri-profiles-storage.ts` | UI editor, QR export | Profile editor as-built; QR planned |
-| `imported[]` | `profiles.json` in Tauri app data | Manual UI via `ProfilesStateController`; importer planned | Friends list, globe dots | Manual add as-built; globe dots/import planned |
+| `imported[]` | `profiles.json` in Tauri app data | Manual UI via `ProfilesStateController`; importer planned | Friends list, globe dots | Manual add + globe dots as-built; QR import planned |
 | App settings (window, auto-rotate) | `settings.json` or section in profiles | `state/store` | UI, `GlobeScene` | Planned |
 | Sun vector cache | In-memory | `GlobeScene` refresh loop via `sun-position`; callers pass `SunState` to status helpers | Globe shader and friend status | **As-built** |
 | Debug handle | `window.__planetteGlobe` | `main.ts` | DevTools only | **As-built** |
@@ -221,7 +224,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | I1 | Core features work offline; no backend in v0 | State | Roadmap §7; no network deps in `package.json` | **High** |
 | I2 | Approximate locations only; explicit export | Import/export | Roadmap §7; UI copy *(planned)* | **Med** — UI not built |
 | I3 | Globe module does not import QR or parse profiles | Composition | Module boundaries §9; `globe/` has no import-export imports | **High** — only `GlobeScene.ts` exists, clean |
-| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `friends/status.ts` consumes the same shape; tests cover both seams | **High** |
+| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `friends/status.ts` and `friend-dots.ts` consume the same shape; tests cover both seams | **High** |
 | I5 | All import paths → canonical `ImportedProfile` | Import/export | `importer.ts` *(planned)* + tests | **Low** — not implemented |
 | I6 | Small frameless widget; tray-friendly close | Rust shell | `tauri.conf.json` decorations/size; tray *(planned Phase 1)* | **Med** — window ok, tray missing |
 | I7 | One directory per major concern | Modularity | `src/{globe,time,friends,import-export,ui,state}/` skeleton | **High** |
@@ -250,7 +253,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 6. `status.ts` computes day/night from shared `sun-position` output → dot color/label.
 7. `GlobeScene` render loop draws globe + dots; HUD tooltip on hover.
 
-*Map prediction:* **Partially verifiable** — `friends/types.ts` and `friends/status.ts` exist; importer, store, and dot renderer are still planned. Trace documents intended integration for Phase 3 QA.
+*Map prediction:* **Partially verifiable** — `friends/types.ts`, `friends/status.ts`, `ProfilesStore`, and `friend-dots.ts` exist; importer and QR/channel adapters are still planned. Trace documents intended integration for Phase 3 QA.
 
 ### Trace C — Phase 1 as-built: sun-driven globe lighting
 
@@ -301,6 +304,17 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 *Map prediction:* **Matches code.** Verified by `npm run test:state` and `npm run build`.
 
+### Trace H — Phase 2 as-built: persisted imported friends → globe dots
+
+1. `main.ts` constructs one `ProfilesStateController(createTauriProfilesStore())`.
+2. `main.ts` subscribes the globe to state snapshots and calls `globe.setImportedProfiles(snapshot.document.imported)`.
+3. `ProfilePanel` triggers `controller.load()`; persisted `profiles.json.imported[]` flows into the same snapshot stream.
+4. `GlobeScene` stores a cloned imported-profile list, then calls `buildFriendDotMarkers(imported, currentSunState)`.
+5. `friend-dots.ts` derives each marker position from lat/lon and each color from `friends/status.ts` using the shared `SunState`.
+6. `syncFriendDotsGroup()` replaces stale dot meshes and disposes old geometry/materials.
+
+*Map prediction:* **Matches code.** Verified by `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, `npm run test:state`, `npm run build`, and a local Chrome screenshot smoke.
+
 ---
 
 ## 7. Confidence ledger (Phase 2)
@@ -311,18 +325,19 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | Globe render loop | **High** | `GlobeScene.ts` complete; resize + dispose paths present |
 | Module skeleton | **High** | Roadmap §9 folders exist with `.gitkeep` |
 | Sun calc ↔ lighting | **High** | `src/time/sun-position.ts` and `src/globe/DayNightShader.ts` are tested; `GlobeScene` now refreshes shader uniforms from `getSunState()` |
-| Friends / persistence | **High** | Friend types, status helpers, `ProfilesStore`, Tauri app-data adapter, and profile UI write-through exist with focused tests |
+| Friends / persistence | **High** | Friend types, status helpers, `ProfilesStore`, Tauri app-data adapter, profile UI write-through, and globe dots exist with focused tests |
+| Friend dot renderer | **High** | `src/globe/friend-dots.ts` has pure marker tests and a visual smoke through `GlobeScene.setImportedProfiles()` |
 | Import/export | **Low** | No implementation; QR libs not in `package.json` |
 | State / UI layer | **Med** | `src/state/store.ts` and `src/ui/ProfilePanel.ts` exist; no settings, importer UI, or dot interaction yet |
 | Rust IPC surface | **Med** | Only `opener` plugin; fs/clipboard/tray deferred |
 
 **Open questions / low-confidence → ADR stubs:**
 
-- Friend dot render contract: consume persisted imported profiles + status without parsing storage or import payloads.
+- Importer schema gate: normalize QR/text/file payloads into canonical `ImportedProfile` without parallel write paths.
 
 **Self-critique (explicit):**
 
-- Assumed roadmap module names match future implementation for UI/import/globe dots — verified against §9 only, not code.
+- Assumed roadmap module names match future implementation for import modules — verified against §9 only, not code.
 - `tauri_app_lib` crate name is template residue (`Cargo.toml`); harmless but may confuse — not renamed in Phase 0.
 - CSP is `null` in config — acceptable for local widget; revisit if loading remote textures (NASA URLs) in Phase 1.
 
@@ -332,8 +347,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 | Doc | Owns |
 |-----|------|
-| `docs/planette-v0-initialization-roadmap.md` | v0 scope, phased roadmap, data model, invariants I1–I7 |
-| `docs/dev-workspace/v0-initialization-roadmap.md` | Historical copy of roadmap at init time |
+| `docs/dev-workspace/v0-initialization-roadmap.md` | v0 scope, phased roadmap, data model, invariants I1–I7 |
 | `docs/architecture/extension-points.md` | Where new features plug in |
 | `docs/architecture/hardening-backlog.md` | Ranked anticipatory hardening |
 | `docs/architecture/adr/` | Structural decision records |
@@ -346,11 +360,11 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ```
 architecture-hardening resume.
-Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v2.2.
-Phase: 2 in progress — profile editor/manual friend UI now writes through ProfilesStore.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v2.3.
+Phase: 3 ready — Phase 2 is complete, including profile UI, persistence, and globe dots.
 Layers: WebView (src/) ↔ Rust shell/fs plugin (src-tauri/) ↔ app-data profiles.json ↔ QR/JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.
-As-built: globe lighting + src/friends/* + src/state/store.ts + src/ui/ProfilePanel.ts.
-Top open questions: friend-dot renderer contract; importer schema gate.
-Read docs/architecture/architecture-map.md then docs/planette-v0-initialization-roadmap.md §7–9.
+As-built: globe lighting + src/friends/* + src/state/store.ts + src/ui/ProfilePanel.ts + src/globe/friend-dots.ts.
+Top open question: importer schema gate.
+Read docs/architecture/architecture-map.md then docs/dev-workspace/v0-initialization-roadmap.md §7–9.
 ```

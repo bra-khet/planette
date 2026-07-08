@@ -11,7 +11,7 @@
 **Version:** v1.0 · **Updated:** `<YYYY-MM-DD>` · **Reflects:** `<branch-or-tag>`
 **Status:** Canonical registry of integration seams. Pair with
 `docs/architecture/architecture-map.md` (the spine) and
-`docs/planette-v0-initialization-roadmap.md` (v0 scope).
+`docs/dev-workspace/v0-initialization-roadmap.md` (v0 scope).
 
 > For each seam: the **files to touch**, the **contract** to satisfy, the
 > **sync points** (places that must change together), and whether a new instance

@@ -1,6 +1,6 @@
 # Architecture docs — planette
 
-**Version:** v1.3 · **Updated:** 2026-07-08  
+**Version:** v1.4 · **Updated:** 2026-07-08  
 **Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
 ---
@@ -11,6 +11,7 @@
 - `v1.1` (2026-07-08) — Updated carry-forward block after Phase 2 `ProfilesStore` contract landed.
 - `v1.2` (2026-07-08) — Updated carry-forward block after Phase 2 Tauri profiles fs adapter landed.
 - `v1.3` (2026-07-08) — Updated carry-forward block after Phase 2 profile editor/manual friend UI landed.
+- `v1.4` (2026-07-08) — Updated carry-forward block after Phase 2 friend dots landed; corrected roadmap link to actual repo path.
 
 ## Index (outbound)
 
@@ -25,8 +26,7 @@
 
 | Doc | Owns |
 |-----|------|
-| [docs/planette-v0-initialization-roadmap.md](../planette-v0-initialization-roadmap.md) | v0 vision, scope, phased roadmap, data model, invariants I1–I7, module map §9 |
-| [docs/dev-workspace/v0-initialization-roadmap.md](../dev-workspace/v0-initialization-roadmap.md) | Snapshot at project init (historical) |
+| [docs/dev-workspace/v0-initialization-roadmap.md](../dev-workspace/v0-initialization-roadmap.md) | v0 vision, scope, phased roadmap, data model, invariants I1–I7, module map §9 |
 | [README.md](../../README.md) | User-facing quick start |
 | [TODO.md](../../TODO.md) | Sprint checklist and phase status |
 | [claude-progress.md](../../claude-progress.md) | Session timeline and handoff |
@@ -74,8 +74,8 @@ Re-run a full or partial pass when any of these occur:
 ## Resume in a new chat (carry-forward)
 
 ```
-planette architecture docs index: docs/architecture/README.md v1.3.
-Start: architecture-map.md (v2.2) → roadmap §7–9 → extension-points.md.
-Phase 2 in progress: profile editor/manual friend UI writes through ProfilesStore.
+planette architecture docs index: docs/architecture/README.md v1.4.
+Start: architecture-map.md (v2.3) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
+Phase 3 ready: Phase 2 profile UI, persistence, and globe dots are complete.
 Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
 ```

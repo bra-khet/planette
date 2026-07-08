@@ -1,16 +1,16 @@
 # TODO — planette
 
 **Project:** planette (little planet desktop buddy)  
-**Current phase:** Phase 2 — Friends Data Model + Local Storage + Basic UI  
-**Status:** In progress  
+**Current phase:** Phase 3 — Stylized QR Export + Unified Import (next)  
+**Status:** Phase 2 complete; Phase 3 ready  
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Build minimal UI to edit MyProfile (displayName + locations) and manually add an imported friend (name + lat/lon), persisted via the existing ProfilesStore.
+This sprint: Render persisted imported friends as additive, status-colored globe dots driven by the existing ProfilesStateController.
 
-Do not add QR/import flows, globe dots, settings, or window polish in this exchange.
+Do not add QR/import flows, tooltips, settings, or window polish in this exchange.
 
 ---
 
@@ -51,7 +51,7 @@ Do not add QR/import flows, globe dots, settings, or window polish in this excha
 - [x] Focused profile state tests (`npm run test:state`)
 - [x] My Profile editor (displayName + locations)
 - [x] Manual add friend (name + lat/lon)
-- Render dots on globe + status
+- [x] Render dots on globe + status
 - [x] Local persistence through `createTauriProfilesStore()`
 
 ## Phase 3 — Stylized QR Export + Unified Import
@@ -80,6 +80,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:profiles`
 - `npm run test:profiles-fs`
 - `npm run test:state`
+- `npm run test:dots`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

@@ -41,5 +41,5 @@ Fallback remains `suncalc` only if Phase 1 visual QA finds unacceptable drift fo
 ## References
 
 - Code: `src/globe/GlobeScene.ts` (static lights, Phase 0 debt)
-- Docs: `docs/planette-v0-initialization-roadmap.md` §5, §7 I4
+- Docs: `docs/dev-workspace/v0-initialization-roadmap.md` §5, §7 I4
 - Map: `docs/architecture/architecture-map.md` §4.1

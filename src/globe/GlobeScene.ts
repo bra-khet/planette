@@ -11,7 +11,14 @@ import {
   createDayNightMaterial,
   updateDayNightMaterial,
 } from './DayNightShader.js';
-import { getSunState } from '../time/sun-position.js';
+import {
+  buildFriendDotMarkers,
+  createFriendDotsGroup,
+  disposeFriendDotsGroup,
+  syncFriendDotsGroup,
+} from './friend-dots.js';
+import type { ImportedProfile } from '../friends/types.js';
+import { getSunState, type SunState } from '../time/sun-position.js';
 
 export interface GlobeOptions {
   canvas: HTMLCanvasElement;
@@ -26,9 +33,12 @@ export class GlobeScene {
   private camera: THREE.PerspectiveCamera;
   private globe: THREE.Mesh;
   private globeMaterial: THREE.ShaderMaterial;
+  private friendDotsGroup: THREE.Group;
+  private importedProfiles: ImportedProfile[] = [];
   private animationId: number | null = null;
   private autoRotateSpeed: number;
   private clock: () => Date;
+  private currentSunState: SunState;
   private sunUpdateIntervalMs: number;
   private nextSunUpdateAt = 0;
 
@@ -41,6 +51,7 @@ export class GlobeScene {
     this.autoRotateSpeed = autoRotateSpeed;
     this.clock = clock;
     this.sunUpdateIntervalMs = sunUpdateIntervalMs;
+    this.currentSunState = getSunState(this.clock());
 
     // Renderer sized to canvas element (will resize on window)
     this.renderer = new THREE.WebGLRenderer({
@@ -64,9 +75,12 @@ export class GlobeScene {
 
     // Globe: procedural day/night sphere until texture loading lands.
     const geometry = new THREE.SphereGeometry(1, 48, 48);
-    this.globeMaterial = createDayNightMaterial(getSunState(this.clock()));
+    this.globeMaterial = createDayNightMaterial(this.currentSunState);
     this.globe = new THREE.Mesh(geometry, this.globeMaterial);
     this.scene.add(this.globe);
+
+    this.friendDotsGroup = createFriendDotsGroup();
+    this.scene.add(this.friendDotsGroup);
 
     this.refreshSunState(true);
 
@@ -106,8 +120,22 @@ export class GlobeScene {
       return;
     }
 
-    updateDayNightMaterial(this.globeMaterial, getSunState(now));
+    this.currentSunState = getSunState(now);
+    updateDayNightMaterial(this.globeMaterial, this.currentSunState);
+    this.refreshFriendDots();
     this.nextSunUpdateAt = nowMs + this.sunUpdateIntervalMs;
+  }
+
+  private refreshFriendDots(): void {
+    syncFriendDotsGroup(
+      this.friendDotsGroup,
+      buildFriendDotMarkers(this.importedProfiles, this.currentSunState)
+    );
+  }
+
+  setImportedProfiles(importedProfiles: ImportedProfile[]): void {
+    this.importedProfiles = cloneImportedProfiles(importedProfiles);
+    this.refreshFriendDots();
   }
 
   start() {
@@ -125,6 +153,8 @@ export class GlobeScene {
 
   dispose() {
     this.stop();
+    disposeFriendDotsGroup(this.friendDotsGroup);
+    this.scene.remove(this.friendDotsGroup);
     this.globe.geometry.dispose();
     this.globeMaterial.dispose();
     this.renderer.dispose();
@@ -134,4 +164,11 @@ export class GlobeScene {
 // Convenience factory if imported directly
 export function createGlobeScene(opts: GlobeOptions) {
   return new GlobeScene(opts);
+}
+
+function cloneImportedProfiles(importedProfiles: ImportedProfile[]): ImportedProfile[] {
+  return importedProfiles.map((profile) => ({
+    ...profile,
+    locations: profile.locations.map((location) => ({ ...location })),
+  }));
 }

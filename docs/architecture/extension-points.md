@@ -1,7 +1,7 @@
 # Extension Points — planette
 
-**Version:** v1.5 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 profile editor/manual friend UI landed)  
-**Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/planette-v0-initialization-roadmap.md` (v0 scope and data model).
+**Version:** v1.6 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 friend dots landed)  
+**Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/dev-workspace/v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
 
@@ -10,10 +10,10 @@
 ## Globe rendering — v1
 
 - **Extend visuals:** `src/globe/GlobeScene.ts` (scene graph, rAF loop), `src/globe/DayNightShader.ts` (procedural day/night material).
-- **Add friend markers:** `src/globe/friend-dots.ts` — receives `ImportedProfile[]` + status map; never parses QR or reads filesystem directly.
+- **Add friend markers:** `src/globe/friend-dots.ts` — receives `ImportedProfile[]` + `SunState`, derives status through `friends/status.ts`, and never parses QR or reads filesystem directly.
 - **Sun-driven lighting?** YES — any lighting change must consume `src/time/sun-position.ts` output, not ad-hoc `Date` math in `GlobeScene`.
 - **Sync points:** sun vector type ↔ shader uniforms ↔ `friends/status.ts` thresholds.
-- **Gotcha:** Keep dot meshes disposable on profile delete; leak test in long-running widget (roadmap §10 perf).
+- **Gotcha:** Dot meshes are replaced and disposed by `syncFriendDotsGroup()`; future delete/edit UI must keep that disposal path intact.
 
 ## Sun / time — v1
 
@@ -29,7 +29,7 @@
 - **Types:** `src/friends/types.ts` — `ProfileLocation`, `MyProfile`, `ImportedProfile`; schema changes bump this file first.
 - **Status derivation:** `src/friends/status.ts` — reads `SunState` + profile lat/lon; returns day/twilight/night labels for UI and dot color.
 - **Sync points:** type shape ↔ importer validation ↔ QR JSON payload ↔ globe dot renderer.
-- **Gotcha:** Manual add now calls `ProfilesStateController.addManualFriend()`; QR import must also call store APIs — no parallel write paths (invariant I5).
+- **Gotcha:** Manual add now calls `ProfilesStateController.addManualFriend()` and globe dots subscribe to state snapshots; QR import must also call store/state APIs — no parallel write paths (invariant I5).
 
 ## Import / export — v1
 
@@ -73,8 +73,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.5.
+Extension points: docs/architecture/extension-points.md v1.6.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 2: friend types/status, ProfilesStore, Tauri profiles fs adapter, state bridge, and profile/manual friend UI are real.
+Phase 2: friend types/status, ProfilesStore, Tauri profiles fs adapter, state bridge, profile/manual friend UI, and globe dots are real.
 ```

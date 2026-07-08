@@ -10,7 +10,7 @@
 **Version:** v1.0 · **Reflects branch/tag:** `<branch-or-tag>` · **Updated:** `<YYYY-MM-DD>`
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems
 fit together*; v0 scope and data model are owned by
-`docs/planette-v0-initialization-roadmap.md`.
+`docs/dev-workspace/v0-initialization-roadmap.md`.
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
 ### Changelog
@@ -98,7 +98,7 @@ fit together*; v0 scope and data model are owned by
 
 | Doc | Owns |
 |-----|------|
-| `docs/planette-v0-initialization-roadmap.md` | v0 scope, roadmap, data model, invariants |
+| `docs/dev-workspace/v0-initialization-roadmap.md` | v0 scope, roadmap, data model, invariants |
 | `docs/architecture/extension-points.md` | integration seams |
 | `docs/architecture/hardening-backlog.md` | ranked hardening |
 | `docs/architecture/adr/` | structural decisions |
@@ -115,5 +115,5 @@ Layers: WebView / Rust shell / profiles.json / QR-JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: importProfile() | state: ProfilesStore.
 First-class status: sun↔globe=<...>; composition=<...>; contracts=<...>; state=<...>.
 Top open question: <...>.
-Read docs/architecture/architecture-map.md then docs/planette-v0-initialization-roadmap.md §7–9.
+Read docs/architecture/architecture-map.md then docs/dev-workspace/v0-initialization-roadmap.md §7–9.
 ```

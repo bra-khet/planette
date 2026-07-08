@@ -36,6 +36,6 @@ Use a single JSON document for v0 profile persistence, accessed through `Profile
 
 ## References
 
-- Docs: `docs/planette-v0-initialization-roadmap.md` §4, §5
+- Docs: `docs/dev-workspace/v0-initialization-roadmap.md` §4, §5
 - Map: `docs/architecture/architecture-map.md` §4.4
 - Extension: `docs/architecture/extension-points.md` § Friends & persistence

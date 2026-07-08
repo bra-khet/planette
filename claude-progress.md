@@ -2,7 +2,7 @@
 
 **Initialized:** 2026-07-08  
 **Owner / Primary:** bra-khet  
-**Current phase:** v0 Phase 2 (Friends Data Model + Local Storage + Basic UI) — **IN PROGRESS**  
+**Current phase:** v0 Phase 3 (Stylized QR Export + Unified Import) — **READY TO START**  
 **Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 
 ---
@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Build minimal UI to edit MyProfile (displayName + locations) and manually add an imported friend (name + lat/lon), persisted via the existing ProfilesStore.**
+**This sprint: Render persisted imported friends as additive, status-colored globe dots driven by the existing ProfilesStateController.**
 
-Scope strictly limited to the Phase 2 UI/state bridge. No QR/import flows, globe dots, settings, or window polish in this sprint.
+Scope strictly limited to the Phase 2 friend-dot renderer. No QR/import flows, tooltip system, settings, or window polish in this sprint.
 
 ---
 
@@ -82,6 +82,15 @@ Scope strictly limited to the Phase 2 UI/state bridge. No QR/import flows, globe
 - Mounted the panel from `src/main.ts` with `new ProfilesStateController(createTauriProfilesStore())`; UI does not touch Tauri fs directly.
 - Updated `index.html` and `src/styles.css` for the profile panel while keeping the globe canvas as the primary view.
 - Next slice: render persisted imported friends as additive globe dots with status, or start the importer schema gate before QR work.
+
+## Session: 2026-07-08 — Phase 2 Friend Dot Renderer
+- Added `src/globe/friend-dots.ts`, a small additive marker renderer that converts imported profile locations into status-colored Three.js dot meshes.
+- Added `src/globe/friend-dots.test.ts` and `scripts/test-friend-dots.mjs`; exposed as `npm run test:dots`.
+- Updated `GlobeScene` with `setImportedProfiles()`, a disposable friend-dot group, and status refreshes tied to the existing sun-state cadence.
+- Subscribed `main.ts` to `ProfilesStateController` snapshots so persisted manual/imported friends render as globe dots after profile load.
+- Visual smoke: Vite dev served locally; Playwright with local Chrome injected one sample friend and confirmed marker count plus nonblank screenshot pixels at desktop and widget viewports.
+- Verification: `npm run test:dots`, `npm run test:globe`, `npm run test:friends`, `npm run test:state`, `npm run test:sun`, `npm run test:profiles`, `npm run test:profiles-fs`, and `npm run build` passed.
+- Phase 2 is now complete. Next clean slice: Phase 3 importer schema gate (`importProfile()` parser, schema validation, stable/dedup id), before QR generator or camera/clipboard adapters.
 
 ---
 

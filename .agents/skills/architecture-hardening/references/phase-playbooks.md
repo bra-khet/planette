@@ -42,7 +42,7 @@ waiting to happen.
   store filenames, function names) — they survive refactors; line numbers don't.
 - If a diagram needs >~15 nodes, you're mixing altitudes — split it.
 - The map is an **index + cross-cutting view**, not a re-host of roadmap internals.
-  Link to `docs/planette-v0-initialization-roadmap.md`; don't restate §4 verbatim.
+  Link to `docs/dev-workspace/v0-initialization-roadmap.md`; don't restate §4 verbatim.
 
 ### Done when
 The success criteria in `SKILL.md` are met *and* you can answer "where would a
@@ -146,7 +146,7 @@ smoke pass.
 - New architecture docs → `docs/architecture/`.
 - Maintain `docs/architecture/README.md` as the **outbound index** and add an
   **inbound** link from each architecture doc back to
-  `docs/planette-v0-initialization-roadmap.md` for product scope.
+  `docs/dev-workspace/v0-initialization-roadmap.md` for product scope.
 - Header every living doc with: status, audience, the stable tag/branch it
   reflects, and a one-line "this file wins for current <topic>" claim.
 

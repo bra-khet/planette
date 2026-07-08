@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 2 in progress — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, and profile/manual friend UI are as-built. Globe dots, import/export, and tray are next.
+**Current phase:** v0 Phase 3 ready — sun-driven globe, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, and globe friend dots are as-built. Import/export and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -38,7 +38,7 @@ First-class concerns for planette (this skill was migrated from a browser-extens
 
 ```
 src/
-├── globe/           GlobeScene.ts + DayNightShader.ts (as-built); friend-dots (planned)
+├── globe/           GlobeScene.ts + DayNightShader.ts + friend-dots.ts (as-built)
 ├── time/            sun-position.ts (as-built)
 ├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
 ├── import-export/   qr-generator, importer, clipboard, camera-scan (planned)
@@ -48,7 +48,7 @@ src/
 
 src-tauri/           lib.rs, tauri.conf.json, capabilities/
 docs/
-├── planette-v0-initialization-roadmap.md   # v0 scope — wins on product intent
+├── dev-workspace/v0-initialization-roadmap.md   # v0 scope — wins on product intent
 └── architecture/                         # cross-cutting map, extension points, ADRs
 ```
 
@@ -56,7 +56,7 @@ docs/
 
 | Doc | Owns |
 |-----|------|
-| `docs/planette-v0-initialization-roadmap.md` | v0 scope, roadmap, data model, invariants |
+| `docs/dev-workspace/v0-initialization-roadmap.md` | v0 scope, roadmap, data model, invariants |
 | `docs/architecture/architecture-map.md` | Cross-cutting architecture, diagrams, confidence |
 | `docs/architecture/extension-points.md` | Integration seams |
 | `docs/architecture/hardening-backlog.md` | Ranked hardening |
@@ -71,4 +71,5 @@ docs/
 - `npm run test:profiles` — adapter-backed profile document store
 - `npm run test:profiles-fs` — Tauri app-data profiles adapter
 - `npm run test:state` — profile UI state bridge
+- `npm run test:dots` — additive globe friend-dot markers
 - Prefer project tooling; avoid bare `python` in Codex workspaces per global rules.

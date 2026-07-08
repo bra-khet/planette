@@ -43,7 +43,7 @@ scratch wastes the session and risks contradicting documented truth:
    skill maintains (may not exist yet on first run — Phase 1 creates it).
 3. The canonical subsystem docs, which **win on their topic** and must not be
    duplicated:
-   - `docs/planette-v0-initialization-roadmap.md` — v0 scope, phased roadmap,
+   - `docs/dev-workspace/v0-initialization-roadmap.md` — v0 scope, phased roadmap,
      data model, invariants I1–I7, module map §9.
    - `docs/architecture/extension-points.md` — integration seams registry.
    - `docs/architecture/hardening-backlog.md` — ranked anticipatory hardening.
@@ -164,7 +164,7 @@ structural choices.
 **Steps:**
 1. **Placement & linkage:** new architecture docs live in `docs/architecture/`;
    maintain `docs/architecture/README.md` as the outbound index; add inbound
-   links back to `docs/planette-v0-initialization-roadmap.md` for product scope.
+   links back to `docs/dev-workspace/v0-initialization-roadmap.md` for product scope.
 2. **Versioning:** every living doc carries `vMAJOR.MINOR` + a dated changelog;
    registries (extension-points, hardening backlog) version independently.
 3. **Update triggers:** enumerate what forces a re-run — new execution layer,
