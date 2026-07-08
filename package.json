@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test:sun": "node scripts/test-sun-position.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

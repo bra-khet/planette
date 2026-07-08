@@ -1,16 +1,16 @@
 # TODO — planette
 
 **Project:** planette (little planet desktop buddy)  
-**Current phase:** Phase 0 — Project Initialization & Scaffold (per docs/dev-workspace/v0-initialization-roadmap.md)  
+**Current phase:** Phase 1 — Core Globe + Real-time Illumination  
 **Status:** In progress  
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Execute Phase 0 initialization — customize scaffold to planette, create claude-progress.md + TODO.md + initial src/ module folders, add Three.js + basic spinning globe widget (frameless small window), update README with vision, configure tauri.conf for widget behavior, make `npm run tauri dev` runnable.
+This sprint: Start Phase 1 by adding the pure `src/time/sun-position.ts` calculator, focused sun tests, and the ADR decision for the sun authority. Do not wire the globe shader, controls, tray, or window behavior in this exchange.
 
-Do not expand beyond Phase 0 deliverables.
+Do not expand beyond this Phase 1 sun-calculation slice.
 
 ---
 
@@ -29,11 +29,12 @@ Do not expand beyond Phase 0 deliverables.
 - [x] Git commit: "Sprint: Phase 0 initialization - scaffold + basic globe widget + project files"
 
 ## Phase 1 — Core Globe + Real-time Illumination (next)
-- Implement sun position calculator (`src/time/sun-position.ts`)
+- [x] Implement sun position calculator (`src/time/sun-position.ts`)
+- [x] Add focused Node-testable coverage for sun calc (`npm run test:sun`)
+- [x] Accept ADR-0001: pure TypeScript sun-position authority
 - Three.js globe with day/night textures + shader/lighting driven by sun vector
 - Auto-update loop, controls (drag rotate, auto-rotate toggle, presets)
 - Window polish: always-on-top toggle, tray icon + menu, minimize on close
-- Tests for sun calc
 - Deliverable: Live day/night globe
 
 ## Phase 2 — Friends Data Model + Local Storage + Basic UI
@@ -63,6 +64,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 
 ## Quick Commands
 - `npm install`
+- `npm run test:sun`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 
