@@ -1,16 +1,16 @@
 # TODO — planette
 
 **Project:** planette (little planet desktop buddy)  
-**Current phase:** Phase 1 — Core Globe + Real-time Illumination  
+**Current phase:** Phase 2 — Friends Data Model + Local Storage + Basic UI  
 **Status:** In progress  
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Wire `getSunState()` into `GlobeScene` through a procedural day/night shader so dev launches show a visible terminator. Do not add textures, drag controls, tray behavior, or friend status in this exchange.
+This sprint: Start Phase 2 by adding shared friend/profile types plus pure day/night/twilight status helpers that consume `SunState`. Do not add persistence, forms, globe dots, QR/import code, or window polish in this exchange.
 
-Do not expand beyond this Phase 1 sun-to-globe lighting slice.
+Do not expand beyond this Phase 2 data/status foundation.
 
 ---
 
@@ -35,11 +35,14 @@ Do not expand beyond this Phase 1 sun-to-globe lighting slice.
 - [x] Three.js globe shader/lighting driven by sun vector (`src/globe/DayNightShader.ts`)
 - [x] Add focused shader wiring coverage (`npm run test:globe`)
 - [x] Auto-update sun uniform loop in `GlobeScene`
-- Controls (drag rotate, auto-rotate toggle, presets)
-- Window polish: always-on-top toggle, tray icon + menu, minimize on close
+- [ ] (deferred) Controls (drag rotate, auto-rotate toggle, presets)
+- [ ] (deferred) Window polish: always-on-top toggle, tray icon + menu, minimize on close
 - Deliverable: Live day/night globe
 
 ## Phase 2 — Friends Data Model + Local Storage + Basic UI
+- [x] Shared friend/profile types (`src/friends/types.ts`)
+- [x] Basic day/night/twilight status calculation from `SunState` (`src/friends/status.ts`)
+- [x] Focused friend status tests (`npm run test:friends`)
 - FriendsStore / ProfilesStore (JSON via Tauri fs)
 - My Profile editor
 - Manual add friend
@@ -68,6 +71,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm install`
 - `npm run test:sun`
 - `npm run test:globe`
+- `npm run test:friends`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

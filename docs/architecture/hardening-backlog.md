@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.2 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 1 sun-to-globe lighting landed)
+**Version:** v1.3 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 friend status foundation landed)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -34,20 +34,22 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.0` (2026-07-08) — Initial backlog from Phase 0 architecture pass. No `bug-archive.md` yet; evidence from roadmap invariants + Phase-2 confidence ledger.
 - `v1.1` (2026-07-08) — Sun module landed with focused tests; top hardening item narrowed to globe lighting integration.
 - `v1.2` (2026-07-08) — Sun-to-globe lighting integration completed; lifecycle pause is now the top active hardening item.
+- `v1.3` (2026-07-08) — Friend status foundation landed; ProfilesStore write-through remains the primary Phase 2 hardening target.
 
 ## Completed hardening
 
 | Item | Evidence |
 |------|----------|
 | Sun module wired into globe lighting | `GlobeScene` now refreshes `DayNightShader` from `getSunState()`; verified by `npm run test:globe`, visual browser smoke, and `npm run tauri dev` smoke. |
+| Friend status consumes shared SunState | `friends/status.ts` derives day/twilight/night from `SunState.direction`; verified by `npm run test:friends`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.2 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
-Next: ProfilesStore contract, importer schema gate, capability staging.
+Hardening backlog v1.3 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Next Phase 2 item: ProfilesStore contract, then importer schema gate and capability staging.
 Full table: docs/architecture/hardening-backlog.md.
-Run architecture-hardening Phase 3 before starting Phase 1 coding to re-score items.
+Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.
 ```

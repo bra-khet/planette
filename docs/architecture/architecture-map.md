@@ -1,6 +1,6 @@
 # Architecture Map — planette
 
-**Version:** v1.2 · **Reflects branch/tag:** `main` (Phase 1 sun-to-globe lighting landed) · **Updated:** 2026-07-08  
+**Version:** v1.3 · **Reflects branch/tag:** `main` (Phase 2 friend status foundation landed) · **Updated:** 2026-07-08  
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/planette-v0-initialization-roadmap.md`.  
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
@@ -9,6 +9,7 @@
 - `v1.0` (2026-07-08) — Initial map. Phase 0 as-built: Tauri v2 shell, `GlobeScene` hello-world sphere, module skeleton. Forward-looking sections marked *planned*.
 - `v1.1` (2026-07-08) — Phase 1 sun/time authority landed: `src/time/sun-position.ts` now provides pure `SunState`; globe lighting is not wired yet.
 - `v1.2` (2026-07-08) — `GlobeScene` now consumes `getSunState()` through `DayNightShader`; procedural terminator renders in dev.
+- `v1.3` (2026-07-08) — Phase 2 friend domain/status foundation landed: shared profile types and `SunState`-driven day/night/twilight status helpers.
 
 > Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
 
@@ -22,7 +23,7 @@ A **Tauri v2** desktop widget (Windows primary) showing a small, frameless 3D gl
 
 **Glance → Share → Import** — run the widget, see global illumination, export your profile as QR, import others' profiles so their dots appear.
 
-**Current as-built (Phase 1 lighting landed):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Textures, controls, friends, QR, and tray are **not yet implemented** — sections below describe the remaining target architecture with confidence ratings.
+**Current as-built (Phase 2 started):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`). Shared friend/profile types and pure day/night/twilight status helpers now exist in `src/friends/`. Persistence, UI forms, globe dots, QR, and tray are **not yet implemented**.
 
 ---
 
@@ -56,13 +57,16 @@ flowchart TD
         Globe[globe/GlobeScene]
         Shader[globe/DayNightShader]
         Time[time/sun-position]
-        Friends[friends/profiles-store — planned]
+        Friends[friends/types + status]
+        Store[friends/profiles-store — planned]
         Import[import-export/* — planned]
         UI[ui/* — planned]
         State[state/store — planned]
         Main --> Globe
         Time --> Globe
         Globe --> Shader
+        Time --> Friends
+        Store --> Friends
         Friends --> Globe
         Import --> Friends
         State --> UI
@@ -170,7 +174,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 ### 4.1 Sun calc ↔ globe lighting boundary
 
 - **Current state (Phase 1 lighting landed):** `src/time/sun-position.ts` returns `SunState`; `GlobeScene.ts` calls `getSunState()` and refreshes `DayNightShader`'s `uSunDirection` uniform. Static placeholder lights have been removed.
-- **Target invariant:** *The sun-position module is the sole authority for subsolar direction; globe lighting and friend status both derive from the same sun vector at the same timestamp.* — enforced for globe lighting by `src/time/sun-position.ts`, `src/globe/DayNightShader.ts`, and `src/globe/GlobeScene.ts`; `friends/status.ts` is planned.
+- **Target invariant:** *The sun-position module is the sole authority for subsolar direction; globe lighting and friend status both derive from the same sun vector at the same timestamp.* — enforced for globe lighting by `src/time/sun-position.ts`, `src/globe/DayNightShader.ts`, and `src/globe/GlobeScene.ts`; enforced for friend status by `src/friends/status.ts`.
 - **Known fidelity gaps (accepted for v0):** Glance-level accuracy is sufficient (roadmap §10); no sub-minute precision required. Shader may approximate twilight band vs discrete status enum.
 
 ### 4.2 Visual composition
@@ -182,7 +186,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 ### 4.3 Import/export contracts
 
 - **Registry (planned):** `src/import-export/importer.ts` — single `importProfile(input, source)` entry; `src/import-export/qr-generator.ts` — export wrapper.
-- **Canonical payload:** `MyProfile` / `ImportedProfile` interfaces in `src/friends/types.ts` (roadmap §4).
+- **Canonical payload:** `MyProfile` / `ImportedProfile` interfaces in `src/friends/types.ts` (roadmap §4) are now as-built.
 - **Invariant:** *Every import path (QR image, file, clipboard, camera, raw JSON, manual form) normalizes to the same `ImportedProfile` shape before persistence.* — invariant I5; tests required per roadmap Phase 3.
 - **Phase 0:** Module folders exist (`.gitkeep` only); no wire format implemented.
 
@@ -191,9 +195,9 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | Datum | Holder | Writer | Reader(s) | Status |
 |-------|--------|--------|-----------|--------|
 | `myProfile` | `profiles.json` | `ProfilesStore` | UI editor, QR export | Planned |
-| `imported[]` | `profiles.json` | `ProfilesStore` (via importer) | Friends list, globe dots | Planned |
+| `imported[]` | `profiles.json` | `ProfilesStore` (via importer/manual add) | Friends list, globe dots | Planned |
 | App settings (window, auto-rotate) | `settings.json` or section in profiles | `state/store` | UI, `GlobeScene` | Planned |
-| Sun vector cache | In-memory | `GlobeScene` refresh loop via `sun-position` | Globe shader; status planned | **As-built** |
+| Sun vector cache | In-memory | `GlobeScene` refresh loop via `sun-position`; callers pass `SunState` to status helpers | Globe shader and friend status | **As-built** |
 | Debug handle | `window.__planetteGlobe` | `main.ts` | DevTools only | **As-built** |
 
 - **Invariant:** *One writer per persisted datum; `ProfilesStore` is the only module that writes `profiles.json`.* — roadmap I3/I7.
@@ -208,7 +212,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | I1 | Core features work offline; no backend in v0 | State | Roadmap §7; no network deps in `package.json` | **High** |
 | I2 | Approximate locations only; explicit export | Import/export | Roadmap §7; UI copy *(planned)* | **Med** — UI not built |
 | I3 | Globe module does not import QR or parse profiles | Composition | Module boundaries §9; `globe/` has no import-export imports | **High** — only `GlobeScene.ts` exists, clean |
-| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `DayNightShader` uniform tests cover the seam | **High** for globe lighting; friend status planned |
+| I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `friends/status.ts` consumes the same shape; tests cover both seams | **High** |
 | I5 | All import paths → canonical `ImportedProfile` | Import/export | `importer.ts` *(planned)* + tests | **Low** — not implemented |
 | I6 | Small frameless widget; tray-friendly close | Rust shell | `tauri.conf.json` decorations/size; tray *(planned Phase 1)* | **Med** — window ok, tray missing |
 | I7 | One directory per major concern | Modularity | `src/{globe,time,friends,import-export,ui,state}/` skeleton | **High** |
@@ -237,7 +241,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 6. `status.ts` computes day/night from shared `sun-position` output → dot color/label.
 7. `GlobeScene` render loop draws globe + dots; HUD tooltip on hover.
 
-*Map prediction:* **Not verifiable** — modules are `.gitkeep` placeholders. Trace documents intended integration for Phase 3 QA.
+*Map prediction:* **Partially verifiable** — `friends/types.ts` and `friends/status.ts` exist; importer, store, and dot renderer are still planned. Trace documents intended integration for Phase 3 QA.
 
 ### Trace C — Phase 1 as-built: sun-driven globe lighting
 
@@ -249,6 +253,15 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 *Map prediction:* **Matches code.** Verified by `npm run test:globe`, local browser screenshot, and short `npm run tauri dev` smoke.
 
+### Trace D — Phase 2 as-built: friend location status
+
+1. A caller obtains `SunState` from `src/time/sun-position.ts`.
+2. `getLocationSunStatus(location, sunState)` converts lat/lon to the same unit-vector coordinate frame as the globe.
+3. Status derives from solar altitude: day above civil-twilight threshold, night below it, twilight in between.
+4. `getProfileSunStatuses(profile, sunState)` maps every saved or imported profile location to a labeled status.
+
+*Map prediction:* **Matches code.** Verified by `npm run test:friends`.
+
 ---
 
 ## 7. Confidence ledger (Phase 2)
@@ -259,7 +272,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | Globe render loop | **High** | `GlobeScene.ts` complete; resize + dispose paths present |
 | Module skeleton | **High** | Roadmap §9 folders exist with `.gitkeep` |
 | Sun calc ↔ lighting | **High** | `src/time/sun-position.ts` and `src/globe/DayNightShader.ts` are tested; `GlobeScene` now refreshes shader uniforms from `getSunState()` |
-| Friends / persistence | **Low** | No `profiles-store.ts`; fs plugin not in `Cargo.toml` |
+| Friends / persistence | **Med/Low** | Friend types and status helpers exist with tests; `profiles-store.ts` and fs plugin are still planned |
 | Import/export | **Low** | No implementation; QR libs not in `package.json` |
 | State / UI layer | **Low** | `src/ui/`, `src/state/` empty |
 | Rust IPC surface | **Med** | Only `opener` plugin; fs/clipboard/tray deferred |
@@ -295,11 +308,11 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ```
 architecture-hardening resume.
-Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v1.2.
-Phase: 1 lighting landed — GlobeScene uses getSunState() via DayNightShader; controls/window polish next.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v1.3.
+Phase: 2 started — friend/profile types + SunState-driven status helpers landed; ProfilesStore next.
 Layers: WebView (src/) ↔ Rust shell (src-tauri/) ↔ profiles.json (planned) ↔ QR/JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.
-As-built: src/globe/GlobeScene.ts + src/globe/DayNightShader.ts + src/time/sun-position.ts.
-Top open questions: controls/window polish order; JSON vs SQLite (ADR-0002).
+As-built: globe lighting + src/friends/types.ts + src/friends/status.ts.
+Top open questions: ProfilesStore Tauri fs shape; JSON vs SQLite (ADR-0002).
 Read docs/architecture/architecture-map.md then docs/planette-v0-initialization-roadmap.md §7–9.
 ```

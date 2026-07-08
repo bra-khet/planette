@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.1 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 1 lighting landed)  
+**Version:** v1.2 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 2 friend status foundation landed)  
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/planette-v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -21,13 +21,13 @@
 - **Consumers:** `GlobeScene` / `DayNightShader`, `friends/status.ts`, optional HUD clock display.
 - **Sun↔globe?** YES — single module, single timestamp per tick; do not fork "display sun" vs "status sun".
 - **Sync points:** subsolar lat/lon ↔ `THREE.Vector3` direction ↔ twilight band constants in `status.ts`.
-- **Gotcha:** `GlobeScene` now consumes `getSunState()` for lighting; future friend status must consume the same `SunState` shape instead of duplicating solar math.
+- **Gotcha:** `GlobeScene` and `friends/status.ts` now consume the same `SunState` shape; future status consumers should not duplicate solar math.
 
 ## Friends & persistence — v1
 
-- **CRUD / load / save:** `src/friends/profiles-store.ts` — sole writer to `profiles.json` in Tauri app data dir.
-- **Types:** `src/friends/types.ts` — `MyProfile`, `ImportedProfile`; schema changes bump this file first.
-- **Status derivation:** `src/friends/status.ts` — reads sun module + profile lat/lon; returns enum for UI and dot color.
+- **CRUD / load / save:** `src/friends/profiles-store.ts` — sole writer to `profiles.json` in Tauri app data dir *(planned)*.
+- **Types:** `src/friends/types.ts` — `ProfileLocation`, `MyProfile`, `ImportedProfile`; schema changes bump this file first.
+- **Status derivation:** `src/friends/status.ts` — reads `SunState` + profile lat/lon; returns day/twilight/night labels for UI and dot color.
 - **Sync points:** type shape ↔ importer validation ↔ QR JSON payload ↔ globe dot renderer.
 - **Gotcha:** Manual add and QR import must both call store APIs — no parallel write paths (invariant I5).
 
@@ -73,8 +73,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.1.
+Extension points: docs/architecture/extension-points.md v1.2.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 1: GlobeScene.ts + sun-position.ts + DayNightShader.ts are real; friends/import/state remain planned contracts.
+Phase 2: friend types/status are real; ProfilesStore/import/UI/state remain planned contracts.
 ```

@@ -2,7 +2,7 @@
 
 **Initialized:** 2026-07-08  
 **Owner / Primary:** bra-khet  
-**Current phase:** v0 Phase 1 (Core Globe + Real-time Illumination) — **IN PROGRESS**  
+**Current phase:** v0 Phase 2 (Friends Data Model + Local Storage + Basic UI) — **IN PROGRESS**  
 **Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 
 ---
@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Wire `getSunState()` into `GlobeScene` through a procedural day/night shader so dev launches show a visible terminator.**
+**This sprint: Start Phase 2 by adding shared friend/profile types plus pure day/night/twilight status helpers that consume `SunState`.**
 
-Scope strictly limited to the sun-to-globe lighting slice. No texture loading, drag controls, tray behavior, or friend status work in this sprint.
+Scope strictly limited to the Phase 2 data/status foundation. No persistence, forms, globe dots, QR/import code, or window polish in this sprint.
 
 ---
 
@@ -47,6 +47,15 @@ Scope strictly limited to the sun-to-globe lighting slice. No texture loading, d
 - Visual smoke: local browser rendered the globe with a clear terminator and grid lines.
 - Desktop smoke: `npm run tauri dev` reached `target\debug\planette.exe` after injecting Cargo into PATH for the tool shell; smoke process was stopped afterward.
 - Verification: `npm run test:globe`, `npm run test:sun`, and `npm run build` passed. Vite still reports the known Three.js chunk-size warning.
+
+## Session: 2026-07-08 — Phase 2 Friend Data/Status Foundation
+- User reviewed the sun-driven globe and approved continuing along the v0 roadmap.
+- Started Phase 2 with pure domain code only: `src/friends/types.ts` and `src/friends/status.ts`.
+- Added roadmap-shaped profile types: `ProfileLocation`, `MyProfile`, `ImportedProfile`, and `ImportSource`.
+- Added day/night/twilight classification based on the dot product between profile location vectors and shared `SunState.direction`.
+- Added labels matching roadmap language: "Day side (likely active)", "Night side (likely sleeping)", and "Twilight/transition".
+- Added `src/friends/status.test.ts` and `scripts/test-friend-status.mjs`; exposed as `npm run test:friends`.
+- Next slice: `ProfilesStore` / local JSON persistence via Tauri fs, with store tests before UI.
 
 ---
 
