@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** Globe drag rotation bug fixed; Phase 3 QR image export/preview next
+**Status:** QR image export/preview landed; Phase 3 import UI/channel adapters next
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Fix globe click-drag rotation.
+This sprint: Add Phase 3 QR image export preview using the existing payload generator.
 
-Do not add QR image styling/decoding, importer UI, channel adapters, tooltips, settings, or window polish in this exchange.
+Do not add QR decoding, importer UI, clipboard permissions, camera/file adapters, tooltips, settings, or window polish in this exchange.
 
 ---
 
@@ -61,8 +61,9 @@ Do not add QR image styling/decoding, importer UI, channel adapters, tooltips, s
 - [x] Focused importer tests (`npm run test:importer`)
 - [x] Importer-to-store/state bridge (`ProfilesStateController.addImportedProfile()`)
 - [x] QR export payload generator contract (`src/import-export/qr-generator.ts`)
-- [ ] qr-code-styling for export with center icon
-- [ ] QR preview + multiple export formats
+- [x] qr-code-styling for export with center icon
+- [x] QR preview + SVG/PNG export formats
+- [ ] Minimal raw JSON import UI path
 - [ ] Channel adapters for clipboard image, file/text, camera
 
 ## Phase 4 — Polish, Integration, Packaging & Alpha

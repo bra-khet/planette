@@ -1,14 +1,12 @@
-// CHANGED: Add a focused compile-and-run harness for QR payload generator tests.
-// WHY: The export payload contract should stay verifiable without QR image styling or Tauri wiring.
+// CHANGED: Add a focused compile-and-run harness for QR export tests.
+// WHY: The payload contract and QR preview wrapper should stay verifiable without Tauri wiring.
 
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const outDir = join('.tmp', 'qr-generator-tests');
-const tscBin = process.platform === 'win32'
-  ? join('node_modules', '.bin', 'tsc.cmd')
-  : join('node_modules', '.bin', 'tsc');
+const tscBin = join('node_modules', 'typescript', 'bin', 'tsc');
 
 rmSync(outDir, { recursive: true, force: true });
 
@@ -28,25 +26,31 @@ const compileArgs = [
   '--rootDir',
   'src',
   'src/import-export/qr-generator.test.ts',
+  'src/import-export/qr-preview.test.ts',
 ];
 
-const compile = spawnSync(tscBin, compileArgs, {
+const compile = spawnSync(process.execPath, [tscBin, ...compileArgs], {
   cwd: process.cwd(),
   stdio: 'inherit',
-  shell: process.platform === 'win32',
 });
 
 if (compile.status !== 0) {
   process.exit(compile.status ?? 1);
 }
 
-const test = spawnSync(
-  process.execPath,
-  [join(outDir, 'import-export', 'qr-generator.test.js')],
-  {
-    cwd: process.cwd(),
-    stdio: 'inherit',
-  }
-);
+for (const testFile of ['qr-generator.test.js', 'qr-preview.test.js']) {
+  const test = spawnSync(
+    process.execPath,
+    [join(outDir, 'import-export', testFile)],
+    {
+      cwd: process.cwd(),
+      stdio: 'inherit',
+    }
+  );
 
-process.exit(test.status ?? 1);
+  if (test.status !== 0) {
+    process.exit(test.status ?? 1);
+  }
+}
+
+console.log('qr export tests passed');

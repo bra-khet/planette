@@ -23,6 +23,7 @@
     "@tauri-apps/plugin-fs": "^2.5.1",
     "@tauri-apps/plugin-opener": "^2",
     "@types/three": "^0.185.0",
+    "qr-code-styling": "^1.9.2",
     "three": "^0.185.1"
   },
   "devDependencies": {

@@ -1,6 +1,12 @@
-// CHANGED: Add a minimal Phase 2 profile editor and manual friend panel.
-// WHY: Users need a first UI path to persist My Profile and manual friends through ProfilesStore.
+// CHANGED: Add a minimal profile editor, manual friend panel, and QR export preview.
+// WHY: Users need profile persistence plus a first Phase 3 path to preview/download their share QR.
 
+import {
+  downloadProfileQrCode,
+  renderProfileQrCode,
+  type ProfileQrCode,
+  type ProfileQrDownloadFormat,
+} from '../import-export/qr-preview.js';
 import type { ProfilesStateController, ProfilesStateSnapshot } from '../state/store.js';
 
 export function mountProfilePanel(
@@ -37,6 +43,18 @@ export function mountProfilePanel(
       </div>
 
       <div class="panel-section">
+        <h2>Share QR</h2>
+        <div id="qr-preview" class="qr-preview" aria-label="My profile QR preview">
+          <span class="qr-preview-empty">No QR yet</span>
+        </div>
+        <div class="qr-actions">
+          <button id="qr-preview-button" type="button">Preview QR</button>
+          <button id="qr-download-svg" type="button">SVG</button>
+          <button id="qr-download-png" type="button">PNG</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
         <h2>Manual friend</h2>
         <form id="manual-friend-form" class="panel-form compact-grid">
           <label class="full-row">
@@ -70,10 +88,23 @@ export function mountProfilePanel(
   const displayNameInput = getRequiredElement<HTMLInputElement>(root, '#my-display-name');
   const myLocationsList = getRequiredElement<HTMLUListElement>(root, '#my-locations-list');
   const friendsList = getRequiredElement<HTMLUListElement>(root, '#friends-list');
+  const qrPreview = getRequiredElement<HTMLDivElement>(root, '#qr-preview');
+  const qrPreviewButton = getRequiredElement<HTMLButtonElement>(root, '#qr-preview-button');
+  const qrDownloadSvgButton = getRequiredElement<HTMLButtonElement>(root, '#qr-download-svg');
+  const qrDownloadPngButton = getRequiredElement<HTMLButtonElement>(root, '#qr-download-png');
   const status = getRequiredElement<HTMLParagraphElement>(root, '#profile-panel-status');
+  let currentQrCode: ProfileQrCode | undefined;
+  let currentQrProfileSignature = '';
 
   const unsubscribe = controller.subscribe((snapshot) => {
     renderSnapshot(snapshot, displayNameInput, myLocationsList, friendsList, status);
+
+    const nextSignature = createProfileSignature(snapshot.document.myProfile);
+    if (currentQrCode && nextSignature !== currentQrProfileSignature) {
+      currentQrCode = undefined;
+      currentQrProfileSignature = '';
+      renderQrPlaceholder(qrPreview);
+    }
   });
 
   myProfileForm.addEventListener('submit', (event) => {
@@ -115,6 +146,23 @@ export function mountProfilePanel(
     });
   });
 
+  // CHANGED: Route profile QR preview/downloads through import-export/qr-preview.
+  // WHY: QR UI should consume the existing profile snapshot and stay decoupled from qr-code-styling details.
+  qrPreviewButton.addEventListener('click', () => {
+    void runPanelAction(status, async () => {
+      renderCurrentQrPreview();
+      return 'QR ready';
+    });
+  });
+
+  qrDownloadSvgButton.addEventListener('click', () => {
+    void runPanelAction(status, () => downloadCurrentQr('svg'));
+  });
+
+  qrDownloadPngButton.addEventListener('click', () => {
+    void runPanelAction(status, () => downloadCurrentQr('png'));
+  });
+
   void runPanelAction(status, async () => {
     await controller.load();
     return 'Profile loaded';
@@ -124,6 +172,21 @@ export function mountProfilePanel(
     unsubscribe();
     root.innerHTML = '';
   };
+
+  function renderCurrentQrPreview(): ProfileQrCode {
+    const profile = controller.getSnapshot().document.myProfile;
+    const preview = renderProfileQrCode(qrPreview, profile, { size: 176 });
+    currentQrCode = preview.qrCode;
+    currentQrProfileSignature = createProfileSignature(profile);
+    return currentQrCode;
+  }
+
+  async function downloadCurrentQr(format: ProfileQrDownloadFormat): Promise<string> {
+    const profile = controller.getSnapshot().document.myProfile;
+    const qrCode = currentQrCode ?? renderCurrentQrPreview();
+    await downloadProfileQrCode(qrCode, profile.displayName, format);
+    return `${format.toUpperCase()} export started`;
+  }
 }
 
 function renderSnapshot(
@@ -182,6 +245,13 @@ function renderList(list: HTMLUListElement, values: string[], emptyText: string)
   }
 }
 
+function renderQrPlaceholder(qrPreview: HTMLElement): void {
+  const placeholder = document.createElement('span');
+  placeholder.className = 'qr-preview-empty';
+  placeholder.textContent = 'No QR yet';
+  qrPreview.replaceChildren(placeholder);
+}
+
 async function runPanelAction(
   status: HTMLParagraphElement,
   action: () => Promise<string>
@@ -223,4 +293,8 @@ function getRequiredElement<T extends Element>(root: ParentNode, selector: strin
 
 function formatCoordinate(value: number): string {
   return value.toFixed(2);
+}
+
+function createProfileSignature(profile: ProfilesStateSnapshot['document']['myProfile']): string {
+  return JSON.stringify(profile);
 }

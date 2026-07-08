@@ -178,6 +178,54 @@ html, body, #app {
   color: rgba(247, 251, 250, 0.58);
 }
 
+.qr-preview {
+  display: grid;
+  min-height: 152px;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 8px;
+  border: 1px solid rgba(133, 210, 199, 0.24);
+  border-radius: 6px;
+  background: rgba(247, 251, 250, 0.94);
+}
+
+.qr-preview svg,
+.qr-preview canvas {
+  display: block;
+  width: min(176px, 100%);
+  height: auto;
+}
+
+.qr-preview-empty {
+  color: rgba(6, 16, 21, 0.52);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.qr-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 48px;
+  gap: 6px;
+}
+
+.qr-actions button {
+  min-height: 26px;
+  min-width: 0;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 6px;
+  color: #061015;
+  background: #85d2c7;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qr-actions button:focus-visible {
+  outline: 2px solid #f3d58b;
+  outline-offset: 2px;
+}
+
 .panel-status {
   min-height: 14px;
   margin: 0;

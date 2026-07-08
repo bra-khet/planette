@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Fix globe click-drag rotation.**
+**This sprint: Add Phase 3 QR image export preview using the existing payload generator.**
 
-Scope strictly limited to the canvas pointer-drag path for rotating the existing globe root. No QR image styling/decoding, importer UI, channel adapters, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
+Scope strictly limited to styled QR preview/download UI fed by `createProfileExportPayload()`. No QR decoding, importer UI, clipboard permissions, camera/file adapters, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
 
 ---
 
@@ -141,6 +141,16 @@ Scope strictly limited to the canvas pointer-drag path for rotating the existing
 - Updated canvas CSS with `touch-action: none` so pointer drags reach the control layer.
 - Verification: `npm run test:globe`, `npm run test:dots`, `git diff --check`, and `npm run build` passed.
 - Commit: `Sprint: Fix globe drag rotation`.
+
+## Session: 2026-07-08 — Phase 3 QR Image Export Preview
+- Refreshed `TODO.md`, `claude-progress.md`, the v0 roadmap, and architecture carry-forward docs before starting the next Phase 3 slice.
+- Installed `qr-code-styling` and added `src/import-export/qr-preview.ts`, a thin wrapper that turns `createProfileExportPayload()` output into styled QR options/previews/downloads.
+- Added a default embedded planette center icon while preserving `myProfile.avatarIcon` as an override for future profile/avatar UI.
+- Extended `npm run test:qr` with `src/import-export/qr-preview.test.ts`; the new test was red before `qr-preview.ts` existed and then green after implementation.
+- Added a compact Share QR section to `ProfilePanel` with preview plus SVG/PNG download actions; UI still reads profile state through `ProfilesStateController` and does not touch storage directly.
+- Verification: `npm run test:qr`, `npm run test:importer`, `npm run test:state`, `git diff --check`, and `npm run build` passed.
+- Suggested commit: `Sprint: Phase 3 QR image export preview`.
+- Next clean slice: minimal raw JSON import UI path through `importProfile()` + `ProfilesStateController.addImportedProfile()`, before QR image decoding/clipboard/camera adapters.
 
 ---
 

@@ -1,6 +1,6 @@
 # planette v0 — Desktop Globe Buddy MVP
 
-**Doc version:** v1.0 · **Status:** Initialization & Planning (ready for implementation)  
+**Doc version:** v1.1 · **Status:** v0 Phase 3 in progress
 **Date:** 2026-07-08  
 **Baseline:** Fresh Tauri + Vite + TypeScript scaffold  
 **Tentative product name:** planette (little planet desktop buddy)  
@@ -16,6 +16,7 @@
 ## Changelog
 
 - **v1.0 (2026-07-08)** — Initial creation. Captures full conversation context: interactive illuminated globe widget, stylized QR sharing for friends' approximate locations, local-first design, modular architecture to avoid past monolithic issues, Tauri + Three.js stack, multiple import paths (QR/camera/clipboard/file), no GitHub account required for sharing, emphasis on visual "at a glance" terminator intuition, and extensibility for future social features.
+- **v1.1 (2026-07-08)** — As-built status through Phase 3 QR export preview: sun-driven globe, drag controls, local profile storage/UI, friend dots, importer schema gate, importer-to-store bridge, QR payload generator, and styled QR SVG/PNG preview/download are landed; import UI/channel adapters remain pending.
 
 ---
 
