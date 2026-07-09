@@ -44,11 +44,31 @@ window.addEventListener('DOMContentLoaded', () => {
     const settingsState = new SettingsStateController(createTauriSettingsStore());
     let alwaysOnTopWindow: Awaited<ReturnType<typeof createTauriAlwaysOnTopWindowApi>> | null =
       null;
+    let lastAppliedAlwaysOnTop: boolean | undefined;
 
-    void createTauriAlwaysOnTopWindowApi().then((api) => {
+    const applyWindowAlwaysOnTop = async (alwaysOnTop: boolean): Promise<void> => {
+      if (!alwaysOnTopWindow) {
+        alwaysOnTopWindow = await createTauriAlwaysOnTopWindowApi();
+      }
+      if (!alwaysOnTopWindow) {
+        // Browser/Vite-only smoke: pref still persists; shell flag is N/A.
+        return;
+      }
+      await applyAlwaysOnTop(alwaysOnTop, alwaysOnTopWindow);
+      lastAppliedAlwaysOnTop = alwaysOnTop;
+    };
+
+    void createTauriAlwaysOnTopWindowApi().then(async (api) => {
       alwaysOnTopWindow = api;
       // Re-apply current preference once the window bridge is ready.
-      void applyAlwaysOnTop(settingsState.getSnapshot().settings.alwaysOnTop, alwaysOnTopWindow);
+      try {
+        await applyWindowAlwaysOnTop(settingsState.getSnapshot().settings.alwaysOnTop);
+      } catch (error) {
+        console.warn(
+          'planette: always-on-top apply failed on startup',
+          error instanceof Error ? error.message : error
+        );
+      }
     });
 
     disposers.push(
@@ -70,12 +90,22 @@ window.addEventListener('DOMContentLoaded', () => {
     disposers.push(
       settingsState.subscribe((snapshot) => {
         globe.applySettings(snapshot.settings);
-        void applyAlwaysOnTop(snapshot.settings.alwaysOnTop, alwaysOnTopWindow);
+        // Avoid double-applying the same shell flag (toggle path already applies + verifies).
+        if (snapshot.settings.alwaysOnTop === lastAppliedAlwaysOnTop) {
+          return;
+        }
+        void applyWindowAlwaysOnTop(snapshot.settings.alwaysOnTop).catch((error) => {
+          console.warn(
+            'planette: always-on-top apply failed',
+            error instanceof Error ? error.message : error
+          );
+        });
       })
     );
 
     disposers.push(mountProfilePanel(profilePanel, profilesState, {
       settingsController: settingsState,
+      applyWindowAlwaysOnTop,
     }));
   }
 

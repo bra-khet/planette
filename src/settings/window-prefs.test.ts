@@ -27,4 +27,28 @@ await applyAlwaysOnTop(false, {
 
 assertEqual(calls.join(','), 'true,false', 'window API should receive both values');
 
+let verified = false;
+await applyAlwaysOnTop(true, {
+  setAlwaysOnTop: async () => {},
+  isAlwaysOnTop: async () => {
+    verified = true;
+    return true;
+  },
+});
+assertEqual(verified, true, 'isAlwaysOnTop should verify when available');
+
+try {
+  await applyAlwaysOnTop(true, {
+    setAlwaysOnTop: async () => {},
+    isAlwaysOnTop: async () => false,
+  });
+  throw new Error('mismatched always-on-top should have thrown');
+} catch (error) {
+  assertEqual(
+    error instanceof Error && error.message.includes('did not apply'),
+    true,
+    'verify failure should throw a clear error'
+  );
+}
+
 console.log('window-prefs tests passed');

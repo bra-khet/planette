@@ -23,6 +23,8 @@ import {
 
 export interface ProfilePanelOptions {
   settingsController?: SettingsStateController;
+  /** Apply shell always-on-top after the pref is saved (Tauri window bridge). */
+  applyWindowAlwaysOnTop?: (alwaysOnTop: boolean) => Promise<void>;
 }
 
 export function mountProfilePanel(
@@ -30,7 +32,7 @@ export function mountProfilePanel(
   controller: ProfilesStateController,
   options: ProfilePanelOptions = {}
 ): () => void {
-  const { settingsController } = options;
+  const { settingsController, applyWindowAlwaysOnTop } = options;
 
   root.innerHTML = `
     <div class="profile-panel-shell" aria-label="Profiles">
@@ -384,7 +386,11 @@ export function mountProfilePanel(
 
     alwaysOnTopInput.addEventListener('change', () => {
       void runPanelAction(status, async () => {
+        // Persist first; shell apply is verified so failures show in the panel status.
         await settingsController.update({ alwaysOnTop: alwaysOnTopInput.checked });
+        if (applyWindowAlwaysOnTop) {
+          await applyWindowAlwaysOnTop(alwaysOnTopInput.checked);
+        }
         return alwaysOnTopInput.checked ? 'Always on top on' : 'Always on top off';
       });
     });

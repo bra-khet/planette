@@ -98,6 +98,14 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - **Related existing aspirations:** Roadmap already emphasizes “at a glance” terminator intuition and Phase 4 visual polish (atmosphere, palette). This is a **directional readability** refinement on top of the current day/night split.
 - **Out of scope until scheduled:** No implementation in the friend-dot tooltip sprint; park for a later visual/settings pass.
 
+### Richer pointer / context-menu interactions
+- **Ask (2026-07-09 QA):** Explicit **Copy QR** button works; user wants more native-feeling right-click / menu interactions later (panel surfaces, not just globe-suppressed context menus).
+- **Out of scope until scheduled:** Full custom context menus; keep Copy button as the supported clipboard path for alpha.
+
+### Camera “in use” guidance
+- **Ask (2026-07-09 QA):** When another app (e.g. OBS) holds the camera, scan fails opaquely; polite “camera in use?” / unavailable hint would help.
+- **Out of scope until scheduled:** Small camera-scan chrome polish.
+
 ---
 
 ## Quick Commands
