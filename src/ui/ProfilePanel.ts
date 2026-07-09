@@ -1,6 +1,7 @@
 // CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, raw JSON import, and file import path.
 // WHY: Users need profile persistence plus first Phase 3 share/import UI paths through the existing state store.
 
+import { importProfileClipboardImage } from '../import-export/clipboard.js';
 import { importProfileFile } from '../import-export/file-import.js';
 import { importProfileText } from '../import-export/import-actions.js';
 import {
@@ -72,11 +73,12 @@ export function mountProfilePanel(
               id="profile-file-import"
               name="profileFile"
               type="file"
-              accept=".json,.txt,image/png,image/jpeg,image/webp"
+              accept=".json,.txt,image/png,image/jpeg,image/webp,image/svg+xml,.svg"
             />
           </label>
           <button type="submit">Import file</button>
         </form>
+        <button id="clipboard-image-import" type="button">Import clipboard image</button>
       </div>
 
       <div class="panel-section">
@@ -121,6 +123,10 @@ export function mountProfilePanel(
   const qrPreviewButton = getRequiredElement<HTMLButtonElement>(root, '#qr-preview-button');
   const qrDownloadSvgButton = getRequiredElement<HTMLButtonElement>(root, '#qr-download-svg');
   const qrDownloadPngButton = getRequiredElement<HTMLButtonElement>(root, '#qr-download-png');
+  const clipboardImageImportButton = getRequiredElement<HTMLButtonElement>(
+    root,
+    '#clipboard-image-import'
+  );
   const status = getRequiredElement<HTMLParagraphElement>(root, '#profile-panel-status');
   let currentQrCode: ProfileQrCode | undefined;
   let currentQrProfileSignature = '';
@@ -151,11 +157,14 @@ export function mountProfilePanel(
   myLocationForm.addEventListener('submit', (event) => {
     event.preventDefault();
     void runPanelAction(status, async () => {
-      await controller.addMyLocation({
-        name: readInput(root, '#my-location-name'),
-        lat: readCoordinate(root, '#my-location-lat', 'Latitude'),
-        lon: readCoordinate(root, '#my-location-lon', 'Longitude'),
-      });
+      await controller.addMyLocation(
+        {
+          name: readInput(root, '#my-location-name'),
+          lat: readCoordinate(root, '#my-location-lat', 'Latitude'),
+          lon: readCoordinate(root, '#my-location-lon', 'Longitude'),
+        },
+        { pendingDisplayName: displayNameInput.value }
+      );
       myLocationForm.reset();
       return 'Place added';
     });
@@ -215,6 +224,15 @@ export function mountProfilePanel(
 
       const imported = await importProfileFile(controller, file);
       fileImportForm.reset();
+      return `Imported ${imported.displayName}`;
+    });
+  });
+
+  // CHANGED: Route clipboard image imports through the clipboard channel adapter.
+  // WHY: Pasted QR images should share QR decoding, importer validation, and state persistence.
+  clipboardImageImportButton.addEventListener('click', () => {
+    void runPanelAction(status, async () => {
+      const imported = await importProfileClipboardImage(controller);
       return `Imported ${imported.displayName}`;
     });
   });

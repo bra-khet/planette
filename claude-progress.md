@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the Phase 3 file import channel for raw JSON/text files and QR image files through the existing importer and state/store bridge.**
+**This sprint: Add the Phase 3 clipboard image import adapter through the existing QR decode/importer and state/store bridge.**
 
-Scope strictly limited to local file import from browser `File` inputs: `.json`/text payloads and QR image files decoded in the WebView. No clipboard permissions, camera capture, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
+Scope strictly limited to clipboard image QR import from a button click using the browser clipboard surface, decoded in the WebView and persisted through the existing state controller. No camera capture, text clipboard import, storage rewiring, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
 
 ---
 
@@ -168,8 +168,17 @@ Scope strictly limited to local file import from browser `File` inputs: `.json`/
 - Added `src/import-export/file-import.test.ts` and folded it into `npm run test:importer`; the test was red before `file-import.ts` existed and then green after implementation.
 - Added a compact file picker to `ProfilePanel` for `.json`, `.txt`, PNG, JPEG, and WebP profile imports.
 - Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, and `npm run build` passed.
-- Suggested commit: `Sprint: Phase 3 file and QR image import adapter`.
+- Commit: `2536bfc Sprint: Phase 3 file and QR image import adapter`.
 - Next clean slice: clipboard image adapter or camera scan adapter, both feeding decoded text/blob data into the same importer/state bridge.
+
+## Session: 2026-07-09 — Phase 3 Clipboard Image Import Adapter
+- Refreshed `TODO.md`, `claude-progress.md`, the v0 roadmap, and architecture docs before starting the next Phase 3 channel slice.
+- Preserved local QA tweaks already in the worktree, including SVG QR image file acceptance, darker QR finder-pattern dots for decoder reliability, and pending display-name preservation when adding a first My Profile place.
+- Added `src/import-export/clipboard.ts`, a thin clipboard image adapter that reads the first image from `navigator.clipboard.read()`, decodes QR payloads via the existing file/QR import path, and persists through `ProfilesStateController.addImportedProfile()`.
+- Added `src/import-export/clipboard.test.ts` and folded it into `npm run test:importer`; the test was red before `clipboard.ts` existed and then green after implementation.
+- Added an `Import clipboard image` button to `ProfilePanel`; UI remains decoupled from storage, Tauri fs, and globe rendering.
+- Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, `npm run test:profiles`, `git diff --check`, and `npm run build` passed.
+- Next clean slice: camera scan adapter or Phase 4-oriented polish/hardening, depending on roadmap priority after camera import lands.
 
 ---
 

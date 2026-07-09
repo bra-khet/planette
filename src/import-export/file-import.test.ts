@@ -105,6 +105,15 @@ assertEqual(
   'image QR file should persist through state controller'
 );
 
+const svgFile = new File(['<svg xmlns="http://www.w3.org/2000/svg"></svg>'], 'lee-qr.svg', {
+  type: 'image/svg+xml',
+});
+
+const svgFilePayload = await readProfileFilePayload(svgFile, {
+  decodeQrImageText: async () => qrPayload,
+});
+assertEqual(svgFilePayload.source, 'qr', 'svg file source');
+
 const unsupportedError = await captureFileImportError(
   readProfileFilePayload(new File(['x'], 'profile.pdf', { type: 'application/pdf' }))
 );

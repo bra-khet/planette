@@ -31,6 +31,10 @@ export interface ManualFriendInput {
   note?: string;
 }
 
+export interface AddMyLocationOptions {
+  pendingDisplayName?: string;
+}
+
 export type ProfilesStateListener = (snapshot: ProfilesStateSnapshot) => void;
 
 export class ProfilesStateController {
@@ -81,9 +85,16 @@ export class ProfilesStateController {
     });
   }
 
-  async addMyLocation(location: ProfileLocationInput): Promise<ProfilesDocument> {
+  async addMyLocation(
+    location: ProfileLocationInput,
+    options: AddMyLocationOptions = {}
+  ): Promise<ProfilesDocument> {
+    const pendingDisplayName = options.pendingDisplayName?.trim();
     const nextProfile: MyProfile = {
       ...this.document.myProfile,
+      // BUG FIX: Unsaved display name wiped when adding a place
+      // Fix: Merge a non-empty pending display name from the profile editor before persisting.
+      ...(pendingDisplayName ? { displayName: pendingDisplayName } : {}),
       locations: [
         ...this.document.myProfile.locations,
         normalizeLocationInput(location),

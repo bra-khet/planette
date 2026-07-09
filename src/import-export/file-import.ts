@@ -154,6 +154,7 @@ function isImageProfileFile(file: ProfileImportFile): boolean {
     name.endsWith('.png') ||
     name.endsWith('.jpg') ||
     name.endsWith('.jpeg') ||
-    name.endsWith('.webp')
+    name.endsWith('.webp') ||
+    name.endsWith('.svg')
   );
 }

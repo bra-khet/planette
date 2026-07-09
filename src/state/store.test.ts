@@ -80,6 +80,26 @@ const withNewLocation = await controller.addMyLocation({
 assertEqual(withNewLocation.myProfile.locations.length, 2, 'add location should append to my profile');
 assertEqual(withNewLocation.myProfile.locations[1].name, 'Family', 'added location name');
 
+const emptyNameAdapter = new MemoryStorageAdapter(
+  JSON.stringify({
+    myProfile: { displayName: '', locations: [] },
+    imported: [],
+  })
+);
+const emptyNameController = new ProfilesStateController(new ProfilesStore(emptyNameAdapter), now);
+await emptyNameController.load();
+
+const withPendingName = await emptyNameController.addMyLocation(
+  { name: 'Home-ish', lat: 41.88, lon: -87.63 },
+  { pendingDisplayName: '  Robin  ' }
+);
+assertEqual(
+  withPendingName.myProfile.displayName,
+  'Robin',
+  'pending display name should persist when adding a place'
+);
+assertEqual(withPendingName.myProfile.locations.length, 1, 'pending name save should still add the place');
+
 const addedFriend = await controller.addManualFriend({
   displayName: 'Mira',
   lat: 45.46,

@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** File/text + QR image file import landed; Phase 3 clipboard/camera adapters next
+**Status:** Clipboard image import landed; Phase 3 camera scan adapter next
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add the Phase 3 file import channel for raw JSON/text files and QR image files through the existing importer and state/store bridge.
+This sprint: Add the Phase 3 clipboard image import adapter through the existing QR decode/importer and state/store bridge.
 
-Do not add clipboard permissions, camera capture, tooltip system, settings, or window polish in this exchange.
+Do not add camera capture, text clipboard import, storage rewiring, tooltip system, settings, or window polish in this exchange.
 
 ---
 
@@ -66,7 +66,7 @@ Do not add clipboard permissions, camera capture, tooltip system, settings, or w
 - [x] Minimal raw JSON import UI path
 - [x] File/text import adapter
 - [x] QR image file import adapter
-- [ ] Clipboard image adapter
+- [x] Clipboard image adapter
 - [ ] Camera scan adapter
 
 ## Phase 4 — Polish, Integration, Packaging & Alpha

@@ -30,6 +30,7 @@ const compileArgs = [
   'src/import-export/importer.test.ts',
   'src/import-export/import-actions.test.ts',
   'src/import-export/file-import.test.ts',
+  'src/import-export/clipboard.test.ts',
 ];
 
 const compile = spawnSync(tscBin, compileArgs, {
@@ -77,4 +78,17 @@ const fileImportTest = spawnSync(
   }
 );
 
-process.exit(fileImportTest.status ?? 1);
+if (fileImportTest.status !== 0) {
+  process.exit(fileImportTest.status ?? 1);
+}
+
+const clipboardImportTest = spawnSync(
+  process.execPath,
+  [join(outDir, 'import-export', 'clipboard.test.js')],
+  {
+    cwd: process.cwd(),
+    stdio: 'inherit',
+  }
+);
+
+process.exit(clipboardImportTest.status ?? 1);

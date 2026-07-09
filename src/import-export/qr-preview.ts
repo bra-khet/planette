@@ -126,7 +126,9 @@ export function createProfileQrCodeOptions(
     },
     cornersDotOptions: {
       type: 'dot',
-      color: '#f0b85b',
+      // BUG FIX: QR import/decode failures from styled export
+      // Fix: Finder-pattern inner dots must stay dark; gold (#f0b85b) broke jsQR and other decoders.
+      color: '#0d2028',
     },
     backgroundOptions: {
       round: 0,

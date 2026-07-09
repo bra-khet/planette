@@ -62,6 +62,11 @@ assertEqual(qrOptions.qrOptions?.errorCorrectionLevel, 'H', 'QR preview should u
 assertEqual(qrOptions.dotsOptions?.type, 'rounded', 'QR preview should style dots');
 assertEqual(qrOptions.cornersSquareOptions?.type, 'extra-rounded', 'QR preview should style corner squares');
 assertEqual(qrOptions.cornersDotOptions?.type, 'dot', 'QR preview should style corner dots');
+assertEqual(
+  qrOptions.cornersDotOptions?.color,
+  '#0d2028',
+  'corner dots must stay dark so finder patterns remain scannable'
+);
 assertEqual(qrOptions.image, 'planette-icon.svg', 'QR preview should trim avatar icon into center image');
 assertEqual(qrOptions.imageOptions?.hideBackgroundDots, true, 'center image should preserve scan contrast');
 
