@@ -91,7 +91,8 @@ const down = canvas.dispatch('pointerdown', {
 });
 assertEqual(down.defaultPrevented, true, 'primary pointerdown should prevent default drag behavior');
 assertEqual(canvas.capturedPointers[0], 7, 'primary pointer should be captured');
-assertEqual(controls.isDragging(), true, 'controls should track active drag');
+assertEqual(controls.isDragging(), false, 'pointerdown alone should not count as drag yet');
+assertEqual(controls.isPointerDown(), true, 'pointerdown should track active pointer');
 
 canvas.dispatch('pointermove', {
   pointerId: 3,
@@ -101,12 +102,30 @@ canvas.dispatch('pointermove', {
 assertClose(globe.rotation.y, 0, 'non-active pointer should not rotate y');
 assertClose(globe.rotation.x, 0, 'non-active pointer should not rotate x');
 
+// Sub-slop movement should not engage drag (keeps friend-dot clicks free).
+canvas.dispatch('pointermove', {
+  pointerId: 7,
+  clientX: 102,
+  clientY: 81,
+});
+assertEqual(controls.isDragging(), false, 'sub-slop movement should not engage drag');
+assertClose(globe.rotation.y, 0, 'sub-slop movement should not rotate y');
+
 const move = canvas.dispatch('pointermove', {
   pointerId: 7,
   clientX: 130,
   clientY: 70,
 });
 assertEqual(move.defaultPrevented, true, 'active pointermove should prevent default drag behavior');
+assertEqual(controls.isDragging(), true, 'movement past slop should engage drag');
+
+// First frame past slop only engages; subsequent move applies rotation.
+const move2 = canvas.dispatch('pointermove', {
+  pointerId: 7,
+  clientX: 160,
+  clientY: 60,
+});
+assertEqual(move2.defaultPrevented, true, 'engaged drag move should prevent default');
 assertClose(
   globe.rotation.y,
   30 * DEFAULT_GLOBE_DRAG_SENSITIVITY,

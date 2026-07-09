@@ -183,6 +183,9 @@ export interface FriendDotTooltipControllerOptions {
   clock?: () => Date;
 }
 
+/** Max pointer travel for a press to count as a click-to-pin (vs a globe drag). */
+export const FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX = 6;
+
 /**
  * Hover/click friend-dot tooltips. Keeps DOM chrome out of ProfilesStore and sun calc.
  */
@@ -197,6 +200,14 @@ export class FriendDotTooltipController {
   private readonly ndc = new THREE.Vector2();
   private activeObject: THREE.Object3D | null = null;
   private pinned = false;
+  private press:
+    | {
+        pointerId: number;
+        clientX: number;
+        clientY: number;
+        markerId: string | null;
+      }
+    | null = null;
 
   constructor(options: FriendDotTooltipControllerOptions) {
     this.canvas = options.canvas;
@@ -209,6 +220,11 @@ export class FriendDotTooltipController {
     this.canvas.addEventListener('pointermove', this.handlePointerMove);
     this.canvas.addEventListener('pointerleave', this.handlePointerLeave);
     this.canvas.addEventListener('pointerdown', this.handlePointerDown);
+    // BUG FIX: Friend-dot click pin
+    // Fix: Pin/unpin on pointerup after a low-slop click. pointerdown alone races globe drag capture.
+    // Sync: Keep GlobeDragControls.isDragging() slop-based so clicks are not treated as drags.
+    this.canvas.addEventListener('pointerup', this.handlePointerUp);
+    this.canvas.addEventListener('pointercancel', this.handlePointerCancel);
   }
 
   update(): void {
@@ -217,8 +233,11 @@ export class FriendDotTooltipController {
     }
 
     if (this.isDragging()) {
-      this.hideTransient();
-      return;
+      // Keep pinned tooltips while rotating; only dismiss hover-only tooltips.
+      if (!this.pinned) {
+        this.clear();
+        return;
+      }
     }
 
     // Status/color can change while the tooltip stays open; refresh labels from userData.
@@ -262,6 +281,7 @@ export class FriendDotTooltipController {
   clear(): void {
     this.activeObject = null;
     this.pinned = false;
+    this.press = null;
     renderFriendDotTooltip(this.tooltipElement, null);
   }
 
@@ -269,12 +289,21 @@ export class FriendDotTooltipController {
     this.canvas.removeEventListener('pointermove', this.handlePointerMove);
     this.canvas.removeEventListener('pointerleave', this.handlePointerLeave);
     this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
+    this.canvas.removeEventListener('pointerup', this.handlePointerUp);
+    this.canvas.removeEventListener('pointercancel', this.handlePointerCancel);
     this.clear();
   }
 
   private readonly handlePointerMove = (event: PointerEvent): void => {
     if (this.isDragging()) {
-      this.hideTransient();
+      if (!this.pinned) {
+        this.clear();
+      }
+      return;
+    }
+
+    // While a press is held without dragging yet, keep hover behavior stable.
+    if (this.press && event.pointerId === this.press.pointerId) {
       return;
     }
 
@@ -296,19 +325,61 @@ export class FriendDotTooltipController {
   };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
-    if (event.button !== 0 || this.isDragging()) {
+    if (event.button !== 0) {
       return;
     }
 
     const hit = this.pick(event);
-    if (!hit) {
-      this.clear();
+    const source = hit ? readFriendDotTooltipSource(hit) : null;
+    this.press = {
+      pointerId: event.pointerId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      markerId: source?.id ?? null,
+    };
+
+    // Immediate feedback on press over a dot (still not pinned until click-up).
+    if (hit) {
+      this.showForObject(hit);
+    }
+  };
+
+  private readonly handlePointerUp = (event: PointerEvent): void => {
+    if (event.button !== 0 || !this.press || event.pointerId !== this.press.pointerId) {
       return;
     }
 
-    // Click pins the tooltip until the next empty click or leave without pin.
-    this.pinned = true;
-    this.showForObject(hit);
+    const press = this.press;
+    this.press = null;
+
+    const moved =
+      Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >
+      FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX;
+
+    // A real drag should leave pin state alone (pinned sticks; hover already cleared).
+    if (moved || this.isDragging()) {
+      return;
+    }
+
+    if (press.markerId) {
+      const object =
+        this.dotsGroup.getObjectByName(`friend-dot:${press.markerId}`) ??
+        this.pick(event);
+      if (object) {
+        this.pinned = true;
+        this.showForObject(object);
+        return;
+      }
+    }
+
+    // Empty click dismisses a pinned tooltip.
+    this.clear();
+  };
+
+  private readonly handlePointerCancel = (event: PointerEvent): void => {
+    if (this.press && event.pointerId === this.press.pointerId) {
+      this.press = null;
+    }
   };
 
   private pick(event: CanvasPointerPoint): THREE.Object3D | null {
@@ -358,11 +429,6 @@ export class FriendDotTooltipController {
     positionFriendDotTooltip(this.tooltipElement, this.canvas, screen);
   }
 
-  private hideTransient(): void {
-    if (!this.pinned) {
-      this.clear();
-    }
-  }
 }
 
 function createLine(text: string, className: string): HTMLElement {

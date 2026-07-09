@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 import {
+  FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX,
   formatFriendDotTooltipContent,
   formatRoughLocalTimeLabel,
   positionFriendDotTooltip,
@@ -127,5 +128,12 @@ positionFriendDotTooltip(tooltip as unknown as HTMLElement, canvas, {
 });
 assertEqual(tooltip.style.left, '62px', 'tooltip left offset from canvas');
 assertEqual(tooltip.style.top, '72px', 'tooltip top offset from canvas');
+
+// Click-to-pin uses press + low-slop pointerup (not pointerdown alone).
+assertEqual(
+  FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX > 0,
+  true,
+  'click slop should be positive so tiny jitter still pins'
+);
 
 console.log('friend-dot tooltip tests passed');

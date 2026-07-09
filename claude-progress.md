@@ -208,6 +208,12 @@ Scope: name/status/rough local-time tooltips on globe friend dots; park sunrise/
 - Verification: `npm run test:dots`, `npm run test:globe`, and `npm run build` passed.
 - Next clean slice: Phase 4 atmosphere/visual polish, empty states, or basic settings persistence.
 
+## Session: 2026-07-09 — BUG FIX: Friend-dot click pin
+- User QA: hover tooltips worked; click on a friend dot did nothing and dismissed the hover tooltip. Globe still rotated on drag afterward.
+- Root cause: `GlobeDragControls` treated any primary pointerdown as an active drag (`isDragging() === true`) before the tooltip handler ran, so pin-on-pointerdown returned early; subsequent move then cleared the unpinned hover tooltip.
+- Fix: drag engages only after a small movement slop; tooltip pins/unpins on low-slop pointerup (click), keeps pinned tooltips while rotating, and dismisses on empty click.
+- Verification: `npm run test:globe`, `npm run test:dots`, and `npm run build` passed.
+
 ---
 
 ## Completed (this session)
