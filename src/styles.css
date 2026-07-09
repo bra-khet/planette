@@ -245,6 +245,30 @@ html, body, #app {
   outline-offset: 2px;
 }
 
+/* CHANGED: Style clipboard + camera import channel buttons like other panel actions.
+   WHY: Bare section buttons need the same compact widget affordance as form/QR controls. */
+.import-channel-actions {
+  display: grid;
+  gap: 6px;
+}
+
+.import-channel-actions button {
+  min-height: 26px;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: #061015;
+  background: #85d2c7;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.import-channel-actions button:focus-visible {
+  outline: 2px solid #f3d58b;
+  outline-offset: 2px;
+}
+
 .panel-status {
   min-height: 14px;
   margin: 0;

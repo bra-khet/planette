@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the Phase 3 clipboard image import adapter through the existing QR decode/importer and state/store bridge.**
+**This sprint: Add the Phase 3 camera scan import adapter through the existing QR decode/importer and state/store bridge.**
 
-Scope strictly limited to clipboard image QR import from a button click using the browser clipboard surface, decoded in the WebView and persisted through the existing state controller. No camera capture, text clipboard import, storage rewiring, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
+Scope strictly limited to webcam QR import via a thin camera channel adapter, decoded in the WebView and persisted through the existing state controller. No continuous scan modal redesign, text clipboard import, storage rewiring, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
 
 ---
 
@@ -179,6 +179,15 @@ Scope strictly limited to clipboard image QR import from a button click using th
 - Added an `Import clipboard image` button to `ProfilePanel`; UI remains decoupled from storage, Tauri fs, and globe rendering.
 - Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, `npm run test:profiles`, `git diff --check`, and `npm run build` passed.
 - Next clean slice: camera scan adapter or Phase 4-oriented polish/hardening, depending on roadmap priority after camera import lands.
+
+## Session: 2026-07-09 — Phase 3 Camera Scan Import Adapter
+- Refreshed `TODO.md`, `claude-progress.md`, the v0 roadmap, and architecture docs before starting the last Phase 3 channel adapter.
+- Added `src/import-export/camera-scan.ts`, a thin webcam adapter that captures a camera frame via `getUserMedia`, decodes QR payloads through the existing `file-import.ts`/`jsqr` path, and persists through `ProfilesStateController.addImportedProfile()`.
+- Exposed injectable frame/media seams for tests, plus `startCameraPreview()` for reusable stream lifecycle (open → capture → stop tracks).
+- Added `src/import-export/camera-scan.test.ts` and folded it into `npm run test:importer`; the test was red before `camera-scan.ts` existed and then green after implementation.
+- Added a `Scan camera QR` button to `ProfilePanel` beside clipboard import; UI remains decoupled from storage, Tauri fs, and globe rendering. No new Tauri capabilities or extra QR libraries.
+- Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, and `npm run build` passed.
+- Phase 3 channel adapters (file, clipboard image, camera, raw JSON, QR export) are now complete. Next clean slice: Phase 4 polish (tooltips, atmosphere, settings, packaging) or continuous-scan UX polish if camera one-shot capture needs a live preview modal.
 
 ---
 

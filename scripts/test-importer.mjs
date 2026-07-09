@@ -31,6 +31,7 @@ const compileArgs = [
   'src/import-export/import-actions.test.ts',
   'src/import-export/file-import.test.ts',
   'src/import-export/clipboard.test.ts',
+  'src/import-export/camera-scan.test.ts',
 ];
 
 const compile = spawnSync(tscBin, compileArgs, {
@@ -91,4 +92,17 @@ const clipboardImportTest = spawnSync(
   }
 );
 
-process.exit(clipboardImportTest.status ?? 1);
+if (clipboardImportTest.status !== 0) {
+  process.exit(clipboardImportTest.status ?? 1);
+}
+
+const cameraScanImportTest = spawnSync(
+  process.execPath,
+  [join(outDir, 'import-export', 'camera-scan.test.js')],
+  {
+    cwd: process.cwd(),
+    stdio: 'inherit',
+  }
+);
+
+process.exit(cameraScanImportTest.status ?? 1);

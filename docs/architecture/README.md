@@ -1,6 +1,6 @@
 # Architecture docs — planette
 
-**Version:** v1.13 · **Updated:** 2026-07-09
+**Version:** v1.14 · **Updated:** 2026-07-09
 **Status:** Outbound index for living architecture artifacts. This directory wins for *cross-cutting architecture, extension seams, hardening backlog, and ADRs*. It does **not** own v0 product scope — that lives in the roadmap.
 
 ---
@@ -21,6 +21,7 @@
 - `v1.11` (2026-07-08) — Updated carry-forward block after the raw JSON import UI landed.
 - `v1.12` (2026-07-09) — Updated carry-forward block after file/text and QR image file import landed.
 - `v1.13` (2026-07-09) — Updated carry-forward block after clipboard image import landed.
+- `v1.14` (2026-07-09) — Updated carry-forward block after camera scan import landed; Phase 3 channel adapters complete.
 
 ## Index (outbound)
 
@@ -83,8 +84,8 @@ Re-run a full or partial pass when any of these occur:
 ## Resume in a new chat (carry-forward)
 
 ```
-planette architecture docs index: docs/architecture/README.md v1.13.
-Start: architecture-map.md (v3.7) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
-Phase 3 in progress: globe drag rotation + importer schema gate + state/store bridge + QR payload generator + QR image export preview + raw JSON import UI + file/QR image import + clipboard image import exist; camera adapter is next.
+planette architecture docs index: docs/architecture/README.md v1.14.
+Start: architecture-map.md (v3.8) → docs/dev-workspace/v0-initialization-roadmap.md §7–9 → extension-points.md.
+Phase 3 channel adapters complete: file/QR image + clipboard + camera + raw JSON + QR export; Phase 4 polish/packaging next.
 Skill: architecture-hardening (adapted for Tauri, not Chrome extension).
 ```

@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.15 · **Updated:** 2026-07-09 · **Reflects:** `main` (Phase 3 clipboard image import adapter)
+**Version:** v1.16 · **Updated:** 2026-07-09 · **Reflects:** `main` (Phase 3 camera scan import adapter)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -13,7 +13,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Rank | Item | Evidence | Invariant protected | Surgical change | Blast radius | Verification | Non-goals (explicit) |
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
 | 1 | **GlobeScene lifecycle on window hide** | Widget runs long-lived (roadmap §10 perf); render loop always runs while page is visible to JS | I6 — low CPU when idle | Pause rAF on `document.visibilitychange` / Tauri focus events; resume on focus | `GlobeScene.ts`, `main.ts` | DevTools performance: no rAF when minimized | **Not** full tray integration or process-level suspend — frontend pause only |
-| 2 | **Camera import adapter** | File/text, QR image file, and clipboard image imports exist, but camera scan is still planned | I5 — all import paths normalize through importer | Add one thin adapter that produces an image Blob/text, then delegates to `file-import.ts`, `importProfile()`, or `importProfileText()` and `addImportedProfile()` | `import-export/`, `ui/`, camera permissions as needed | Fixture camera import persists and dot appears | **Not** cloud sync, Rust-side profile parsing, or a full modal redesign |
+| 2 | **Camera continuous-scan UX polish** | One-shot `getUserMedia` capture works, but live preview/retry may help scannability | I5 — keep decoding on the same importer path | Optional preview session UI using existing `startCameraPreview()` + frame decode loop | `ui/ProfilePanel.ts`, light CSS | Live QR held to camera imports profile | **Not** new QR libraries, Rust camera plugins, or cloud sync |
 
 ---
 
@@ -45,6 +45,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.13` (2026-07-08) — Minimal raw JSON import UI landed; next import risk is decoding QR/image and channel-specific inputs into the same importer/state bridge.
 - `v1.14` (2026-07-09) — File/text and QR image file import landed; next import risk is clipboard image and camera scan adapters.
 - `v1.15` (2026-07-09) — Clipboard image import landed through a thin WebView adapter; next import risk is the camera scan adapter.
+- `v1.16` (2026-07-09) — Camera scan import landed through a thin WebView `getUserMedia` adapter; Phase 3 channel adapters complete; top hardening item returns to GlobeScene lifecycle pause.
 
 ## Completed hardening
 
@@ -64,14 +65,15 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Raw JSON import UI path | `import-export/import-actions.ts` and `ProfilePanel` route pasted JSON through `importProfile()` and `ProfilesStateController.addImportedProfile()`; verified by `npm run test:importer`, `npm run test:state`, and `npm run build`. |
 | File + QR image import adapter | `import-export/file-import.ts` reads JSON/text files and decodes QR image files with `jsqr`, then persists through the existing importer/state bridge; verified by `npm run test:importer`, `npm run test:state`, `npm run test:qr`, and `npm run build`. |
 | Clipboard image import adapter | `import-export/clipboard.ts` reads copied QR image Blobs through the browser clipboard API, delegates to `file-import.ts`, and persists through the existing importer/state bridge; verified by `npm run test:importer`, `npm run test:state`, and `npm run test:qr`. |
+| Camera scan import adapter | `import-export/camera-scan.ts` captures webcam frames via `getUserMedia` / `startCameraPreview()`, delegates to `file-import.ts`, and persists through the existing importer/state bridge; verified by `npm run test:importer`, `npm run test:state`, and `npm run test:qr`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.15 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
-Next Phase 3 item: camera scan adapter.
+Hardening backlog v1.16 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Phase 3 channel adapters complete; next product work is Phase 4 polish/packaging.
 Full table: docs/architecture/hardening-backlog.md.
-Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.
+Run architecture-hardening before starting the next feature slice to re-score items.
 ```

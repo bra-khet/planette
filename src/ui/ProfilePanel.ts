@@ -1,6 +1,7 @@
-// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, raw JSON import, and file import path.
-// WHY: Users need profile persistence plus first Phase 3 share/import UI paths through the existing state store.
+// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, and multi-channel import path.
+// WHY: Users need profile persistence plus Phase 3 share/import UI paths through the existing state store.
 
+import { importProfileCameraImage } from '../import-export/camera-scan.js';
 import { importProfileClipboardImage } from '../import-export/clipboard.js';
 import { importProfileFile } from '../import-export/file-import.js';
 import { importProfileText } from '../import-export/import-actions.js';
@@ -78,7 +79,10 @@ export function mountProfilePanel(
           </label>
           <button type="submit">Import file</button>
         </form>
-        <button id="clipboard-image-import" type="button">Import clipboard image</button>
+        <div class="import-channel-actions">
+          <button id="clipboard-image-import" type="button">Import clipboard image</button>
+          <button id="camera-scan-import" type="button">Scan camera QR</button>
+        </div>
       </div>
 
       <div class="panel-section">
@@ -126,6 +130,10 @@ export function mountProfilePanel(
   const clipboardImageImportButton = getRequiredElement<HTMLButtonElement>(
     root,
     '#clipboard-image-import'
+  );
+  const cameraScanImportButton = getRequiredElement<HTMLButtonElement>(
+    root,
+    '#camera-scan-import'
   );
   const status = getRequiredElement<HTMLParagraphElement>(root, '#profile-panel-status');
   let currentQrCode: ProfileQrCode | undefined;
@@ -233,6 +241,16 @@ export function mountProfilePanel(
   clipboardImageImportButton.addEventListener('click', () => {
     void runPanelAction(status, async () => {
       const imported = await importProfileClipboardImage(controller);
+      return `Imported ${imported.displayName}`;
+    });
+  });
+
+  // CHANGED: Route camera QR imports through the camera scan channel adapter.
+  // WHY: Webcam frames should share QR decoding, importer validation, and state persistence.
+  cameraScanImportButton.addEventListener('click', () => {
+    void runPanelAction(status, async () => {
+      status.textContent = 'Opening camera…';
+      const imported = await importProfileCameraImage(controller);
       return `Imported ${imported.displayName}`;
     });
   });
