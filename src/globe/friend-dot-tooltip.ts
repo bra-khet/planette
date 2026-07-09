@@ -188,6 +188,12 @@ export const FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX = 6;
 
 /**
  * Hover/click friend-dot tooltips. Keeps DOM chrome out of ProfilesStore and sun calc.
+ *
+ * Intended UX:
+ * - Hover: temporary tooltip while the pointer is over a friend dot.
+ * - Click (low-slop): pin the tooltip; GlobeScene pauses idle auto-rotate so the view holds.
+ * - Manual drag still works while pinned (tooltip follows the projected dot).
+ * - Click empty space: unpin and resume auto-rotate.
  */
 export class FriendDotTooltipController {
   private readonly canvas: HTMLCanvasElement;

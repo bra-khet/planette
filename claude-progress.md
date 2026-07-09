@@ -214,6 +214,11 @@ Scope: name/status/rough local-time tooltips on globe friend dots; park sunrise/
 - Fix: drag engages only after a small movement slop; tooltip pins/unpins on low-slop pointerup (click), keeps pinned tooltips while rotating, and dismisses on empty click.
 - Verification: `npm run test:globe`, `npm run test:dots`, and `npm run build` passed.
 
+## Session: 2026-07-09 — Friend-dot pin pauses auto-rotate
+- User clarified desired pin UX: click a friend dot to open a sticky tooltip and hold the view so they can read without chasing the mouse; click empty space to dismiss.
+- Confirmed prior pin-open/dismiss behavior; added idle auto-rotate pause while `friendDotTooltip.isPinned()` so the globe no longer drifts under a pinned readout. Manual drag remains available while pinned.
+- Intended behavior documented on `FriendDotTooltipController`.
+
 ---
 
 ## Completed (this session)

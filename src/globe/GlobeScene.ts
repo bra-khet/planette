@@ -143,8 +143,12 @@ export class GlobeScene {
 
     this.refreshSunState();
 
-    // Slow auto-rotate keeps the terminator readable before drag controls land.
-    this.globe.rotation.y += this.autoRotateSpeed;
+    // CHANGED: Pause idle auto-rotate while a friend-dot tooltip is pinned.
+    // WHY: Click-to-pin should let the user read name/status/time without the globe drifting.
+    // Manual drag still works; empty click unpins and resumes auto-rotate.
+    if (!this.friendDotTooltip.isPinned()) {
+      this.globe.rotation.y += this.autoRotateSpeed;
+    }
 
     this.friendDotTooltip.update();
     this.renderer.render(this.scene, this.camera);
