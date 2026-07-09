@@ -12,7 +12,7 @@ A **Tauri v2** desktop widget (`tauri.conf.json`, Vite frontend in `src/`). A sm
 
 3-phase *user* mental model: **Glance → Share → Import**.
 
-**Current phase:** v0 Phase 3 in progress — sun-driven globe with drag rotation, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, the importer-to-store state bridge, the pure QR export payload generator, styled QR preview/download UI, and minimal raw JSON import UI are as-built. QR/image channel adapters and tray are next.
+**Current phase:** v0 Phase 3 in progress — sun-driven globe with drag rotation, friend profile/status domain, `ProfilesStore`, Tauri app-data `profiles.json` adapter, profile/manual friend UI, globe friend dots, the raw JSON importer schema gate, the importer-to-store state bridge, the pure QR export payload generator, styled QR preview/download UI, minimal raw JSON import UI, and file/text + QR image file import are as-built. Clipboard/camera adapters and tray are next.
 
 ## Execution layers (and why boundaries matter)
 
@@ -41,7 +41,7 @@ src/
 ├── globe/           GlobeScene.ts + DayNightShader.ts + friend-dots.ts + globe-drag-controls.ts (as-built)
 ├── time/            sun-position.ts (as-built)
 ├── friends/         types.ts, status.ts, profiles-store.ts, tauri-profiles-storage.ts (as-built)
-├── import-export/   importer.ts + import-actions.ts + qr-generator.ts + qr-preview.ts (as-built schema/action/payload/QR preview contracts); clipboard, camera-scan (planned)
+├── import-export/   importer.ts + import-actions.ts + file-import.ts + qr-generator.ts + qr-preview.ts (as-built schema/action/file/payload/QR preview contracts); clipboard, camera-scan (planned)
 ├── ui/              ProfilePanel.ts (as-built profile/manual friend/share/import panel); more panels/modals planned
 ├── state/           store.ts (as-built profile + imported-profile state bridge)
 └── main.ts          bootstrap

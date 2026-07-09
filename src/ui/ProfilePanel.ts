@@ -1,6 +1,7 @@
-// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, and raw JSON import path.
+// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, raw JSON import, and file import path.
 // WHY: Users need profile persistence plus first Phase 3 share/import UI paths through the existing state store.
 
+import { importProfileFile } from '../import-export/file-import.js';
 import { importProfileText } from '../import-export/import-actions.js';
 import {
   downloadProfileQrCode,
@@ -64,6 +65,18 @@ export function mountProfilePanel(
           </label>
           <button type="submit">Import profile</button>
         </form>
+        <form id="file-import-form" class="panel-form">
+          <label>
+            File
+            <input
+              id="profile-file-import"
+              name="profileFile"
+              type="file"
+              accept=".json,.txt,image/png,image/jpeg,image/webp"
+            />
+          </label>
+          <button type="submit">Import file</button>
+        </form>
       </div>
 
       <div class="panel-section">
@@ -97,9 +110,11 @@ export function mountProfilePanel(
   const myProfileForm = getRequiredElement<HTMLFormElement>(root, '#my-profile-form');
   const myLocationForm = getRequiredElement<HTMLFormElement>(root, '#my-location-form');
   const rawJsonImportForm = getRequiredElement<HTMLFormElement>(root, '#raw-json-import-form');
+  const fileImportForm = getRequiredElement<HTMLFormElement>(root, '#file-import-form');
   const manualFriendForm = getRequiredElement<HTMLFormElement>(root, '#manual-friend-form');
   const displayNameInput = getRequiredElement<HTMLInputElement>(root, '#my-display-name');
   const profileJsonInput = getRequiredElement<HTMLTextAreaElement>(root, '#profile-json-import');
+  const profileFileInput = getRequiredElement<HTMLInputElement>(root, '#profile-file-import');
   const myLocationsList = getRequiredElement<HTMLUListElement>(root, '#my-locations-list');
   const friendsList = getRequiredElement<HTMLUListElement>(root, '#friends-list');
   const qrPreview = getRequiredElement<HTMLDivElement>(root, '#qr-preview');
@@ -184,6 +199,22 @@ export function mountProfilePanel(
     void runPanelAction(status, async () => {
       const imported = await importProfileText(controller, profileJsonInput.value);
       rawJsonImportForm.reset();
+      return `Imported ${imported.displayName}`;
+    });
+  });
+
+  // CHANGED: Route file imports through the file channel adapter.
+  // WHY: JSON/text files and QR images should share importer validation and state persistence.
+  fileImportForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void runPanelAction(status, async () => {
+      const file = profileFileInput.files?.[0];
+      if (!file) {
+        throw new Error('Choose a profile file');
+      }
+
+      const imported = await importProfileFile(controller, file);
+      fileImportForm.reset();
       return `Imported ${imported.displayName}`;
     });
   });

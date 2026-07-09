@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the minimal Phase 3 raw JSON import UI path through the existing importer and state/store bridge.**
+**This sprint: Add the Phase 3 file import channel for raw JSON/text files and QR image files through the existing importer and state/store bridge.**
 
-Scope strictly limited to pasted raw profile JSON that calls `importProfile()` and persists through `ProfilesStateController.addImportedProfile()`. No QR image decoding, clipboard permissions, camera/file adapters, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
+Scope strictly limited to local file import from browser `File` inputs: `.json`/text payloads and QR image files decoded in the WebView. No clipboard permissions, camera capture, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
 
 ---
 
@@ -158,8 +158,18 @@ Scope strictly limited to pasted raw profile JSON that calls `importProfile()` a
 - Added `src/import-export/import-actions.test.ts` and folded it into `npm run test:importer`; the test was red before `import-actions.ts` existed and then green after implementation.
 - Added a compact Import JSON section to `ProfilePanel` with a textarea and import button; successful imports reset the form and show the imported profile name.
 - Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, `git diff --check`, and `npm run build` passed.
-- Suggested commit: `Sprint: Phase 3 raw JSON import UI`.
+- Commit: `Sprint: Phase 3 raw JSON import UI`.
 - Next clean slice: QR image/channel adapters one at a time, likely file/text import first or QR image decode plumbing before clipboard/camera permissions.
+
+## Session: 2026-07-09 — Phase 3 File + QR Image Import Adapter
+- Refreshed `TODO.md`, `claude-progress.md`, the architecture map, extension points, and hardening backlog before starting the next Phase 3 channel slice.
+- Installed `jsqr` for WebView-side QR image decoding; no Rust parsing or new Tauri capabilities were added.
+- Added `src/import-export/file-import.ts`, a file channel adapter that reads `.json`/text files as `source='json'` and decodes image files to QR payload text as `source='qr'`, then persists through `importProfileText()` and `ProfilesStateController.addImportedProfile()`.
+- Added `src/import-export/file-import.test.ts` and folded it into `npm run test:importer`; the test was red before `file-import.ts` existed and then green after implementation.
+- Added a compact file picker to `ProfilePanel` for `.json`, `.txt`, PNG, JPEG, and WebP profile imports.
+- Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, and `npm run build` passed.
+- Suggested commit: `Sprint: Phase 3 file and QR image import adapter`.
+- Next clean slice: clipboard image adapter or camera scan adapter, both feeding decoded text/blob data into the same importer/state bridge.
 
 ---
 

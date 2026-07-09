@@ -6,7 +6,7 @@ import type { ProfilesStateController } from '../state/store.js';
 import { importProfile, type ImportProfileOptions } from './importer.js';
 
 export interface ImportProfileTextOptions extends ImportProfileOptions {
-  source?: Extract<ImportSource, 'json' | 'paste'>;
+  source?: Extract<ImportSource, 'json' | 'paste' | 'qr'>;
 }
 
 export async function importProfileText(

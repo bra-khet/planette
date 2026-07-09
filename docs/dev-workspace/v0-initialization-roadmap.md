@@ -1,7 +1,7 @@
 # planette v0 — Desktop Globe Buddy MVP
 
-**Doc version:** v1.2 · **Status:** v0 Phase 3 in progress
-**Date:** 2026-07-08  
+**Doc version:** v1.3 · **Status:** v0 Phase 3 in progress
+**Date:** 2026-07-09
 **Baseline:** Fresh Tauri + Vite + TypeScript scaffold  
 **Tentative product name:** planette (little planet desktop buddy)  
 **Owner:** bra-khet    
@@ -18,6 +18,7 @@
 - **v1.0 (2026-07-08)** — Initial creation. Captures full conversation context: interactive illuminated globe widget, stylized QR sharing for friends' approximate locations, local-first design, modular architecture to avoid past monolithic issues, Tauri + Three.js stack, multiple import paths (QR/camera/clipboard/file), no GitHub account required for sharing, emphasis on visual "at a glance" terminator intuition, and extensibility for future social features.
 - **v1.1 (2026-07-08)** — As-built status through Phase 3 QR export preview: sun-driven globe, drag controls, local profile storage/UI, friend dots, importer schema gate, importer-to-store bridge, QR payload generator, and styled QR SVG/PNG preview/download are landed; import UI/channel adapters remain pending.
 - **v1.2 (2026-07-08)** — Minimal raw JSON import UI landed: pasted profile JSON now flows through `importProfile()` and `ProfilesStateController.addImportedProfile()`; QR image decoding and richer channel adapters remain pending.
+- **v1.3 (2026-07-09)** — File import channel landed: `.json`/text files and QR image files import through `file-import.ts`, `jsqr`, and the existing importer/state bridge; clipboard image and camera scan adapters remain pending.
 
 ---
 
