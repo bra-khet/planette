@@ -1,7 +1,7 @@
 // CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, and multi-channel import path.
 // WHY: Users need profile persistence plus Phase 3 share/import UI paths through the existing state store.
 
-import { importProfileCameraImage } from '../import-export/camera-scan.js';
+import { importProfileCameraScan } from '../import-export/camera-scan.js';
 import { importProfileClipboardImage } from '../import-export/clipboard.js';
 import { importProfileFile } from '../import-export/file-import.js';
 import { importProfileText } from '../import-export/import-actions.js';
@@ -83,6 +83,17 @@ export function mountProfilePanel(
           <button id="clipboard-image-import" type="button">Import clipboard image</button>
           <button id="camera-scan-import" type="button">Scan camera QR</button>
         </div>
+        <div id="camera-scan-shell" class="camera-scan-shell" hidden>
+          <video
+            id="camera-scan-video"
+            class="camera-scan-video"
+            playsinline
+            muted
+            autoplay
+          ></video>
+          <p id="camera-scan-hint" class="camera-scan-hint">Point at a planette QR</p>
+          <button id="camera-scan-cancel" type="button">Cancel scan</button>
+        </div>
       </div>
 
       <div class="panel-section">
@@ -135,9 +146,17 @@ export function mountProfilePanel(
     root,
     '#camera-scan-import'
   );
+  const cameraScanShell = getRequiredElement<HTMLDivElement>(root, '#camera-scan-shell');
+  const cameraScanVideo = getRequiredElement<HTMLVideoElement>(root, '#camera-scan-video');
+  const cameraScanHint = getRequiredElement<HTMLParagraphElement>(root, '#camera-scan-hint');
+  const cameraScanCancelButton = getRequiredElement<HTMLButtonElement>(
+    root,
+    '#camera-scan-cancel'
+  );
   const status = getRequiredElement<HTMLParagraphElement>(root, '#profile-panel-status');
   let currentQrCode: ProfileQrCode | undefined;
   let currentQrProfileSignature = '';
+  let cameraScanAbort: AbortController | undefined;
 
   const unsubscribe = controller.subscribe((snapshot) => {
     renderSnapshot(snapshot, displayNameInput, myLocationsList, friendsList, status);
@@ -245,14 +264,43 @@ export function mountProfilePanel(
     });
   });
 
-  // CHANGED: Route camera QR imports through the camera scan channel adapter.
-  // WHY: Webcam frames should share QR decoding, importer validation, and state persistence.
+  // CHANGED: Continuous camera QR scan with settle delay, throttled probes, and compact preview.
+  // WHY: One-shot capture was awkward; a light loop + live feed makes phone QR scanning reliable without per-frame cost.
   cameraScanImportButton.addEventListener('click', () => {
+    if (cameraScanAbort) {
+      return;
+    }
+
     void runPanelAction(status, async () => {
-      status.textContent = 'Opening camera…';
-      const imported = await importProfileCameraImage(controller);
-      return `Imported ${imported.displayName}`;
+      const abort = new AbortController();
+      cameraScanAbort = abort;
+      cameraScanShell.hidden = false;
+      cameraScanImportButton.disabled = true;
+      cameraScanHint.textContent = 'Opening camera…';
+
+      try {
+        const imported = await importProfileCameraScan(controller, {
+          video: cameraScanVideo,
+          signal: abort.signal,
+          onStatus: (_scanStatus, detail) => {
+            const message = detail ?? 'Scanning…';
+            cameraScanHint.textContent = message;
+            status.textContent = message;
+          },
+        });
+        return `Imported ${imported.displayName}`;
+      } finally {
+        cameraScanAbort = undefined;
+        cameraScanShell.hidden = true;
+        cameraScanImportButton.disabled = false;
+        cameraScanVideo.srcObject = null;
+        cameraScanHint.textContent = 'Point at a planette QR';
+      }
     });
+  });
+
+  cameraScanCancelButton.addEventListener('click', () => {
+    cameraScanAbort?.abort();
   });
 
   void runPanelAction(status, async () => {
@@ -261,6 +309,7 @@ export function mountProfilePanel(
   });
 
   return () => {
+    cameraScanAbort?.abort();
     unsubscribe();
     root.innerHTML = '';
   };

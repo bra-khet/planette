@@ -1,16 +1,16 @@
 # TODO — planette
 
 **Project:** planette (little planet desktop buddy)  
-**Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** Camera scan adapter landed; Phase 3 channel adapters complete
+**Current phase:** Phase 4 — Polish, Integration, Packaging & Alpha
+**Status:** Camera continuous-scan UX + GlobeScene visibility pause landed; friend-dot tooltips next
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add the Phase 3 camera scan import adapter through the existing QR decode/importer and state/store bridge.
+This sprint: Continuous camera scan (settle delay + throttled decode + compact preview/status/cancel) and Phase 4 first slice (pause globe rAF when the document is hidden).
 
-Do not add continuous scan modal polish, text clipboard import, storage rewiring, tooltip system, settings, or window polish in this exchange.
+Do not add full scan-overlay chrome, text clipboard import, settings persistence, tray, installer packaging, or friend-dot tooltips in this exchange.
 
 ---
 
@@ -68,12 +68,17 @@ Do not add continuous scan modal polish, text clipboard import, storage rewiring
 - [x] QR image file import adapter
 - [x] Clipboard image adapter
 - [x] Camera scan adapter
+- [x] Camera continuous-scan UX (settle delay + throttled probe + preview/cancel)
 
 ## Phase 4 — Polish, Integration, Packaging & Alpha
-- Tooltips, visuals (atmosphere), perf, error states, settings
-- Windows installer build
-- README + help + privacy
-- QA checklist
+- [x] Performance: pause globe render loop when document is hidden
+- [ ] Hover/click tooltips on friend dots (name + status + rough local time)
+- [ ] Better visuals: atmosphere glow, optional clouds, dot/status palette polish
+- [ ] Error handling & empty states
+- [ ] Basic settings persistence
+- [ ] Windows installer build
+- [ ] README + help + privacy
+- [ ] Smoke tests / manual QA checklist
 
 ## Phase 5 — Optional Beta Hardening
 - ...

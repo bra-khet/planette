@@ -43,6 +43,11 @@ export class GlobeScene {
   private currentSunState: SunState;
   private sunUpdateIntervalMs: number;
   private nextSunUpdateAt = 0;
+  private manuallyStopped = false;
+  private visibilityPaused = false;
+  private readonly onVisibilityChange = () => {
+    this.syncVisibilityPlayback(true);
+  };
 
   constructor({
     canvas,
@@ -95,6 +100,9 @@ export class GlobeScene {
 
     // Resize handling (widget can be resized by user)
     window.addEventListener('resize', () => this.handleResize());
+    // CHANGED: Pause the render loop while the document is hidden.
+    // WHY: Phase 4 widget feel — long-running always-on-top buddies should not burn CPU minimized.
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     // Initial size sync (in case canvas not yet laid out perfectly)
     setTimeout(() => this.handleResize(), 0);
 
@@ -148,20 +156,19 @@ export class GlobeScene {
   }
 
   start() {
-    if (this.animationId == null) {
-      this.animate();
-    }
+    this.manuallyStopped = false;
+    this.syncVisibilityPlayback(false);
   }
 
   stop() {
-    if (this.animationId != null) {
-      cancelAnimationFrame(this.animationId);
-      this.animationId = null;
-    }
+    this.manuallyStopped = true;
+    this.stopAnimationLoop();
   }
 
   dispose() {
-    this.stop();
+    this.manuallyStopped = true;
+    this.stopAnimationLoop();
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     // BUG FIX: Globe drag rotation
     // Fix: Dispose pointer listeners with the WebGL scene so closed/recreated widgets do not keep stale drag handlers.
     // Sync: Keep src/globe/globe-drag-controls.ts listener registrations aligned.
@@ -171,6 +178,45 @@ export class GlobeScene {
     this.globe.geometry.dispose();
     this.globeMaterial.dispose();
     this.renderer.dispose();
+  }
+
+  private syncVisibilityPlayback(forceSunRefresh: boolean): void {
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.visibilityPaused = true;
+      this.stopAnimationLoop();
+      return;
+    }
+
+    const wasPaused = this.visibilityPaused;
+    this.visibilityPaused = false;
+
+    if (this.manuallyStopped) {
+      this.stopAnimationLoop();
+      return;
+    }
+
+    if (forceSunRefresh || wasPaused) {
+      this.refreshSunState(true);
+    }
+
+    this.startAnimationLoop();
+  }
+
+  private startAnimationLoop(): void {
+    if (
+      this.animationId == null &&
+      !this.manuallyStopped &&
+      !this.visibilityPaused
+    ) {
+      this.animate();
+    }
+  }
+
+  private stopAnimationLoop(): void {
+    if (this.animationId != null) {
+      cancelAnimationFrame(this.animationId);
+      this.animationId = null;
+    }
   }
 }
 

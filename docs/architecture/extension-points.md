@@ -37,7 +37,7 @@
 - **Raw text action:** `src/import-export/import-actions.ts` — `importProfileText()` is as-built for UI/channel callers that already have profile JSON text and need to persist through `ProfilesStateController.addImportedProfile()`.
 - **File import:** `src/import-export/file-import.ts` — `importProfileFile()` is as-built for local browser `File` inputs. JSON/text files import as `json`; QR image files decode with `jsqr` and import as `qr`.
 - **Clipboard image import:** `src/import-export/clipboard.ts` — `importProfileClipboardImage()` is as-built for copied QR images. It reads an image Blob from `navigator.clipboard.read()`, then delegates to `file-import.ts` and the state bridge.
-- **Camera scan import:** `src/import-export/camera-scan.ts` — `importProfileCameraImage()` is as-built for webcam QR frames. It captures a frame via `getUserMedia` / `startCameraPreview()`, then delegates to `file-import.ts` and the state bridge.
+- **Camera scan import:** `src/import-export/camera-scan.ts` — `importProfileCameraScan()` is as-built for continuous webcam QR scanning (settle delay + throttled ImageData probes + cancel/timeout). One-shot `importProfileCameraImage()` remains available. Both persist through `file-import`/`importProfileText` and the state bridge.
 - **QR export:** `src/import-export/qr-generator.ts` — payload serialization is as-built via `createProfileExportPayload()`. `src/import-export/qr-preview.ts` wraps `qr-code-styling`, embeds that payload with high error correction, uses `myProfile.avatarIcon` or a default center icon, and exposes preview/download helpers.
 - **Persistence bridge:** successful imports are persisted by `ProfilesStateController.addImportedProfile(profile)`, which delegates to `ProfilesStore.upsertImported()`.
 - **Channel adapters:** file, clipboard, and camera adapters are as-built; thin adapters produce `Blob`/`string`, delegate to `file-import.ts`, `importer.ts`, or `import-actions.ts`, then call the state bridge.
@@ -47,7 +47,7 @@
 
 ## UI surfaces — v1
 
-- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms, compact QR preview/download controls, raw JSON import, local file import, clipboard image import, and one-shot camera QR scan; FriendsPanel, Settings, continuous-scan camera modal remain planned.
+- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms, compact QR preview/download controls, raw JSON import, local file import, clipboard image import, and continuous camera QR scan with live preview/status/cancel; FriendsPanel, Settings, richer scan reticle chrome remain planned.
 - **Bootstrap:** `src/main.ts` mounts `ProfilePanel` beside `GlobeScene`; keeps globe canvas lifecycle separate from panel actions.
 - **State binding:** `src/state/store.ts` is the vanilla profile state bridge; UI calls controller methods, not storage or Tauri fs.
 - **Sync points:** HUD `data-tauri-drag-region` (`index.html`) ↔ window drag behavior; settings ↔ `GlobeScene` auto-rotate speed.

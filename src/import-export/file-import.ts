@@ -100,16 +100,23 @@ async function decodeQrImageTextFromFile(file: ProfileImportFile): Promise<strin
   }
 
   const imageData = await readImageData(file);
-  const result = scanQrImageData(imageData.data, imageData.width, imageData.height);
+  // CHANGED: Share ImageData QR probing with continuous camera scan.
+  // WHY: Camera loops need a cheap no-throw probe without PNG Blob re-encode each tick.
+  const text = tryDecodeQrImageData(imageData);
 
-  if (!result?.data) {
+  if (!text) {
     throw new ProfileFileImportError(
       'qr-not-found',
       'No QR profile was found in that image'
     );
   }
 
-  return result.data;
+  return text;
+}
+
+export function tryDecodeQrImageData(imageData: ImageData): string | null {
+  const result = scanQrImageData(imageData.data, imageData.width, imageData.height);
+  return result?.data ? result.data : null;
 }
 
 async function readImageData(file: Blob): Promise<ImageData> {

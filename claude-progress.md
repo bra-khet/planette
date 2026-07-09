@@ -2,7 +2,7 @@
 
 **Initialized:** 2026-07-08  
 **Owner / Primary:** bra-khet  
-**Current phase:** v0 Phase 3 (Stylized QR Export + Unified Import) — **IN PROGRESS**
+**Current phase:** v0 Phase 4 (Polish, Integration, Packaging & Alpha) — **IN PROGRESS**
 **Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 
 ---
@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add the Phase 3 camera scan import adapter through the existing QR decode/importer and state/store bridge.**
+**This sprint: Continuous camera scan UX + Phase 4 GlobeScene visibility pause.**
 
-Scope strictly limited to webcam QR import via a thin camera channel adapter, decoded in the WebView and persisted through the existing state controller. No continuous scan modal redesign, text clipboard import, storage rewiring, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
+Scope: settle delay, throttled continuous QR probe, compact live preview/status/cancel; pause globe rAF when the document is hidden. No full scan-overlay chrome, tooltips, settings, tray, or installer packaging in this sprint.
 
 ---
 
@@ -188,6 +188,16 @@ Scope strictly limited to webcam QR import via a thin camera channel adapter, de
 - Added a `Scan camera QR` button to `ProfilePanel` beside clipboard import; UI remains decoupled from storage, Tauri fs, and globe rendering. No new Tauri capabilities or extra QR libraries.
 - Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, and `npm run build` passed.
 - Phase 3 channel adapters (file, clipboard image, camera, raw JSON, QR export) are now complete. Next clean slice: Phase 4 polish (tooltips, atmosphere, settings, packaging) or continuous-scan UX polish if camera one-shot capture needs a live preview modal.
+
+## Session: 2026-07-09 — Camera Continuous Scan + Phase 4 Visibility Pause
+- User QA: one-shot laptop camera scan worked against a phone QR but felt awkward; asked for slightly more delay and/or continuous scanning without bogging performance; richer on-screen scan indicator deferred to a future pass.
+- Upgraded `camera-scan.ts` with `importProfileCameraScan()`: settle delay (700ms), throttled ImageData probes (~450ms), max decode width 640, timeout/cancel codes, and status callbacks.
+- Exported `tryDecodeQrImageData()` from `file-import.ts` so continuous scans avoid PNG re-encode each tick.
+- ProfilePanel now shows a compact live preview + status/hint + Cancel while scanning.
+- Phase 4 first slice: `GlobeScene` pauses `requestAnimationFrame` on `document.visibilitychange` when hidden, resumes with a forced sun refresh, and keeps explicit `stop()` from being overridden by focus flips.
+- Added `src/globe/globe-visibility.test.ts` into `npm run test:globe`.
+- Verification: `npm run test:importer`, `npm run test:globe`, and `npm run build` passed.
+- Next clean slice: friend-dot hover/click tooltips (name + status + rough local time).
 
 ---
 

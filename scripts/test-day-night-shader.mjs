@@ -27,6 +27,7 @@ const compileArgs = [
   'src',
   'src/globe/DayNightShader.test.ts',
   'src/globe/globe-drag-controls.test.ts',
+  'src/globe/globe-visibility.test.ts',
 ];
 
 const compile = spawnSync(process.execPath, [tscBin, ...compileArgs], {
@@ -41,6 +42,7 @@ if (compile.status !== 0) {
 const testFiles = [
   join(outDir, 'globe', 'DayNightShader.test.js'),
   join(outDir, 'globe', 'globe-drag-controls.test.js'),
+  join(outDir, 'globe', 'globe-visibility.test.js'),
 ];
 
 for (const testFile of testFiles) {
