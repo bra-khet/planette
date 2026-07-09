@@ -1,6 +1,6 @@
 # planette v0 — Desktop Globe Buddy MVP
 
-**Doc version:** v1.5 · **Status:** v0 Phase 3 channel adapters complete; Phase 4 next
+**Doc version:** v1.6 · **Status:** v0 Phase 4 in progress (empty states + settings persistence landed)
 **Date:** 2026-07-09
 **Baseline:** Fresh Tauri + Vite + TypeScript scaffold  
 **Tentative product name:** planette (little planet desktop buddy)  
@@ -21,6 +21,7 @@
 - **v1.3 (2026-07-09)** — File import channel landed: `.json`/text files and QR image files import through `file-import.ts`, `jsqr`, and the existing importer/state bridge; clipboard image and camera scan adapters remain pending.
 - **v1.4 (2026-07-09)** — Clipboard image import landed: `clipboard.ts` reads a copied QR image through the browser clipboard API, reuses QR decoding/importer/state persistence, and leaves camera scan as the remaining Phase 3 channel adapter.
 - **v1.5 (2026-07-09)** — Camera scan import landed: `camera-scan.ts` captures a webcam frame via `getUserMedia`, reuses `file-import.ts`/`jsqr` and the importer/state bridge; Phase 3 channel adapters (file, clipboard, camera, raw JSON, QR export) are complete.
+- **v1.6 (2026-07-09)** — Phase 4 polish slice: friend-dot tooltips + pin selection, atmosphere limb glow, empty-state copy, and `settings.json` persistence (auto-rotate, always-on-top, privacy note). Remaining Phase 4: installer, README/help, optional clouds, manual QA checklist.
 
 ---
 

@@ -1,9 +1,16 @@
-// CHANGED: Bootstrap GlobeScene, profile UI, and profile-to-dot state updates.
-// WHY: Manual friends should persist through ProfilesStore and appear as globe dots.
+// CHANGED: Bootstrap GlobeScene, profile UI, settings prefs, and profile-to-dot state updates.
+// WHY: Manual friends and widget settings should persist and appear on the local-first globe buddy.
 
 import { GlobeScene } from './globe/GlobeScene';
 import { createTauriProfilesStore } from './friends/tauri-profiles-storage';
+import { createTauriSettingsStore } from './settings/tauri-settings-storage';
+import {
+  applyAlwaysOnTop,
+  createTauriAlwaysOnTopWindowApi,
+} from './settings/window-prefs';
+import { SettingsStateController } from './state/settings-controller';
 import { ProfilesStateController } from './state/store';
+import { globeEmptyFriendsHint } from './ui/empty-states';
 import { mountProfilePanel } from './ui/ProfilePanel';
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -22,19 +29,55 @@ window.addEventListener('DOMContentLoaded', () => {
   // Expose for debugging / future HUD controls (Phase 1+)
   (window as any).__planetteGlobe = globe;
 
+  const emptyHint = document.getElementById('globe-empty-hint');
   const profilePanel = document.getElementById('profiles-panel');
+  const disposers: Array<() => void> = [];
+
   if (profilePanel) {
     const profilesState = new ProfilesStateController(createTauriProfilesStore());
-    const unsubscribeGlobeProfiles = profilesState.subscribe((snapshot) => {
-      globe.setImportedProfiles(snapshot.document.imported);
+    const settingsState = new SettingsStateController(createTauriSettingsStore());
+    let alwaysOnTopWindow: Awaited<ReturnType<typeof createTauriAlwaysOnTopWindowApi>> | null =
+      null;
+
+    void createTauriAlwaysOnTopWindowApi().then((api) => {
+      alwaysOnTopWindow = api;
+      // Re-apply current preference once the window bridge is ready.
+      void applyAlwaysOnTop(settingsState.getSnapshot().settings.alwaysOnTop, alwaysOnTopWindow);
     });
-    const disposeProfilePanel = mountProfilePanel(profilePanel, profilesState);
-    window.addEventListener('beforeunload', () => {
-      unsubscribeGlobeProfiles();
-      disposeProfilePanel();
-    });
+
+    disposers.push(
+      profilesState.subscribe((snapshot) => {
+        globe.setImportedProfiles(snapshot.document.imported);
+        if (emptyHint) {
+          const hint = globeEmptyFriendsHint(snapshot.document.imported.length);
+          if (hint) {
+            emptyHint.hidden = false;
+            emptyHint.textContent = hint;
+          } else {
+            emptyHint.hidden = true;
+            emptyHint.textContent = '';
+          }
+        }
+      })
+    );
+
+    disposers.push(
+      settingsState.subscribe((snapshot) => {
+        globe.applySettings(snapshot.settings);
+        void applyAlwaysOnTop(snapshot.settings.alwaysOnTop, alwaysOnTopWindow);
+      })
+    );
+
+    disposers.push(mountProfilePanel(profilePanel, profilesState, {
+      settingsController: settingsState,
+    }));
   }
 
   // Graceful stop on unload (widget may be closed/minimized)
-  window.addEventListener('beforeunload', () => globe.dispose());
+  window.addEventListener('beforeunload', () => {
+    for (const dispose of disposers) {
+      dispose();
+    }
+    globe.dispose();
+  });
 });

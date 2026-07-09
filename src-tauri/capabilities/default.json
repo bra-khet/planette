@@ -9,7 +9,10 @@
     "opener:default",
     {
       "identifier": "fs:scope",
-      "allow": [{ "path": "$APPDATA/profiles.json" }]
+      "allow": [
+        { "path": "$APPDATA/profiles.json" },
+        { "path": "$APPDATA/settings.json" }
+      ]
     },
     {
       "identifier": "fs:allow-mkdir",
@@ -17,11 +20,17 @@
     },
     {
       "identifier": "fs:allow-read-text-file",
-      "allow": [{ "path": "$APPDATA/profiles.json" }]
+      "allow": [
+        { "path": "$APPDATA/profiles.json" },
+        { "path": "$APPDATA/settings.json" }
+      ]
     },
     {
       "identifier": "fs:allow-write-text-file",
-      "allow": [{ "path": "$APPDATA/profiles.json" }]
+      "allow": [
+        { "path": "$APPDATA/profiles.json" },
+        { "path": "$APPDATA/settings.json" }
+      ]
     }
   ]
 }

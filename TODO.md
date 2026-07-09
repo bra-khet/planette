@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 4 — Polish, Integration, Packaging & Alpha
-**Status:** Pin selection UX + atmosphere glow landed; empty states / settings next
+**Status:** Empty states + settings persistence landed; installer / README / QA next
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Refine friend-dot pin selection (toggle same pin, click-to-switch, no hover steal while pinned) and ship Phase 4 atmosphere limb glow.
+This sprint: Phase 4 empty states + basic settings persistence (`settings.json`, auto-rotate, always-on-top, privacy note).
 
-Do not implement terminator motion stylization, settings, tray, or installer packaging in this exchange.
+Do not implement tray/minimize-on-close, Windows installer packaging, or terminator motion stylization in this exchange.
 
 ---
 
@@ -75,9 +75,9 @@ Do not implement terminator motion stylization, settings, tray, or installer pac
 - [x] Hover/click tooltips on friend dots (name + status + rough local time)
 - [x] Pin selection UX (toggle / switch / no hover steal; auto-rotate pause while pinned)
 - [x] Better visuals: soft atmosphere limb glow
+- [x] Error handling & empty states (friends/places/QR/globe first-run hints)
+- [x] Basic settings persistence (`settings.json`: auto-rotate, speed, always-on-top + privacy note)
 - [ ] Optional clouds / further palette polish
-- [ ] Error handling & empty states
-- [ ] Basic settings persistence
 - [ ] Windows installer build
 - [ ] README + help + privacy
 - [ ] Smoke tests / manual QA checklist
@@ -110,6 +110,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:dots`
 - `npm run test:importer`
 - `npm run test:qr`
+- `npm run test:settings`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
 - After changes to Rust: may need rebuild
 

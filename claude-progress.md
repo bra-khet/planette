@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Friend-dot hover/click tooltips + document terminator-motion future idea.**
+**This sprint: Phase 4 empty states + basic settings persistence.**
 
-Scope: name/status/rough local-time tooltips on globe friend dots; park sunrise/sunset directional stylization as a future idea only. No atmosphere, settings, tray, or installer packaging in this sprint.
+Scope: intentional empty-state copy (friends/places/QR/globe hint), `settings.json` store + Tauri adapter, settings UI (auto-rotate on/off + speed, always-on-top), privacy note. No tray, installer packaging, or terminator stylization.
 
 ---
 
@@ -225,6 +225,15 @@ Scope: name/status/rough local-time tooltips on globe friend dots; park sunrise/
 - Phase 4 visual slice: soft fresnel atmosphere shell (`createAtmosphereMesh`) parented to the globe, plus slightly stronger limb rim in the day/night shader.
 - Verification: `npm run test:dots`, `npm run test:globe`, and `npm run build` passed.
 - Next clean slice: empty states / settings persistence, or further palette/clouds polish.
+
+## Session: 2026-07-09 — Empty states + settings persistence
+- User confirmed pin selection UX + atmosphere glow; night-side limb shade refinement parked as easy-later polish (hardening rank 5).
+- Added `src/settings/settings-store.ts` with defaults, normalize/merge, `update()`, and `effectiveAutoRotateSpeed()`.
+- Added Tauri app-data adapter for `settings.json` + capability scope alongside `profiles.json`.
+- Added `SettingsStateController`, window always-on-top bridge (`window-prefs.ts`), and `GlobeScene.applySettings()`.
+- Profile panel: Settings section (auto-rotate, speed presets, always-on-top) + privacy note; richer empty copy for places/friends/QR; globe empty-hint when no imported friends.
+- Tests: `npm run test:settings` (store, tauri adapter, controller, empty-states, window-prefs).
+- Next clean slice: README/help/privacy pack + manual QA checklist, or Windows installer build.
 
 ---
 

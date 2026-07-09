@@ -21,6 +21,10 @@ import {
 import { FriendDotTooltipController } from './friend-dot-tooltip.js';
 import { GlobeDragControls } from './globe-drag-controls.js';
 import type { ImportedProfile } from '../friends/types.js';
+import {
+  effectiveAutoRotateSpeed,
+  type AppSettings,
+} from '../settings/settings-store.js';
 import { getSunState, type SunState } from '../time/sun-position.js';
 
 export interface GlobeOptions {
@@ -31,6 +35,12 @@ export interface GlobeOptions {
   /** Optional host for the friend-dot tooltip; defaults to the canvas parent. */
   tooltipHost?: HTMLElement;
 }
+
+/** Globe-relevant slice of app settings (window prefs stay outside GlobeScene). */
+export type GlobeRuntimeSettings = Pick<
+  AppSettings,
+  'autoRotate' | 'autoRotateSpeed' | 'sunUpdateIntervalMs'
+>;
 
 export class GlobeScene {
   private renderer: THREE.WebGLRenderer;
@@ -197,6 +207,18 @@ export class GlobeScene {
   setImportedProfiles(importedProfiles: ImportedProfile[]): void {
     this.importedProfiles = cloneImportedProfiles(importedProfiles);
     this.refreshFriendDots();
+  }
+
+  // CHANGED: Apply persisted auto-rotate / sun cadence from settings.json.
+  // WHY: Phase 4 settings should drive the globe without the UI touching private fields.
+  applySettings(settings: GlobeRuntimeSettings): void {
+    this.autoRotateSpeed = effectiveAutoRotateSpeed(settings);
+    this.sunUpdateIntervalMs = settings.sunUpdateIntervalMs;
+    // Force a sun refresh on the next cadence check when the interval shrinks.
+    this.nextSunUpdateAt = Math.min(
+      this.nextSunUpdateAt,
+      this.clock().getTime() + this.sunUpdateIntervalMs
+    );
   }
 
   start() {

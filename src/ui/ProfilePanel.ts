@@ -1,5 +1,5 @@
-// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, and multi-channel import path.
-// WHY: Users need profile persistence plus Phase 3 share/import UI paths through the existing state store.
+// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, multi-channel import, and settings.
+// WHY: Users need profile persistence, Phase 3 share/import paths, and Phase 4 empty-state/settings polish.
 
 import { importProfileCameraScan } from '../import-export/camera-scan.js';
 import { importProfileClipboardImage } from '../import-export/clipboard.js';
@@ -11,12 +11,26 @@ import {
   type ProfileQrCode,
   type ProfileQrDownloadFormat,
 } from '../import-export/qr-preview.js';
+import type { AppSettings } from '../settings/settings-store.js';
+import type { SettingsStateController } from '../state/settings-controller.js';
 import type { ProfilesStateController, ProfilesStateSnapshot } from '../state/store.js';
+import {
+  friendsEmptyMessage,
+  placesEmptyMessage,
+  qrEmptyMessage,
+} from './empty-states.js';
+
+export interface ProfilePanelOptions {
+  settingsController?: SettingsStateController;
+}
 
 export function mountProfilePanel(
   root: HTMLElement,
-  controller: ProfilesStateController
+  controller: ProfilesStateController,
+  options: ProfilePanelOptions = {}
 ): () => void {
+  const { settingsController } = options;
+
   root.innerHTML = `
     <div class="profile-panel-shell" aria-label="Profiles">
       <div class="panel-section">
@@ -49,7 +63,7 @@ export function mountProfilePanel(
       <div class="panel-section">
         <h2>Share QR</h2>
         <div id="qr-preview" class="qr-preview" aria-label="My profile QR preview">
-          <span class="qr-preview-empty">No QR yet</span>
+          <span class="qr-preview-empty">${escapeHtml(qrEmptyMessage())}</span>
         </div>
         <div class="qr-actions">
           <button id="qr-preview-button" type="button">Preview QR</button>
@@ -120,6 +134,8 @@ export function mountProfilePanel(
         <ul id="friends-list" class="mini-list"></ul>
       </div>
 
+      ${settingsController ? settingsSectionHtml() : ''}
+
       <p id="profile-panel-status" class="panel-status" role="status"></p>
     </div>
   `;
@@ -154,6 +170,15 @@ export function mountProfilePanel(
     '#camera-scan-cancel'
   );
   const status = getRequiredElement<HTMLParagraphElement>(root, '#profile-panel-status');
+  const autoRotateInput = settingsController
+    ? getRequiredElement<HTMLInputElement>(root, '#setting-auto-rotate')
+    : null;
+  const autoRotateSpeedInput = settingsController
+    ? getRequiredElement<HTMLSelectElement>(root, '#setting-auto-rotate-speed')
+    : null;
+  const alwaysOnTopInput = settingsController
+    ? getRequiredElement<HTMLInputElement>(root, '#setting-always-on-top')
+    : null;
   let currentQrCode: ProfileQrCode | undefined;
   let currentQrProfileSignature = '';
   let cameraScanAbort: AbortController | undefined;
@@ -168,6 +193,17 @@ export function mountProfilePanel(
       renderQrPlaceholder(qrPreview);
     }
   });
+
+  const unsubscribeSettings = settingsController
+    ? settingsController.subscribe((snapshot) => {
+        renderSettingsSnapshot(
+          snapshot.settings,
+          autoRotateInput,
+          autoRotateSpeedInput,
+          alwaysOnTopInput
+        );
+      })
+    : () => undefined;
 
   myProfileForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -303,14 +339,44 @@ export function mountProfilePanel(
     cameraScanAbort?.abort();
   });
 
+  // CHANGED: Persist widget prefs from the profile panel settings section.
+  // WHY: Auto-rotate and always-on-top should survive restart through settings.json.
+  if (settingsController && autoRotateInput && autoRotateSpeedInput && alwaysOnTopInput) {
+    autoRotateInput.addEventListener('change', () => {
+      void runPanelAction(status, async () => {
+        await settingsController.update({ autoRotate: autoRotateInput.checked });
+        return autoRotateInput.checked ? 'Auto-rotate on' : 'Auto-rotate off';
+      });
+    });
+
+    autoRotateSpeedInput.addEventListener('change', () => {
+      void runPanelAction(status, async () => {
+        const speed = Number(autoRotateSpeedInput.value);
+        await settingsController.update({ autoRotateSpeed: speed });
+        return 'Rotation speed saved';
+      });
+    });
+
+    alwaysOnTopInput.addEventListener('change', () => {
+      void runPanelAction(status, async () => {
+        await settingsController.update({ alwaysOnTop: alwaysOnTopInput.checked });
+        return alwaysOnTopInput.checked ? 'Always on top on' : 'Always on top off';
+      });
+    });
+  }
+
   void runPanelAction(status, async () => {
     await controller.load();
+    if (settingsController) {
+      await settingsController.load();
+    }
     return 'Profile loaded';
   });
 
   return () => {
     cameraScanAbort?.abort();
     unsubscribe();
+    unsubscribeSettings();
     root.innerHTML = '';
   };
 
@@ -346,7 +412,7 @@ function renderSnapshot(
     snapshot.document.myProfile.locations.map((location) => {
       return `${location.name} · ${formatCoordinate(location.lat)}, ${formatCoordinate(location.lon)}`;
     }),
-    'No places saved yet'
+    placesEmptyMessage()
   );
   renderList(
     friendsList,
@@ -356,7 +422,7 @@ function renderSnapshot(
         ? `${friend.displayName} · ${formatCoordinate(location.lat)}, ${formatCoordinate(location.lon)}`
         : friend.displayName;
     }),
-    'No friends yet'
+    friendsEmptyMessage()
   );
 
   if (snapshot.status === 'loading') {
@@ -389,8 +455,88 @@ function renderList(list: HTMLUListElement, values: string[], emptyText: string)
 function renderQrPlaceholder(qrPreview: HTMLElement): void {
   const placeholder = document.createElement('span');
   placeholder.className = 'qr-preview-empty';
-  placeholder.textContent = 'No QR yet';
+  placeholder.textContent = qrEmptyMessage();
   qrPreview.replaceChildren(placeholder);
+}
+
+function settingsSectionHtml(): string {
+  return `
+      <div class="panel-section">
+        <h2>Settings</h2>
+        <form id="settings-form" class="panel-form settings-form" onsubmit="return false;">
+          <label class="checkbox-row">
+            <input id="setting-auto-rotate" type="checkbox" />
+            <span>Auto-rotate globe</span>
+          </label>
+          <label>
+            Rotation speed
+            <select id="setting-auto-rotate-speed">
+              <option value="0.0009">Slow</option>
+              <option value="0.0018">Normal</option>
+              <option value="0.0036">Fast</option>
+            </select>
+          </label>
+          <label class="checkbox-row">
+            <input id="setting-always-on-top" type="checkbox" />
+            <span>Always on top</span>
+          </label>
+          <p class="privacy-note">
+            Privacy: planette stays local-first. Approximate locations only; nothing is shared
+            until you export a QR or JSON yourself.
+          </p>
+        </form>
+      </div>
+  `;
+}
+
+function renderSettingsSnapshot(
+  settings: AppSettings,
+  autoRotateInput: HTMLInputElement | null,
+  autoRotateSpeedInput: HTMLSelectElement | null,
+  alwaysOnTopInput: HTMLInputElement | null
+): void {
+  if (autoRotateInput && document.activeElement !== autoRotateInput) {
+    autoRotateInput.checked = settings.autoRotate;
+  }
+
+  if (autoRotateSpeedInput && document.activeElement !== autoRotateSpeedInput) {
+    const speedValue = String(settings.autoRotateSpeed);
+    const hasOption = Array.from(autoRotateSpeedInput.options).some(
+      (option) => option.value === speedValue
+    );
+    if (hasOption) {
+      autoRotateSpeedInput.value = speedValue;
+    } else {
+      // Nearest preset when a custom persisted value is outside the select list.
+      autoRotateSpeedInput.value = nearestSpeedOption(settings.autoRotateSpeed);
+    }
+  }
+
+  if (alwaysOnTopInput && document.activeElement !== alwaysOnTopInput) {
+    alwaysOnTopInput.checked = settings.alwaysOnTop;
+  }
+}
+
+function nearestSpeedOption(speed: number): string {
+  const presets = [0.0009, 0.0018, 0.0036];
+  let best = presets[0];
+  let bestDelta = Math.abs(speed - best);
+  for (const preset of presets) {
+    const delta = Math.abs(speed - preset);
+    if (delta < bestDelta) {
+      best = preset;
+      bestDelta = delta;
+    }
+  }
+  return String(best);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 async function runPanelAction(

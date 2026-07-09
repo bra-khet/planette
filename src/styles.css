@@ -60,6 +60,33 @@ html, body, #app {
   border-radius: 3px;
 }
 
+/* CHANGED: Subtle empty-state glance hint over the globe when no friends exist.
+   WHY: Phase 4 empty states should guide first-run without blocking the widget. */
+.globe-empty-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 11;
+  max-width: min(240px, calc(100% - 24px));
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(133, 210, 199, 0.28);
+  border-radius: 6px;
+  color: rgba(247, 251, 250, 0.88);
+  background: rgba(7, 12, 18, 0.78);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.globe-empty-hint[hidden] {
+  display: none;
+}
+
 /* CHANGED: Compact friend-dot tooltip chrome for Phase 4 glance UX.
    WHY: Hover/click should show name + status + rough local time without covering the globe. */
 .friend-dot-tooltip {
@@ -241,6 +268,45 @@ html, body, #app {
 
 .mini-list .empty-row {
   color: rgba(247, 251, 250, 0.58);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+/* CHANGED: Compact settings controls + privacy note for Phase 4 prefs panel.
+   WHY: Auto-rotate / always-on-top should fit the same overlay chrome as profile forms. */
+.settings-form .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.settings-form .checkbox-row input {
+  width: auto;
+  margin: 0;
+}
+
+.settings-form select {
+  width: 100%;
+  min-height: 26px;
+  border: 1px solid rgba(133, 210, 199, 0.28);
+  border-radius: 5px;
+  padding: 4px 6px;
+  color: #f7fbfa;
+  background: rgba(0, 0, 0, 0.35);
+  font: inherit;
+}
+
+.settings-form select:focus-visible {
+  outline: 2px solid rgba(243, 213, 139, 0.72);
+  outline-offset: 1px;
+}
+
+.privacy-note {
+  margin: 2px 0 0;
+  color: rgba(247, 251, 250, 0.62);
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .qr-preview {

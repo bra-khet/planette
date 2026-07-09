@@ -48,16 +48,18 @@
 
 ## UI surfaces — v1
 
-- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms, compact QR preview/download controls, raw JSON import, local file import, clipboard image import, and continuous camera QR scan with live preview/status/cancel; FriendsPanel, Settings, richer scan reticle chrome remain planned.
-- **Bootstrap:** `src/main.ts` mounts `ProfilePanel` beside `GlobeScene`; keeps globe canvas lifecycle separate from panel actions.
-- **State binding:** `src/state/store.ts` is the vanilla profile state bridge; UI calls controller methods, not storage or Tauri fs.
-- **Sync points:** HUD `data-tauri-drag-region` (`index.html`) ↔ window drag behavior; settings ↔ `GlobeScene` auto-rotate speed.
+- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms, compact QR preview/download controls, raw JSON import, local file import, clipboard image import, continuous camera QR scan with live preview/status/cancel, and a Settings section (auto-rotate, speed, always-on-top, privacy note); richer scan reticle chrome remains planned.
+- **Empty states:** `src/ui/empty-states.ts` centralizes friends/places/QR/globe first-run copy; `#globe-empty-hint` in `index.html` shows when no imported friends.
+- **Bootstrap:** `src/main.ts` mounts `ProfilePanel` + settings controller beside `GlobeScene`; keeps globe canvas lifecycle separate from panel actions.
+- **State binding:** `src/state/store.ts` is the vanilla profile state bridge; `src/state/settings-controller.ts` bridges `settings.json`; UI calls controller methods, not storage or Tauri fs.
+- **Settings store:** `src/settings/settings-store.ts` + `tauri-settings-storage.ts` persist app prefs; `window-prefs.ts` applies always-on-top when Tauri is available; `GlobeScene.applySettings()` consumes auto-rotate + sun cadence.
+- **Sync points:** HUD `data-tauri-drag-region` (`index.html`) ↔ window drag behavior; settings ↔ `GlobeScene.applySettings()` auto-rotate + sun cadence.
 - **Gotcha:** Avoid monolith `App.tsx` that imports importer + globe + store in one file — split per roadmap §9.
 
 ## Tauri / OS integration — v1
 
-- **Window behavior:** `src-tauri/tauri.conf.json` + future Rust commands for always-on-top, tray, minimize-on-close.
-- **Permissions:** `src-tauri/capabilities/default.json` — fs read/write/mkdir scopes for app-data `profiles.json` are as-built; clipboard and camera import currently use browser APIs from a user click (`navigator.clipboard.read()`, `getUserMedia`), with Tauri clipboard/camera plugins still deferred unless WebView support proves insufficient.
+- **Window behavior:** `src-tauri/tauri.conf.json` + TS `setAlwaysOnTop` via settings; tray/minimize-on-close remain future.
+- **Permissions:** `src-tauri/capabilities/default.json` — fs read/write/mkdir scopes for app-data `profiles.json` and `settings.json` are as-built; clipboard and camera import currently use browser APIs from a user click (`navigator.clipboard.read()`, `getUserMedia`), with Tauri clipboard/camera plugins still deferred unless WebView support proves insufficient.
 - **Plugins:** register in `src-tauri/src/lib.rs`; expose minimal command surface — prefer TS business logic in WebView.
 - **Sync points:** capability identifier ↔ Rust plugin init ↔ `@tauri-apps/api` imports in TS adapters.
 - **Gotcha:** Do not put profile JSON parsing in Rust; keeps I3 module boundary clean.
@@ -82,5 +84,5 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 Extension points: docs/architecture/extension-points.md v1.16.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 3 channel adapters complete: file/QR image + clipboard image + camera scan + raw JSON + QR export; next is Phase 4 polish/packaging.
+Phase 4 in progress: tooltips, pin selection, atmosphere, empty states, and settings persistence landed; next is README/QA pack and Windows installer.
 ```

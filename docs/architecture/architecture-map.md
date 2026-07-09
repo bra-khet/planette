@@ -240,7 +240,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 |-------|--------|--------|-----------|--------|
 | `myProfile` | `profiles.json` in Tauri app data | `ProfilesStateController` → `ProfilesStore` through `tauri-profiles-storage.ts` | UI editor, QR export | Profile editor + QR export preview as-built |
 | `imported[]` | `profiles.json` in Tauri app data | Manual UI and import callers via `ProfilesStateController` | Friends list, globe dots | Manual add + globe dots + importer-to-store bridge as-built |
-| App settings (window, auto-rotate) | `settings.json` or section in profiles | `state/store` | UI, `GlobeScene` | Planned |
+| App settings (window, auto-rotate) | `settings.json` | `settings/settings-store` + `state/settings-controller` | UI, `GlobeScene.applySettings`, always-on-top bridge | As-built |
 | Sun vector cache | In-memory | `GlobeScene` refresh loop via `sun-position`; callers pass `SunState` to status helpers | Globe shader and friend status | **As-built** |
 | Debug handle | `window.__planetteGlobe` | `main.ts` | DevTools only | **As-built** |
 
