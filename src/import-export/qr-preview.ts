@@ -30,9 +30,15 @@ export interface ProfileQrCode {
     name?: string;
     extension?: ProfileQrDownloadFormat;
   }): Promise<void>;
+  getRawData?(extension?: ProfileQrDownloadFormat | 'png' | 'svg'): Promise<Blob | null>;
 }
 
-export type ProfileQrPreviewErrorCode = 'invalid-options';
+export type ProfileQrPreviewErrorCode =
+  | 'invalid-options'
+  | 'clipboard-write-unavailable'
+  | 'qr-image-unavailable';
+
+export type ClipboardImageWriter = (image: Blob) => Promise<void>;
 
 export interface ProfileQrPreviewOptions extends CreateProfileExportPayloadOptions {
   size?: number;
@@ -186,11 +192,78 @@ export async function downloadProfileQrCode(
   });
 }
 
+/**
+ * Copy the styled QR as a PNG image to the system clipboard.
+ * Preferred over WebView right-click menus, which often copy the globe canvas
+ * or fail to put a real image on the clipboard over the profile panel.
+ */
+export async function copyProfileQrImageToClipboard(
+  qrCode: ProfileQrCode,
+  options: { writeClipboardImage?: ClipboardImageWriter } = {}
+): Promise<void> {
+  const image = await getProfileQrPngBlob(qrCode);
+  const write = options.writeClipboardImage ?? writeBrowserClipboardImage;
+  await write(image);
+}
+
+export async function getProfileQrPngBlob(qrCode: ProfileQrCode): Promise<Blob> {
+  if (typeof qrCode.getRawData !== 'function') {
+    throw new ProfileQrPreviewError(
+      'qr-image-unavailable',
+      'QR image export is not available'
+    );
+  }
+
+  const blob = await qrCode.getRawData('png');
+  if (!blob || blob.size === 0) {
+    throw new ProfileQrPreviewError(
+      'qr-image-unavailable',
+      'Could not render QR image for the clipboard'
+    );
+  }
+
+  // Some QR renderers return a generic blob type; normalize for ClipboardItem.
+  if (blob.type === 'image/png') {
+    return blob;
+  }
+
+  return new Blob([blob], { type: 'image/png' });
+}
+
 export function createProfileQrFileName(
   displayName: string,
   format: ProfileQrDownloadFormat
 ): string {
   return `${createProfileQrBaseName(displayName)}.${format}`;
+}
+
+async function writeBrowserClipboardImage(image: Blob): Promise<void> {
+  const clipboard = globalThis.navigator?.clipboard;
+  const ClipboardItemCtor = globalThis.ClipboardItem;
+
+  if (
+    !clipboard
+    || typeof clipboard.write !== 'function'
+    || typeof ClipboardItemCtor !== 'function'
+  ) {
+    throw new ProfileQrPreviewError(
+      'clipboard-write-unavailable',
+      'Clipboard image copy is not available in this window'
+    );
+  }
+
+  try {
+    await clipboard.write([
+      new ClipboardItemCtor({
+        'image/png': image,
+      }),
+    ]);
+  } catch (error) {
+    throw new ProfileQrPreviewError(
+      'clipboard-write-unavailable',
+      `Could not copy QR image: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 }
 
 function normalizeQrSize(size: number): number {

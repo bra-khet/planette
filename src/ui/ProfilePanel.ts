@@ -6,6 +6,7 @@ import { importProfileClipboardImage } from '../import-export/clipboard.js';
 import { importProfileFile } from '../import-export/file-import.js';
 import { importProfileText } from '../import-export/import-actions.js';
 import {
+  copyProfileQrImageToClipboard,
   downloadProfileQrCode,
   renderProfileQrCode,
   type ProfileQrCode,
@@ -67,9 +68,14 @@ export function mountProfilePanel(
         </div>
         <div class="qr-actions">
           <button id="qr-preview-button" type="button">Preview QR</button>
+          <button id="qr-copy-button" type="button" title="Copy QR image to clipboard">Copy</button>
           <button id="qr-download-svg" type="button">SVG</button>
           <button id="qr-download-png" type="button">PNG</button>
         </div>
+        <p class="qr-help">
+          For clipboard import: Preview → Copy, then Import clipboard image.
+          OS right-click copy is unreliable in this window.
+        </p>
       </div>
 
       <div class="panel-section">
@@ -152,6 +158,7 @@ export function mountProfilePanel(
   const friendsList = getRequiredElement<HTMLUListElement>(root, '#friends-list');
   const qrPreview = getRequiredElement<HTMLDivElement>(root, '#qr-preview');
   const qrPreviewButton = getRequiredElement<HTMLButtonElement>(root, '#qr-preview-button');
+  const qrCopyButton = getRequiredElement<HTMLButtonElement>(root, '#qr-copy-button');
   const qrDownloadSvgButton = getRequiredElement<HTMLButtonElement>(root, '#qr-download-svg');
   const qrDownloadPngButton = getRequiredElement<HTMLButtonElement>(root, '#qr-download-png');
   const clipboardImageImportButton = getRequiredElement<HTMLButtonElement>(
@@ -256,12 +263,30 @@ export function mountProfilePanel(
     });
   });
 
+  // CHANGED: Explicit Copy QR image for clipboard-import round-trips.
+  // WHY: WebView right-click "Copy" often grabs the globe canvas or fails over the panel.
+  qrCopyButton.addEventListener('click', () => {
+    void runPanelAction(status, async () => {
+      await copyCurrentQrImage();
+      return 'QR image copied — use Import clipboard image';
+    });
+  });
+
   qrDownloadSvgButton.addEventListener('click', () => {
     void runPanelAction(status, () => downloadCurrentQr('svg'));
   });
 
   qrDownloadPngButton.addEventListener('click', () => {
     void runPanelAction(status, () => downloadCurrentQr('png'));
+  });
+
+  // Prefer the Copy button over confusing OS context menus on the QR preview.
+  qrPreview.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    void runPanelAction(status, async () => {
+      await copyCurrentQrImage();
+      return 'QR image copied — use Import clipboard image';
+    });
   });
 
   // CHANGED: Route pasted raw JSON imports through importProfileText().
@@ -393,6 +418,11 @@ export function mountProfilePanel(
     const qrCode = currentQrCode ?? renderCurrentQrPreview();
     await downloadProfileQrCode(qrCode, profile.displayName, format);
     return `${format.toUpperCase()} export started`;
+  }
+
+  async function copyCurrentQrImage(): Promise<void> {
+    const qrCode = currentQrCode ?? renderCurrentQrPreview();
+    await copyProfileQrImageToClipboard(qrCode);
   }
 }
 

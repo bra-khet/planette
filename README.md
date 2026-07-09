@@ -54,7 +54,8 @@ A small frameless window should open with a spinning day/night globe. Drag to ro
 ### My profile
 1. Set a **display name**.
 2. Add at least one **approximate place** (name + lat/lon). City-level is enough.
-3. **Preview QR** / download **SVG** or **PNG** to share.
+3. **Preview QR**, then **Copy** (clipboard image), or download **SVG** / **PNG** to share.
+   - Clipboard import expects a **QR image** on the system clipboard — use the **Copy** button (or right-click the QR preview). The WebView’s OS right-click menu over the globe/panel is not reliable for this.
 
 ### Add friends
 - **Manual friend:** name + lat/lon (+ optional place label).

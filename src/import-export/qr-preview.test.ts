@@ -5,8 +5,11 @@ import { importProfile } from './importer.js';
 import {
   PROFILE_QR_DOWNLOAD_FORMATS,
   ProfileQrPreviewError,
+  copyProfileQrImageToClipboard,
   createProfileQrCodeOptions,
   createProfileQrFileName,
+  getProfileQrPngBlob,
+  type ProfileQrCode,
 } from './qr-preview.js';
 
 function assert(condition: boolean, message: string) {
@@ -122,5 +125,42 @@ assert(
   sizeError.message.includes('size must be between'),
   'invalid size error should name the accepted range'
 );
+
+// CHANGED: Cover explicit QR clipboard image copy for clipboard-import QA.
+// WHY: WebView right-click menus do not reliably put the QR PNG on the clipboard.
+const fakePng = new Blob([new Uint8Array([1, 2, 3])], { type: 'application/octet-stream' });
+const fakeQr: ProfileQrCode = {
+  append() {},
+  async download() {},
+  async getRawData(extension) {
+    assertEqual(extension, 'png', 'clipboard copy should request PNG raw data');
+    return fakePng;
+  },
+};
+
+const pngBlob = await getProfileQrPngBlob(fakeQr);
+assertEqual(pngBlob.type, 'image/png', 'QR clipboard blob should normalize to image/png');
+
+const written: Blob[] = [];
+await copyProfileQrImageToClipboard(fakeQr, {
+  writeClipboardImage: async (image) => {
+    written.push(image);
+  },
+});
+assertEqual(written.length, 1, 'clipboard write should run once');
+assertEqual(written[0].type, 'image/png', 'clipboard write should receive PNG');
+
+try {
+  await copyProfileQrImageToClipboard({
+    append() {},
+    async download() {},
+  });
+  throw new Error('missing getRawData should have thrown');
+} catch (error) {
+  assert(
+    error instanceof ProfileQrPreviewError && error.code === 'qr-image-unavailable',
+    'missing QR raw data should be explicit'
+  );
+}
 
 console.log('qr preview tests passed');

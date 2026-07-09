@@ -242,6 +242,12 @@ Scope: first-run creates defaults when settings.json is absent; expand README; a
 - Verification: `npm run test:settings`, `npm run build`.
 - Next clean slice: Windows installer build.
 
+## Session: 2026-07-09 — Clipboard QR copy path (QA 3.4)
+- User QA: Import clipboard image blocked because OS right-click Copy over the profile panel does nothing useful; right-click on globe copies a transparent planet frame instead of a QR.
+- Root cause: no first-class “put QR PNG on clipboard” path; WebView context menus are the wrong surface (globe canvas vs non-image panel UI).
+- Added `copyProfileQrImageToClipboard()` / `getProfileQrPngBlob()`; ProfilePanel **Copy** button + right-click on QR preview; suppress context menu on globe canvas; short QR help + checklist/README notes.
+- Verification: `npm run test:qr`, `npm run test:importer`, `npm run build`.
+
 ---
 
 ## Completed (this session)

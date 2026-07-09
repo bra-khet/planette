@@ -26,6 +26,12 @@ window.addEventListener('DOMContentLoaded', () => {
     autoRotateSpeed: 0.0018, // slow, pleasant idle rotation for widget feel
   });
 
+  // CHANGED: Suppress WebView right-click "Copy" on the globe canvas.
+  // WHY: OS context menu copies a transparent planet frame and confuses QR clipboard import QA.
+  canvas.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+  });
+
   // Expose for debugging / future HUD controls (Phase 1+)
   (window as any).__planetteGlobe = globe;
 
