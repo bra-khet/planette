@@ -1,6 +1,6 @@
 # Extension Points — planette
 
-**Version:** v1.12 · **Updated:** 2026-07-08 · **Reflects:** `main` (QR image export preview)
+**Version:** v1.13 · **Updated:** 2026-07-08 · **Reflects:** `main` (raw JSON import UI)
 **Status:** Canonical registry of integration seams. Pair with `docs/architecture/architecture-map.md` (cross-cutting spine) and `docs/dev-workspace/v0-initialization-roadmap.md` (v0 scope and data model).
 
 > For each seam: **files to touch**, **contract** to satisfy, **sync points** (must change together), and whether a new instance needs **both a sun-calc path and a globe render path** (the sun↔globe fidelity promise).
@@ -34,16 +34,17 @@
 ## Import / export — v1
 
 - **Unified entry:** `src/import-export/importer.ts` — `importProfile(input: Blob | string, source: ImportSource, options?)` is as-built for raw JSON/text schema validation.
+- **Raw text action:** `src/import-export/import-actions.ts` — `importProfileText()` is as-built for UI/channel callers that already have profile JSON text and need to persist through `ProfilesStateController.addImportedProfile()`.
 - **QR export:** `src/import-export/qr-generator.ts` — payload serialization is as-built via `createProfileExportPayload()`. `src/import-export/qr-preview.ts` wraps `qr-code-styling`, embeds that payload with high error correction, uses `myProfile.avatarIcon` or a default center icon, and exposes preview/download helpers.
 - **Persistence bridge:** successful imports are persisted by `ProfilesStateController.addImportedProfile(profile)`, which delegates to `ProfilesStore.upsertImported()`.
-- **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin planned adapters; they should produce `Blob`/`string`, delegate to `importer.ts`, then call the state bridge.
+- **Channel adapters:** `clipboard.ts`, `camera-scan.ts` — thin planned adapters; they should produce `Blob`/`string`, delegate to `importer.ts` or `import-actions.ts`, then call the state bridge.
 - **Sun↔globe?** N/A — importer and adapters must not touch `GlobeScene` directly; state snapshots already refresh globe dots.
 - **Sync points:** QR payload schema ↔ `types.ts` ↔ exporter validation ↔ importer validation/hash algorithm ↔ store bridge; record `source` + `importedAt` on every import path.
 - **Gotcha:** Exporter emits only `MyProfile` fields plus `exportedAt`; importer ignores spoofed `id/source/importedAt` from payloads and derives provenance from the caller. Keep that boundary when adding QR decode or store writes.
 
 ## UI surfaces — v1
 
-- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms plus compact QR preview/download controls; FriendsPanel, Settings, richer QRPreviewModal remain planned.
+- **Panels / modals:** `src/ui/ProfilePanel.ts` is as-built for My Profile/manual friend forms, compact QR preview/download controls, and raw JSON import; FriendsPanel, Settings, richer QRPreviewModal remain planned.
 - **Bootstrap:** `src/main.ts` mounts `ProfilePanel` beside `GlobeScene`; keeps globe canvas lifecycle separate from panel actions.
 - **State binding:** `src/state/store.ts` is the vanilla profile state bridge; UI calls controller methods, not storage or Tauri fs.
 - **Sync points:** HUD `data-tauri-drag-region` (`index.html`) ↔ window drag behavior; settings ↔ `GlobeScene` auto-rotate speed.
@@ -74,8 +75,8 @@ When a feature introduces a genuinely new seam (e.g. atmosphere shader pack, mul
 ## Resume in a new chat (carry-forward)
 
 ```
-Extension points: docs/architecture/extension-points.md v1.12.
+Extension points: docs/architecture/extension-points.md v1.13.
 Seams: globe v1, sun/time v1, friends v1, import-export v1, ui v1, tauri v1, sync stub.
 Rule: sun-position.ts is sole lighting authority; ProfilesStore sole writer; importProfile() sole import entry.
-Phase 3: globe drag rotation + importer schema gate + addImportedProfile state bridge + QR payload generator + QR image export preview are real; raw JSON import UI/channel adapters are next.
+Phase 3: globe drag rotation + importer schema gate + addImportedProfile state bridge + QR payload generator + QR image export preview + raw JSON import UI are real; QR/image channel adapters are next.
 ```

@@ -1,6 +1,6 @@
 # Architecture Map — planette
 
-**Version:** v3.4 · **Reflects branch/tag:** `main` (QR image export preview) · **Updated:** 2026-07-08
+**Version:** v3.5 · **Reflects branch/tag:** `main` (raw JSON import UI) · **Updated:** 2026-07-08
 **Status:** Canonical cross-cutting architecture index. Wins for *how subsystems fit together*; v0 scope, phased roadmap, and data-model detail are owned by `docs/dev-workspace/v0-initialization-roadmap.md`.  
 **Re-run:** `architecture-hardening` (full) or a named phase.
 
@@ -20,6 +20,7 @@
 - `v3.2` (2026-07-08) — QR payload generator contract landed: `src/import-export/qr-generator.ts` serializes validated `MyProfile` payloads that round-trip through `importProfile()`.
 - `v3.3` (2026-07-08) — Globe drag rotation bug fixed: `src/globe/globe-drag-controls.ts` now applies pointer drags to the same globe root used by auto-rotation and friend-dot anchoring.
 - `v3.4` (2026-07-08) — QR image export preview landed: `src/import-export/qr-preview.ts` wraps `qr-code-styling`, and `ProfilePanel` can preview/download SVG/PNG QR artifacts.
+- `v3.5` (2026-07-08) — Raw JSON import UI landed: `src/import-export/import-actions.ts` and `ProfilePanel` route pasted profile JSON through `importProfile()` and `ProfilesStateController.addImportedProfile()`.
 
 > Bump MINOR for additive refreshes; MAJOR when an execution layer, persistence class, or import primitive is added or removed.
 
@@ -33,7 +34,7 @@ A **Tauri v2** desktop widget (Windows primary) showing a small, frameless 3D gl
 
 **Glance → Share → Import** — run the widget, see global illumination, export your profile as QR, import others' profiles so their dots appear.
 
-**Current as-built (Phase 3 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`) and pointer drag rotation (`src/globe/globe-drag-controls.ts`). Shared friend/profile types, status helpers, `ProfilesStore`, Tauri app-data `profiles.json` wiring, a vanilla profile/import state bridge, a compact profile/manual friend/QR export panel, additive status-colored globe friend dots, the raw JSON/text `importProfile()` schema gate, `ProfilesStateController.addImportedProfile()`, the pure `createProfileExportPayload()` QR payload generator, and styled QR preview/download via `qr-code-styling` now exist. QR image decoding, channel adapters, import UI, and tray are **not yet implemented**.
+**Current as-built (Phase 3 in progress):** Runnable widget window with a procedural day/night shader (`src/globe/DayNightShader.ts`) driven by the pure sun/time authority (`src/time/sun-position.ts`) and pointer drag rotation (`src/globe/globe-drag-controls.ts`). Shared friend/profile types, status helpers, `ProfilesStore`, Tauri app-data `profiles.json` wiring, a vanilla profile/import state bridge, a compact profile/manual friend/QR export/raw JSON import panel, additive status-colored globe friend dots, the raw JSON/text `importProfile()` schema gate, `ProfilesStateController.addImportedProfile()`, the pure `createProfileExportPayload()` QR payload generator, styled QR preview/download via `qr-code-styling`, and `importProfileText()` UI action now exist. QR image decoding, richer channel adapters, and tray are **not yet implemented**.
 
 ---
 
@@ -72,7 +73,7 @@ flowchart TD
         Store[friends/profiles-store]
         TauriStore[friends/tauri-profiles-storage]
         Dots[globe/friend-dots]
-        Import[import-export/importer + qr-generator + qr-preview — schema/payload/QR preview as-built]
+        Import[import-export/importer + import-actions + qr-generator + qr-preview — schema/action/payload/QR preview as-built]
         UI[ui/ProfilePanel]
         State[state/store]
         Main --> Globe
@@ -127,7 +128,9 @@ flowchart LR
     Raw --> QR[qr-preview — styled SVG/PNG artifact as-built]
 
     QR --> Imp[importer.importProfile]
-    Paste[paste / file / camera] --> Imp
+    Paste[raw JSON paste UI] --> Action[import-actions.importProfileText]
+    FileCam[file / camera / clipboard image — planned] --> Imp
+    Action --> Imp
     Imp --> Canon[Canonical ImportedProfile]
     Canon --> StateBridge[ProfilesStateController.addImportedProfile]
     StateBridge --> Store
@@ -143,7 +146,7 @@ flowchart LR
 
 ### 3.3 State machine — import deduplication
 
-*Schema validation + content id are as-built in `importer.ts`; append/replace persistence is as-built through `ProfilesStateController.addImportedProfile()` and `ProfilesStore.upsertImported()`. QR export preview is as-built; QR/image channel decoding is still planned.*
+*Schema validation + content id are as-built in `importer.ts`; text UI action is as-built in `import-actions.ts`; append/replace persistence is as-built through `ProfilesStateController.addImportedProfile()` and `ProfilesStore.upsertImported()`. QR export preview is as-built; QR/image channel decoding is still planned.*
 
 ```mermaid
 stateDiagram-v2
@@ -154,7 +157,9 @@ stateDiagram-v2
     ParseJSON --> ValidateSchema
     ValidateSchema --> HashContent: valid MyProfile shape
     ValidateSchema --> RejectInvalid: schema fail
-    HashContent --> StateBridge: canonical ImportedProfile
+    HashContent --> TextAction: raw JSON UI
+    TextAction --> StateBridge: importProfileText
+    HashContent --> StateBridge: channel adapters
     StateBridge --> CheckDuplicate
     CheckDuplicate --> SkipExisting: id already in imported[]
     CheckDuplicate --> AppendProfile: new id
@@ -211,10 +216,10 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ### 4.3 Import/export contracts
 
-- **Registry:** `src/import-export/importer.ts` is as-built for the schema gate: `importProfile(input, source, options)` parses raw JSON strings and text-like `Blob` inputs into canonical `ImportedProfile` records. `src/import-export/qr-generator.ts` is as-built for compact `MyProfile` export payload serialization. `src/import-export/qr-preview.ts` is as-built for styled QR preview/download artifacts using `qr-code-styling`.
+- **Registry:** `src/import-export/importer.ts` is as-built for the schema gate: `importProfile(input, source, options)` parses raw JSON strings and text-like `Blob` inputs into canonical `ImportedProfile` records. `src/import-export/import-actions.ts` is as-built for pasted raw JSON UI persistence through the state bridge. `src/import-export/qr-generator.ts` is as-built for compact `MyProfile` export payload serialization. `src/import-export/qr-preview.ts` is as-built for styled QR preview/download artifacts using `qr-code-styling`.
 - **Canonical payload:** `MyProfile` / `ImportedProfile` interfaces in `src/friends/types.ts` (roadmap §4) are now as-built.
-- **Invariant:** *Every export payload and import path (QR image, file, clipboard, camera, raw JSON, manual form) normalizes through the same profile schema before persistence.* — invariant I5; currently enforced for raw JSON/text by `src/import-export/importer.ts`, for export JSON by `src/import-export/qr-generator.ts`, for styled export artifacts by `src/import-export/qr-preview.ts`, then persisted through `ProfilesStateController.addImportedProfile()`.
-- **Known gap:** QR image decoding, channel adapters, and import UI are still planned; importer/generator/preview do not touch `ProfilesStore`, Tauri fs, or `GlobeScene`.
+- **Invariant:** *Every export payload and import path (QR image, file, clipboard, camera, raw JSON, manual form) normalizes through the same profile schema before persistence.* — invariant I5; currently enforced for raw JSON/text by `src/import-export/importer.ts`, for pasted JSON UI by `src/import-export/import-actions.ts`, for export JSON by `src/import-export/qr-generator.ts`, for styled export artifacts by `src/import-export/qr-preview.ts`, then persisted through `ProfilesStateController.addImportedProfile()`.
+- **Known gap:** QR image decoding and channel adapters are still planned; importer/generator/preview/actions do not touch Tauri fs or `GlobeScene`.
 
 ### 4.4 State ownership
 
@@ -239,7 +244,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | I2 | Approximate locations only; explicit export | Import/export | Roadmap §7; UI copy *(planned)* | **Med** — UI not built |
 | I3 | Globe module does not import QR or parse profiles | Composition | Module boundaries §9; `globe/` has no import-export imports | **High** — only `GlobeScene.ts` exists, clean |
 | I4 | Lighting from sun calc only; dots are additive | Sun↔globe | `GlobeScene` consumes `SunState`; `friends/status.ts` and `friend-dots.ts` consume the same shape; drag controls rotate the same globe root; tests cover these seams | **High** |
-| I5 | All export/import paths → canonical profile schema | Import/export | `importer.ts` schema gate + `qr-generator.ts` payload contract + `qr-preview.ts` styled artifact wrapper + state/store bridge tests; QR image/channel adapters planned | **Med** — raw JSON/text + export payload + QR preview/download + store bridge done, full QR image decode/import round-trip pending |
+| I5 | All export/import paths → canonical profile schema | Import/export | `importer.ts` schema gate + `import-actions.ts` raw JSON UI path + `qr-generator.ts` payload contract + `qr-preview.ts` styled artifact wrapper + state/store bridge tests; QR image/channel adapters planned | **Med** — raw JSON UI + export payload + QR preview/download + store bridge done, full QR image decode/import round-trip pending |
 | I6 | Small frameless widget; tray-friendly close | Rust shell | `tauri.conf.json` decorations/size; tray *(planned Phase 1)* | **Med** — window ok, tray missing |
 | I7 | One directory per major concern | Modularity | `src/{globe,time,friends,import-export,ui,state}/` skeleton | **High** |
 
@@ -268,7 +273,7 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 6. `status.ts` computes day/night from shared `sun-position` output → dot color/label.
 7. `GlobeScene` render loop draws globe + dots; HUD tooltip on hover.
 
-*Map prediction:* **Partially verifiable** — `friends/types.ts`, `friends/status.ts`, `ProfilesStore`, `friend-dots.ts`, raw JSON/text importer schema gate, QR payload generator, QR preview/download wrapper, and importer-to-store bridge exist; QR image decoding, channel adapters, and import UI are still planned. Trace documents intended integration for Phase 3 QA.
+*Map prediction:* **Partially verifiable** — `friends/types.ts`, `friends/status.ts`, `ProfilesStore`, `friend-dots.ts`, raw JSON/text importer schema gate, raw JSON import UI action, QR payload generator, QR preview/download wrapper, and importer-to-store bridge exist; QR image decoding and richer channel adapters are still planned. Trace documents intended integration for Phase 3 QA.
 
 ### Trace C — Phase 1 as-built: sun-driven globe lighting
 
@@ -371,6 +376,16 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 *Map prediction:* **Matches code.** Verified by `npm run test:qr`, `npm run test:state`, and `npm run build`.
 
+### Trace M — Phase 3 as-built: raw JSON paste → persisted friend
+
+1. `ProfilePanel` accepts raw profile JSON in the Import JSON textarea.
+2. Submit calls `importProfileText(controller, text)` from `src/import-export/import-actions.ts`.
+3. `importProfileText()` delegates parsing and schema validation to `importProfile(text, 'paste')`.
+4. The resulting canonical `ImportedProfile` is persisted through `ProfilesStateController.addImportedProfile()`.
+5. Existing state subscribers receive the updated `imported[]`, so globe dots refresh without importer or UI code touching `GlobeScene` or Tauri fs directly.
+
+*Map prediction:* **Matches code.** Verified by `npm run test:importer`, `npm run test:state`, and `npm run build`.
+
 ---
 
 ## 7. Confidence ledger (Phase 3)
@@ -384,13 +399,13 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 | Sun calc ↔ lighting | **High** | `src/time/sun-position.ts` and `src/globe/DayNightShader.ts` are tested; `GlobeScene` now refreshes shader uniforms from `getSunState()` |
 | Friends / persistence | **High** | Friend types, status helpers, `ProfilesStore`, Tauri app-data adapter, profile UI write-through, and globe dots exist with focused tests |
 | Friend dot renderer | **High** | `src/globe/friend-dots.ts` has pure marker tests, including globe-root rotation anchoring, plus a visual smoke through `GlobeScene.setImportedProfiles()` |
-| Import/export | **Med** | Raw JSON/text `importProfile()` schema gate, QR payload generator, QR preview/download wrapper, and state/store bridge are tested; QR decode/channel adapters and import UI are still planned |
-| State / UI layer | **Med** | `src/state/store.ts` and `src/ui/ProfilePanel.ts` exist; no settings, importer UI, or dot interaction yet |
+| Import/export | **Med** | Raw JSON/text `importProfile()` schema gate, raw JSON import action/UI, QR payload generator, QR preview/download wrapper, and state/store bridge are tested; QR decode/channel adapters are still planned |
+| State / UI layer | **Med** | `src/state/store.ts` and `src/ui/ProfilePanel.ts` exist; no settings, QR image adapters, or dot interaction yet |
 | Rust IPC surface | **Med** | Only `opener` plugin; fs/clipboard/tray deferred |
 
 **Open questions / low-confidence → ADR stubs:**
 
-- QR export/import channels: add the minimal raw JSON import UI path, then decode QR/image inputs into the same `importProfile()` + `addImportedProfile()` path.
+- QR export/import channels: decode QR/image and channel-specific inputs into the same `importProfile()` + `addImportedProfile()` path.
 
 **Self-critique (explicit):**
 
@@ -417,11 +432,11 @@ Every architecture refresh keeps a current section on each. Canonical detail liv
 
 ```
 architecture-hardening resume.
-Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v3.4.
-Phase: 3 in progress — globe drag rotation + importer schema gate + addImportedProfile state/store bridge + QR payload generator + QR image export preview exist.
+Repo: planette (Tauri v2 + Vite + TS + Three.js). Branch: main. Map: v3.5.
+Phase: 3 in progress — globe drag rotation + importer schema gate + addImportedProfile state/store bridge + QR payload generator + QR image export preview + raw JSON import UI exist.
 Layers: WebView (src/) ↔ Rust shell/fs plugin (src-tauri/) ↔ app-data profiles.json ↔ QR/JSON peers.
 Spine: sun↔globe | composition: globe+dots+HUD | import: unified importProfile() | state: ProfilesStore → profiles.json.
-As-built: globe lighting + drag controls + src/friends/* + state/ProfilePanel/addImportedProfile/QR preview + friend-dots + importer.ts + qr-generator.ts + qr-preview.ts.
-Top open question: minimal raw JSON import UI, then QR image decoding/channel adapters.
+As-built: globe lighting + drag controls + src/friends/* + state/ProfilePanel/addImportedProfile/QR preview/raw JSON import + friend-dots + importer.ts + import-actions.ts + qr-generator.ts + qr-preview.ts.
+Top open question: QR image decoding/channel adapters.
 Read docs/architecture/architecture-map.md then docs/dev-workspace/v0-initialization-roadmap.md §7–9.
 ```

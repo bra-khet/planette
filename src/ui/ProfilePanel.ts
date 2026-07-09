@@ -1,6 +1,7 @@
-// CHANGED: Add a minimal profile editor, manual friend panel, and QR export preview.
-// WHY: Users need profile persistence plus a first Phase 3 path to preview/download their share QR.
+// CHANGED: Add a minimal profile editor, manual friend panel, QR export preview, and raw JSON import path.
+// WHY: Users need profile persistence plus first Phase 3 share/import UI paths through the existing state store.
 
+import { importProfileText } from '../import-export/import-actions.js';
 import {
   downloadProfileQrCode,
   renderProfileQrCode,
@@ -55,6 +56,17 @@ export function mountProfilePanel(
       </div>
 
       <div class="panel-section">
+        <h2>Import JSON</h2>
+        <form id="raw-json-import-form" class="panel-form">
+          <label>
+            Profile JSON
+            <textarea id="profile-json-import" name="profileJson" rows="4" spellcheck="false"></textarea>
+          </label>
+          <button type="submit">Import profile</button>
+        </form>
+      </div>
+
+      <div class="panel-section">
         <h2>Manual friend</h2>
         <form id="manual-friend-form" class="panel-form compact-grid">
           <label class="full-row">
@@ -84,8 +96,10 @@ export function mountProfilePanel(
 
   const myProfileForm = getRequiredElement<HTMLFormElement>(root, '#my-profile-form');
   const myLocationForm = getRequiredElement<HTMLFormElement>(root, '#my-location-form');
+  const rawJsonImportForm = getRequiredElement<HTMLFormElement>(root, '#raw-json-import-form');
   const manualFriendForm = getRequiredElement<HTMLFormElement>(root, '#manual-friend-form');
   const displayNameInput = getRequiredElement<HTMLInputElement>(root, '#my-display-name');
+  const profileJsonInput = getRequiredElement<HTMLTextAreaElement>(root, '#profile-json-import');
   const myLocationsList = getRequiredElement<HTMLUListElement>(root, '#my-locations-list');
   const friendsList = getRequiredElement<HTMLUListElement>(root, '#friends-list');
   const qrPreview = getRequiredElement<HTMLDivElement>(root, '#qr-preview');
@@ -161,6 +175,17 @@ export function mountProfilePanel(
 
   qrDownloadPngButton.addEventListener('click', () => {
     void runPanelAction(status, () => downloadCurrentQr('png'));
+  });
+
+  // CHANGED: Route pasted raw JSON imports through importProfileText().
+  // WHY: Import UI must reuse importer validation and ProfilesStateController.addImportedProfile() instead of writing storage directly.
+  rawJsonImportForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void runPanelAction(status, async () => {
+      const imported = await importProfileText(controller, profileJsonInput.value);
+      rawJsonImportForm.reset();
+      return `Imported ${imported.displayName}`;
+    });
   });
 
   void runPanelAction(status, async () => {

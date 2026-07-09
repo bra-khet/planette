@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 3 — Stylized QR Export + Unified Import
-**Status:** QR image export/preview landed; Phase 3 import UI/channel adapters next
+**Status:** Raw JSON import UI landed; Phase 3 QR/image channel adapters next
 **Date:** 2026-07-08
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add Phase 3 QR image export preview using the existing payload generator.
+This sprint: Add the minimal Phase 3 raw JSON import UI path through the existing importer and state/store bridge.
 
-Do not add QR decoding, importer UI, clipboard permissions, camera/file adapters, tooltips, settings, or window polish in this exchange.
+Do not add QR image decoding, clipboard permissions, camera/file adapters, tooltips, settings, or window polish in this exchange.
 
 ---
 
@@ -63,7 +63,7 @@ Do not add QR decoding, importer UI, clipboard permissions, camera/file adapters
 - [x] QR export payload generator contract (`src/import-export/qr-generator.ts`)
 - [x] qr-code-styling for export with center icon
 - [x] QR preview + SVG/PNG export formats
-- [ ] Minimal raw JSON import UI path
+- [x] Minimal raw JSON import UI path
 - [ ] Channel adapters for clipboard image, file/text, camera
 
 ## Phase 4 — Polish, Integration, Packaging & Alpha

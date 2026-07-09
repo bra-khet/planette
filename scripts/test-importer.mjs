@@ -28,6 +28,7 @@ const compileArgs = [
   '--rootDir',
   'src',
   'src/import-export/importer.test.ts',
+  'src/import-export/import-actions.test.ts',
 ];
 
 const compile = spawnSync(tscBin, compileArgs, {
@@ -49,4 +50,17 @@ const test = spawnSync(
   }
 );
 
-process.exit(test.status ?? 1);
+if (test.status !== 0) {
+  process.exit(test.status ?? 1);
+}
+
+const actionsTest = spawnSync(
+  process.execPath,
+  [join(outDir, 'import-export', 'import-actions.test.js')],
+  {
+    cwd: process.cwd(),
+    stdio: 'inherit',
+  }
+);
+
+process.exit(actionsTest.status ?? 1);

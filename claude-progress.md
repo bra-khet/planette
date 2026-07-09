@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Add Phase 3 QR image export preview using the existing payload generator.**
+**This sprint: Add the minimal Phase 3 raw JSON import UI path through the existing importer and state/store bridge.**
 
-Scope strictly limited to styled QR preview/download UI fed by `createProfileExportPayload()`. No QR decoding, importer UI, clipboard permissions, camera/file adapters, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
+Scope strictly limited to pasted raw profile JSON that calls `importProfile()` and persists through `ProfilesStateController.addImportedProfile()`. No QR image decoding, clipboard permissions, camera/file adapters, tooltip system, settings, auto-rotate toggle, presets, or window polish in this sprint.
 
 ---
 
@@ -149,8 +149,17 @@ Scope strictly limited to styled QR preview/download UI fed by `createProfileExp
 - Extended `npm run test:qr` with `src/import-export/qr-preview.test.ts`; the new test was red before `qr-preview.ts` existed and then green after implementation.
 - Added a compact Share QR section to `ProfilePanel` with preview plus SVG/PNG download actions; UI still reads profile state through `ProfilesStateController` and does not touch storage directly.
 - Verification: `npm run test:qr`, `npm run test:importer`, `npm run test:state`, `git diff --check`, and `npm run build` passed.
-- Suggested commit: `Sprint: Phase 3 QR image export preview`.
+- Commit: `Sprint: Phase 3 QR image export preview`.
 - Next clean slice: minimal raw JSON import UI path through `importProfile()` + `ProfilesStateController.addImportedProfile()`, before QR image decoding/clipboard/camera adapters.
+
+## Session: 2026-07-08 — Phase 3 Raw JSON Import UI
+- Refreshed `TODO.md`, `claude-progress.md`, the v0 roadmap, and architecture docs before starting the next Phase 3 slice.
+- Added `src/import-export/import-actions.ts` with `importProfileText()`, a small wrapper that parses raw pasted JSON through `importProfile()` and persists through `ProfilesStateController.addImportedProfile()`.
+- Added `src/import-export/import-actions.test.ts` and folded it into `npm run test:importer`; the test was red before `import-actions.ts` existed and then green after implementation.
+- Added a compact Import JSON section to `ProfilePanel` with a textarea and import button; successful imports reset the form and show the imported profile name.
+- Verification: `npm run test:importer`, `npm run test:state`, `npm run test:qr`, `git diff --check`, and `npm run build` passed.
+- Suggested commit: `Sprint: Phase 3 raw JSON import UI`.
+- Next clean slice: QR image/channel adapters one at a time, likely file/text import first or QR image decode plumbing before clipboard/camera permissions.
 
 ---
 

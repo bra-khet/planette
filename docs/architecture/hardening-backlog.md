@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.12 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 QR image export preview)
+**Version:** v1.13 · **Updated:** 2026-07-08 · **Reflects:** `main` (Phase 3 raw JSON import UI)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -13,8 +13,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Rank | Item | Evidence | Invariant protected | Surgical change | Blast radius | Verification | Non-goals (explicit) |
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
 | 1 | **GlobeScene lifecycle on window hide** | Widget runs long-lived (roadmap §10 perf); render loop always runs while page is visible to JS | I6 — low CPU when idle | Pause rAF on `document.visibilitychange` / Tauri focus events; resume on focus | `GlobeScene.ts`, `main.ts` | DevTools performance: no rAF when minimized | **Not** full tray integration or process-level suspend — frontend pause only |
-| 2 | **Import UI text path** | Importer and state bridge exist, but no user-facing raw JSON import path exists | I5 — canonical import shape; I7 — no parallel write paths | Add minimal raw JSON paste panel/action that calls `importProfile()` then `addImportedProfile()` | `ui/`, `state/`, `import-export/` | Paste fixture persists and dot appears | **Not** QR scanner, clipboard image permissions, or camera in the same UI slice |
-| 3 | **QR image/channel adapters** | QR export preview exists, but QR/image decode and clipboard/camera/file adapters are still planned | I5 — all import paths normalize through importer | Add one thin adapter at a time that produces text/Blob, then delegates to `importProfile()` and `addImportedProfile()` | `import-export/`, `ui/`, Tauri capabilities as needed | Fixture image/text import persists and dot appears | **Not** cloud sync or Rust-side profile parsing |
+| 2 | **QR image/channel adapters** | QR export preview and raw JSON import UI exist, but QR/image decode and clipboard/camera/file adapters are still planned | I5 — all import paths normalize through importer | Add one thin adapter at a time that produces text/Blob, then delegates to `importProfile()`/`importProfileText()` and `addImportedProfile()` | `import-export/`, `ui/`, Tauri capabilities as needed | Fixture image/text import persists and dot appears | **Not** cloud sync or Rust-side profile parsing |
 
 ---
 
@@ -43,6 +42,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.10` (2026-07-08) — Importer-to-store state bridge landed; next import risk is making exported QR payloads match the schema gate before image styling.
 - `v1.11` (2026-07-08) — QR payload generator contract landed; next export risk is turning the tested payload into a visible QR preview/artifact without bypassing the payload contract.
 - `v1.12` (2026-07-08) — QR image export preview landed; next import risk is a minimal raw JSON UI path before richer QR/image channel adapters.
+- `v1.13` (2026-07-08) — Minimal raw JSON import UI landed; next import risk is decoding QR/image and channel-specific inputs into the same importer/state bridge.
 
 ## Completed hardening
 
@@ -59,14 +59,15 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Importer-to-store state bridge | `ProfilesStateController.addImportedProfile()` persists canonical imports through `ProfilesStore.upsertImported()`; verified by `npm run test:state`. |
 | QR payload generator contract | `import-export/qr-generator.ts` emits compact validated `MyProfile` payloads that round-trip through `importProfile()`; verified by `npm run test:qr`. |
 | QR image export preview | `import-export/qr-preview.ts` wraps `qr-code-styling`, and `ProfilePanel` previews/downloads SVG/PNG QR artifacts from the canonical payload; verified by `npm run test:qr`, `npm run test:state`, and `npm run build`. |
+| Raw JSON import UI path | `import-export/import-actions.ts` and `ProfilePanel` route pasted JSON through `importProfile()` and `ProfilesStateController.addImportedProfile()`; verified by `npm run test:importer`, `npm run test:state`, and `npm run build`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.12 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
-Next Phase 3 items: minimal raw JSON import UI path, then QR image/channel adapters.
+Hardening backlog v1.13 — top item: pause GlobeScene render loop on hide/minimize before tray behavior lands.
+Next Phase 3 item: QR image/channel adapters, one channel at a time.
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening Phase 3 before starting the next feature slice to re-score items.
 ```
