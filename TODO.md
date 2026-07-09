@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 4 — Polish, Integration, Packaging & Alpha
-**Status:** Empty states + settings persistence landed; installer / README / QA next
+**Status:** README/help/privacy + QA checklist landed; seed missing settings.json; installer next
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Phase 4 empty states + basic settings persistence (`settings.json`, auto-rotate, always-on-top, privacy note).
+This sprint: Fix missing `settings.json` first-run (seed defaults), expand README help/privacy, and add a manual QA checklist.
 
-Do not implement tray/minimize-on-close, Windows installer packaging, or terminator motion stylization in this exchange.
+Do not implement Windows installer packaging, tray, or terminator stylization in this exchange.
 
 ---
 
@@ -77,10 +77,11 @@ Do not implement tray/minimize-on-close, Windows installer packaging, or termina
 - [x] Better visuals: soft atmosphere limb glow
 - [x] Error handling & empty states (friends/places/QR/globe first-run hints)
 - [x] Basic settings persistence (`settings.json`: auto-rotate, speed, always-on-top + privacy note)
+- [x] Seed missing/blank `settings.json` with defaults on first load
+- [x] README + help + privacy
+- [x] Manual QA checklist (`docs/manual-qa-checklist.md`)
 - [ ] Optional clouds / further palette polish
 - [ ] Windows installer build
-- [ ] README + help + privacy
-- [ ] Smoke tests / manual QA checklist
 
 ## Phase 5 — Optional Beta Hardening
 - ...

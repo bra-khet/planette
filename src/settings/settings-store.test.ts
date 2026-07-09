@@ -52,19 +52,27 @@ const fixture: AppSettings = {
   alwaysOnTop: true,
 };
 
-const emptyStore = new SettingsStore(new MemoryStorageAdapter(null));
+const emptyAdapter = new MemoryStorageAdapter(null);
+const emptyStore = new SettingsStore(emptyAdapter);
 assertDeepEqual(
   await emptyStore.load(),
   createDefaultAppSettings(),
   'missing settings.json should return defaults'
 );
+assertEqual(emptyAdapter.writes.length, 1, 'missing settings.json should seed a defaults file');
+assert(
+  emptyAdapter.writes[0].includes('"autoRotate": true'),
+  'seeded settings.json should include default autoRotate'
+);
 
-const blankStore = new SettingsStore(new MemoryStorageAdapter('   '));
+const blankAdapter = new MemoryStorageAdapter('   ');
+const blankStore = new SettingsStore(blankAdapter);
 assertDeepEqual(
   await blankStore.load(),
   createDefaultAppSettings(),
   'blank settings.json should return defaults'
 );
+assertEqual(blankAdapter.writes.length, 1, 'blank settings.json should seed defaults');
 
 const partialStore = new SettingsStore(
   new MemoryStorageAdapter(JSON.stringify({ alwaysOnTop: true }))

@@ -6,6 +6,7 @@ import {
   SETTINGS_FILE_NAME,
   createTauriSettingsStorageAdapter,
   createTauriSettingsStore,
+  isMissingFileError,
 } from './tauri-settings-storage.js';
 
 function assert(condition: boolean, message: string) {
@@ -80,5 +81,20 @@ const store = createTauriSettingsStore(fakeFs);
 const defaults = await store.load();
 assertEqual(defaults.autoRotate, true, 'missing file load should yield default autoRotate');
 assertEqual(defaults.alwaysOnTop, false, 'missing file load should yield default alwaysOnTop');
+assertEqual(fakeFs.writeCalls.length, 1, 'missing settings.json should be seeded on first load');
+assertEqual(fakeFs.writeCalls[0].path, SETTINGS_FILE_NAME, 'seed write path');
+
+assert(
+  isMissingFileError(new Error('The system cannot find the file specified')),
+  'Windows cannot-find-file should count as missing'
+);
+assert(
+  isMissingFileError({ message: 'failed to read text file: not found' }),
+  'object-shaped missing errors should count as missing'
+);
+assert(
+  !isMissingFileError(new Error('permission denied')),
+  'permission errors must not look like missing files'
+);
 
 console.log('tauri-settings-storage tests passed');

@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Phase 4 empty states + basic settings persistence.**
+**This sprint: Seed missing settings.json + README/help/privacy + manual QA checklist.**
 
-Scope: intentional empty-state copy (friends/places/QR/globe hint), `settings.json` store + Tauri adapter, settings UI (auto-rotate on/off + speed, always-on-top), privacy note. No tray, installer packaging, or terminator stylization.
+Scope: first-run creates defaults when settings.json is absent; expand README; add docs/manual-qa-checklist.md. No installer packaging or tray.
 
 ---
 
@@ -234,6 +234,13 @@ Scope: intentional empty-state copy (friends/places/QR/globe hint), `settings.js
 - Profile panel: Settings section (auto-rotate, speed presets, always-on-top) + privacy note; richer empty copy for places/friends/QR; globe empty-hint when no imported friends.
 - Tests: `npm run test:settings` (store, tauri adapter, controller, empty-states, window-prefs).
 - Next clean slice: README/help/privacy pack + manual QA checklist, or Windows installer build.
+
+## Session: 2026-07-09 — Seed settings.json + README/QA wrap-up
+- User QA: missing `settings.json` errored until created by hand; saves worked once the file existed.
+- BUG FIX: `SettingsStore.load()` seeds defaults when missing/blank; broader Windows-friendly `isMissingFileError` (cannot find the file / non-Error shapes).
+- Expanded `README.md` (help, privacy, data on disk, commands); added `docs/manual-qa-checklist.md`.
+- Verification: `npm run test:settings`, `npm run build`.
+- Next clean slice: Windows installer build.
 
 ---
 

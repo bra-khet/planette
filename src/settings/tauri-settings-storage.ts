@@ -68,14 +68,31 @@ export function createTauriSettingsStore(
   return new SettingsStore(createTauriSettingsStorageAdapter(fsApi));
 }
 
-function isMissingFileError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-
-  const message = error.message.toLowerCase();
+export function isMissingFileError(error: unknown): boolean {
+  // Tauri plugin-fs may throw Error, plain objects, or strings depending on platform.
+  const message = extractErrorMessage(error).toLowerCase();
   return message.includes('not found')
     || message.includes('notfound')
     || message.includes('no such file')
-    || message.includes('os error 2');
+    || message.includes('cannot find the file')
+    || message.includes('cannot find the path')
+    || message.includes('os error 2')
+    || message.includes('erroros:2')
+    || message.includes('"kind":"notfound"');
+}
+
+function extractErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (typeof error === 'string') {
+    return error;
+  }
+
+  try {
+    return JSON.stringify(error);
+  } catch {
+    return String(error);
+  }
 }

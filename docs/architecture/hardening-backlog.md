@@ -1,6 +1,6 @@
 # Hardening Backlog — planette
 
-**Version:** v1.20 · **Updated:** 2026-07-09 · **Reflects:** `main` (empty states + settings)
+**Version:** v1.21 · **Updated:** 2026-07-09 · **Reflects:** `main` (README/QA + settings seed)
 
 Ranked anticipatory hardening — smallest changes that remove a *class* of future bugs or make the next feature cheaper. Not a refactor wishlist.
 
@@ -12,11 +12,10 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 
 | Rank | Item | Evidence | Invariant protected | Surgical change | Blast radius | Verification | Non-goals (explicit) |
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
-| 1 | **README + help + privacy pack + manual QA checklist** | Phase 4 packaging alpha; privacy note lives in settings UI but docs/checklist still thin | I1/I2 — local-first + privacy by default | Expand README/help copy; short manual QA path for share→import→dots | `README.md`, docs | New user can run, share QR, import friend without guessing | **Not** full docs site |
-| 2 | **Windows installer build** | Roadmap Phase 4 deliverable; `tauri build` not yet smoke-proven in CI/user path | I6 — shippable widget | Confirm MSVC/tooling, produce MSI/NSIS, note release steps | `src-tauri/`, docs | Installer runs on clean Windows smoke | **Not** auto-update CDN |
-| 3 | **Richer camera scan indicator chrome** | Continuous scan has compact preview/status; user noted a clearer “what’s going on” affordance may still help | I5 — keep decode on importer path | Optional reticle/progress overlay on `camera-scan-shell` only | `ui/ProfilePanel.ts`, CSS | Scan state is obvious without reading status text alone | **Not** new QR libraries or Rust camera plugins |
-| 4 | **Terminator motion / sunrise–sunset stylization** | User request 2026-07-09: day/night split is clear, but **direction of travel** (where daybreak arrives vs night advances) is not | I4 — lighting still from sun calc only | Subtle asymmetric dawn/dusk band or soft directional cue in `DayNightShader` (+ optional settings toggle later) | `globe/DayNightShader.ts`, maybe settings later | Viewer can tell which terminator edge is sunrise vs sunset without math | **Not** gaudy arrows, weather sim, or replacing sun authority |
-| 5 | **Night-side atmosphere shading refinement** | User QA 2026-07-09: limb glow good; night side reads too uniformly blue | I4 — lighting still from sun calc | Soften night limb / shade atmosphere with sun vector | `DayNightShader.ts` | Night limb feels shaded, not flat blue | **Not** full Earth textures |
+| 1 | **Windows installer build** | Roadmap Phase 4 deliverable; `tauri build` not yet smoke-proven in CI/user path | I6 — shippable widget | Confirm MSVC/tooling, produce MSI/NSIS, note release steps | `src-tauri/`, docs | Installer runs on clean Windows smoke | **Not** auto-update CDN |
+| 2 | **Richer camera scan indicator chrome** | Continuous scan has compact preview/status; user noted a clearer “what’s going on” affordance may still help | I5 — keep decode on importer path | Optional reticle/progress overlay on `camera-scan-shell` only | `ui/ProfilePanel.ts`, CSS | Scan state is obvious without reading status text alone | **Not** new QR libraries or Rust camera plugins |
+| 3 | **Terminator motion / sunrise–sunset stylization** | User request 2026-07-09: day/night split is clear, but **direction of travel** (where daybreak arrives vs night advances) is not | I4 — lighting still from sun calc only | Subtle asymmetric dawn/dusk band or soft directional cue in `DayNightShader` (+ optional settings toggle later) | `globe/DayNightShader.ts`, maybe settings later | Viewer can tell which terminator edge is sunrise vs sunset without math | **Not** gaudy arrows, weather sim, or replacing sun authority |
+| 4 | **Night-side atmosphere shading refinement** | User QA 2026-07-09: limb glow good; night side reads too uniformly blue | I4 — lighting still from sun calc | Soften night limb / shade atmosphere with sun vector | `DayNightShader.ts` | Night limb feels shaded, not flat blue | **Not** full Earth textures |
 
 ---
 
@@ -53,6 +52,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.18` (2026-07-09) — Friend-dot tooltips landed; terminator motion stylization parked as future visual idea; next Phase 4 risk is atmosphere/visual polish.
 - `v1.19` (2026-07-09) — Pin selection UX + atmosphere limb glow landed; next Phase 4 risk is empty states / settings.
 - `v1.20` (2026-07-09) — Empty states + settings persistence landed; next Phase 4 risks are README/QA pack and Windows installer.
+- `v1.21` (2026-07-09) — Missing settings.json seed + README/help/privacy + manual QA checklist; next Phase 4 risk is Windows installer.
 
 ## Completed hardening
 
@@ -79,14 +79,16 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Pin selection UX | Click pin / re-click toggle / switch pins / no hover steal while pinned + auto-rotate pause; verified by `npm run test:dots`. |
 | Atmosphere limb glow | Fresnel atmosphere shell + stronger globe rim in `DayNightShader`; verified by `npm run test:globe`. |
 | Empty states + settings persistence | `settings.json` via `SettingsStore` + Tauri adapter; empty-state copy for friends/places/QR/globe; auto-rotate + always-on-top prefs; verified by `npm run test:settings` and `npm run build`. |
+| Seed missing settings.json | First load writes defaults when file missing/blank; Windows-friendly missing-file detection; verified by `npm run test:settings`. |
+| README + help + privacy + QA checklist | Expanded `README.md` and `docs/manual-qa-checklist.md`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.20 — top item: README + help + privacy pack / manual QA checklist (then Windows installer).
-Empty states + settings persistence done; terminator sunrise/sunset stylization and night-limb shade refinement remain parked.
+Hardening backlog v1.21 — top item: Windows installer build.
+README/help/privacy + manual QA checklist + settings.json first-run seed done; terminator/night-limb polish remain parked.
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening before starting the next feature slice to re-score items.
 ```

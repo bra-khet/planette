@@ -35,8 +35,11 @@ export class SettingsStore {
   async load(): Promise<AppSettings> {
     const text = await this.storage.readText();
 
+    // BUG FIX: Missing settings.json first-run
+    // Fix: Treat missing/blank settings as defaults and seed settings.json so later saves/updates work without a manual create.
+    // Sync: Keep tauri-settings-storage isMissingFileError covering Windows "cannot find the file" messages.
     if (text === null || text.trim() === '') {
-      return createDefaultAppSettings();
+      return this.save(createDefaultAppSettings());
     }
 
     let parsed: unknown;
