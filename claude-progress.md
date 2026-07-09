@@ -248,6 +248,13 @@ Scope: first-run creates defaults when settings.json is absent; expand README; a
 - Added `copyProfileQrImageToClipboard()` / `getProfileQrPngBlob()`; ProfilePanel **Copy** button + right-click on QR preview; suppress context menu on globe canvas; short QR help + checklist/README notes.
 - Verification: `npm run test:qr`, `npm run test:importer`, `npm run build`.
 
+## Session: 2026-07-09 — Always-on-top capability fix (QA 5.3)
+- Manual QA: almost full green; always-on-top toggle saved but did not keep window above others.
+- Root cause: `core:window:default` includes `allow-is-always-on-top` (read) but not `allow-set-always-on-top` (write).
+- Fix: add capability permission; verify via `isAlwaysOnTop` after set; toggle surfaces failures in panel status.
+- Parked future notes: richer panel right-click UX; camera-in-use blurb (TODO Future ideas).
+- Verification: `npm run test:settings`, `npm run build`.
+
 ---
 
 ## Completed (this session)
