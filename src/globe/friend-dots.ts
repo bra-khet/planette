@@ -16,6 +16,8 @@ import {
 
 export const FRIEND_DOT_SURFACE_RADIUS = 1.035;
 export const FRIEND_DOT_SIZE = 0.026;
+/** Larger than the visual marker so hover/click tooltips stay easy to target. */
+export const FRIEND_DOT_PICK_RADIUS = 0.065;
 export const FRIEND_DOT_COLORS: Record<FriendSunStatusKind, string> = {
   day: '#f3d58b',
   twilight: '#ff9f7a',
@@ -113,6 +115,22 @@ function createFriendDotMesh(
     lat: marker.lat,
     lon: marker.lon,
   };
+
+  // CHANGED: Add a larger invisible pick sphere for hover/click tooltips.
+  // WHY: Visual dots stay small/widget-friendly while remaining easy to target with a raycaster.
+  const pickMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(FRIEND_DOT_PICK_RADIUS, 10, 8),
+    new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      depthTest: true,
+      toneMapped: false,
+    })
+  );
+  pickMesh.name = `friend-dot-pick:${marker.id}`;
+  pickMesh.userData = mesh.userData;
+  mesh.add(pickMesh);
 
   return mesh;
 }

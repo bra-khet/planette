@@ -11,6 +11,7 @@
 
 - **Extend visuals/controls:** `src/globe/GlobeScene.ts` (scene graph, rAF loop), `src/globe/DayNightShader.ts` (procedural day/night material), `src/globe/globe-drag-controls.ts` (pointer drag rotation).
 - **Add friend markers:** `src/globe/friend-dots.ts` — receives `ImportedProfile[]` + `SunState`, derives status through `friends/status.ts`, anchors the dot group under the rotating globe root, and never parses QR or reads filesystem directly.
+- **Friend-dot tooltips:** `src/globe/friend-dot-tooltip.ts` — hover/click DOM tooltips (name, place, status, rough local-ish time from longitude); `GlobeScene` mounts the controller and rebinds after marker rebuilds.
 - **Sun-driven lighting?** YES — any lighting change must consume `src/time/sun-position.ts` output, not ad-hoc `Date` math in `GlobeScene`.
 - **Sync points:** sun vector type ↔ shader uniforms ↔ `friends/status.ts` thresholds ↔ drag/auto-rotation on the shared globe root.
 - **Gotcha:** Dot meshes are replaced and disposed by `syncFriendDotsGroup()`; future delete/edit UI must keep that disposal path intact and keep markers parented to the rotating globe root. Drag controls must continue rotating that same root, not a camera-only proxy.

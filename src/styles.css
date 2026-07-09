@@ -60,6 +60,52 @@ html, body, #app {
   border-radius: 3px;
 }
 
+/* CHANGED: Compact friend-dot tooltip chrome for Phase 4 glance UX.
+   WHY: Hover/click should show name + status + rough local time without covering the globe. */
+.friend-dot-tooltip {
+  position: absolute;
+  z-index: 14;
+  display: grid;
+  gap: 2px;
+  max-width: min(180px, calc(100% - 16px));
+  padding: 6px 8px;
+  border: 1px solid rgba(133, 210, 199, 0.34);
+  border-radius: 6px;
+  color: #f7fbfa;
+  background: rgba(7, 12, 18, 0.9);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  transform: translate(0, 0);
+}
+
+.friend-dot-tooltip[hidden] {
+  display: none;
+}
+
+.friend-dot-tooltip-title {
+  color: #f3d58b;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.friend-dot-tooltip-location,
+.friend-dot-tooltip-status,
+.friend-dot-tooltip-time {
+  color: rgba(247, 251, 250, 0.86);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.friend-dot-tooltip-status {
+  color: #85d2c7;
+}
+
+.friend-dot-tooltip-time {
+  color: rgba(243, 213, 139, 0.9);
+}
+
 .profiles-panel {
   position: absolute;
   top: 36px;

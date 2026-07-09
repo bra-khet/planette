@@ -28,6 +28,7 @@ const compileArgs = [
   '--rootDir',
   'src',
   'src/globe/friend-dots.test.ts',
+  'src/globe/friend-dot-tooltip.test.ts',
 ];
 
 const compile = spawnSync(tscBin, compileArgs, {
@@ -49,4 +50,17 @@ const test = spawnSync(
   }
 );
 
-process.exit(test.status ?? 1);
+if (test.status !== 0) {
+  process.exit(test.status ?? 1);
+}
+
+const tooltipTest = spawnSync(
+  process.execPath,
+  [join(outDir, 'globe', 'friend-dot-tooltip.test.js')],
+  {
+    cwd: process.cwd(),
+    stdio: 'inherit',
+  }
+);
+
+process.exit(tooltipTest.status ?? 1);

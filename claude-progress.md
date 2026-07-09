@@ -18,9 +18,9 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Continuous camera scan UX + Phase 4 GlobeScene visibility pause.**
+**This sprint: Friend-dot hover/click tooltips + document terminator-motion future idea.**
 
-Scope: settle delay, throttled continuous QR probe, compact live preview/status/cancel; pause globe rAF when the document is hidden. No full scan-overlay chrome, tooltips, settings, tray, or installer packaging in this sprint.
+Scope: name/status/rough local-time tooltips on globe friend dots; park sunrise/sunset directional stylization as a future idea only. No atmosphere, settings, tray, or installer packaging in this sprint.
 
 ---
 
@@ -198,6 +198,15 @@ Scope: settle delay, throttled continuous QR probe, compact live preview/status/
 - Added `src/globe/globe-visibility.test.ts` into `npm run test:globe`.
 - Verification: `npm run test:importer`, `npm run test:globe`, and `npm run build` passed.
 - Next clean slice: friend-dot hover/click tooltips (name + status + rough local time).
+
+## Session: 2026-07-09 — Friend-dot tooltips + terminator future note
+- User confirmed visibility-pause QA: minimized widget stops drawing (blank in capture apps) and resumes with correct globe state; treated as expected.
+- Documented future idea (not this sprint): subtle terminator motion / sunrise–sunset stylization so daybreak vs nightfall direction is readable at a glance (`TODO.md` Future ideas + hardening backlog rank 3).
+- Added `src/globe/friend-dot-tooltip.ts` with pure rough local-time formatting (`UTC + lon/15h`), DOM render/position helpers, raycast pick, and `FriendDotTooltipController` (hover + click-to-pin, hides while dragging).
+- Friend dots now include a larger invisible pick sphere; `GlobeScene` mounts a compact absolute tooltip on the canvas host and rebinds after sun/status mesh rebuilds.
+- Tests: `src/globe/friend-dot-tooltip.test.ts` folded into `npm run test:dots`.
+- Verification: `npm run test:dots`, `npm run test:globe`, and `npm run build` passed.
+- Next clean slice: Phase 4 atmosphere/visual polish, empty states, or basic settings persistence.
 
 ---
 

@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 4 — Polish, Integration, Packaging & Alpha
-**Status:** Camera continuous-scan UX + GlobeScene visibility pause landed; friend-dot tooltips next
+**Status:** Friend-dot tooltips landed; atmosphere / empty states / settings next
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Continuous camera scan (settle delay + throttled decode + compact preview/status/cancel) and Phase 4 first slice (pause globe rAF when the document is hidden).
+This sprint: Add friend-dot hover/click tooltips (name + status + rough local time) and document the terminator-motion stylization future idea.
 
-Do not add full scan-overlay chrome, text clipboard import, settings persistence, tray, installer packaging, or friend-dot tooltips in this exchange.
+Do not implement terminator motion stylization, atmosphere, settings, tray, or installer packaging in this exchange.
 
 ---
 
@@ -72,7 +72,7 @@ Do not add full scan-overlay chrome, text clipboard import, settings persistence
 
 ## Phase 4 — Polish, Integration, Packaging & Alpha
 - [x] Performance: pause globe render loop when document is hidden
-- [ ] Hover/click tooltips on friend dots (name + status + rough local time)
+- [x] Hover/click tooltips on friend dots (name + status + rough local time)
 - [ ] Better visuals: atmosphere glow, optional clouds, dot/status palette polish
 - [ ] Error handling & empty states
 - [ ] Basic settings persistence
@@ -84,6 +84,16 @@ Do not add full scan-overlay chrome, text clipboard import, settings persistence
 - ...
 
 See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap.md`.
+
+---
+
+## Future ideas (not current sprint)
+
+### Terminator motion / sunrise–sunset stylization
+- **Ask (2026-07-09):** Optional setting or visual treatment that clearly indicates **which way** the day/night terminator is moving — where daybreak is arriving vs where night is advancing.
+- **Intent:** Nothing gaudy. Prefer subtle shader/stylization cues (e.g. warmer dawn-side band, cooler dusk-side band, soft motion suggestion, or asymmetric terminator blend) so the viewer can tell sunrise from sunset at a glance.
+- **Related existing aspirations:** Roadmap already emphasizes “at a glance” terminator intuition and Phase 4 visual polish (atmosphere, palette). This is a **directional readability** refinement on top of the current day/night split.
+- **Out of scope until scheduled:** No implementation in the friend-dot tooltip sprint; park for a later visual/settings pass.
 
 ---
 

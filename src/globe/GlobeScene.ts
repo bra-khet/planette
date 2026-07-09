@@ -17,6 +17,7 @@ import {
   disposeFriendDotsGroup,
   syncFriendDotsGroup,
 } from './friend-dots.js';
+import { FriendDotTooltipController } from './friend-dot-tooltip.js';
 import { GlobeDragControls } from './globe-drag-controls.js';
 import type { ImportedProfile } from '../friends/types.js';
 import { getSunState, type SunState } from '../time/sun-position.js';
@@ -26,6 +27,8 @@ export interface GlobeOptions {
   autoRotateSpeed?: number;
   clock?: () => Date;
   sunUpdateIntervalMs?: number;
+  /** Optional host for the friend-dot tooltip; defaults to the canvas parent. */
+  tooltipHost?: HTMLElement;
 }
 
 export class GlobeScene {
@@ -36,6 +39,8 @@ export class GlobeScene {
   private globeMaterial: THREE.ShaderMaterial;
   private friendDotsGroup: THREE.Group;
   private dragControls: GlobeDragControls;
+  private friendDotTooltip: FriendDotTooltipController;
+  private readonly tooltipElement: HTMLElement;
   private importedProfiles: ImportedProfile[] = [];
   private animationId: number | null = null;
   private autoRotateSpeed: number;
@@ -54,6 +59,7 @@ export class GlobeScene {
     autoRotateSpeed = 0.0015,
     clock = () => new Date(),
     sunUpdateIntervalMs = 1_000,
+    tooltipHost,
   }: GlobeOptions) {
     this.autoRotateSpeed = autoRotateSpeed;
     this.clock = clock;
@@ -96,6 +102,20 @@ export class GlobeScene {
     // Sync: Keep src/globe/globe-drag-controls.ts and #globe-canvas cursor/touch-action styles aligned.
     this.dragControls = new GlobeDragControls(canvas, this.globe);
 
+    // CHANGED: Mount friend-dot hover/click tooltips on the globe canvas.
+    // WHY: Phase 4 glance UX needs name + status + rough local time without profile-panel coupling.
+    this.tooltipElement = createFriendDotTooltipElement(
+      tooltipHost ?? canvas.parentElement ?? document.body
+    );
+    this.friendDotTooltip = new FriendDotTooltipController({
+      canvas,
+      camera: this.camera,
+      dotsGroup: this.friendDotsGroup,
+      tooltipElement: this.tooltipElement,
+      isDragging: () => this.dragControls.isDragging(),
+      clock: this.clock,
+    });
+
     this.refreshSunState(true);
 
     // Resize handling (widget can be resized by user)
@@ -126,6 +146,7 @@ export class GlobeScene {
     // Slow auto-rotate keeps the terminator readable before drag controls land.
     this.globe.rotation.y += this.autoRotateSpeed;
 
+    this.friendDotTooltip.update();
     this.renderer.render(this.scene, this.camera);
   };
 
@@ -144,10 +165,22 @@ export class GlobeScene {
   }
 
   private refreshFriendDots(): void {
+    const activeMarkerId = this.friendDotTooltip.getActiveMarkerId();
+    const wasPinned = this.friendDotTooltip.isPinned();
+
     syncFriendDotsGroup(
       this.friendDotsGroup,
       buildFriendDotMarkers(this.importedProfiles, this.currentSunState)
     );
+
+    // Dot meshes are rebuilt on sun/status refresh; rebind any open tooltip to the new mesh.
+    if (!activeMarkerId) {
+      this.friendDotTooltip.clear();
+      return;
+    }
+
+    const nextObject = this.friendDotsGroup.getObjectByName(`friend-dot:${activeMarkerId}`);
+    this.friendDotTooltip.rebindActiveObject(nextObject ?? null, wasPinned);
   }
 
   setImportedProfiles(importedProfiles: ImportedProfile[]): void {
@@ -172,6 +205,8 @@ export class GlobeScene {
     // BUG FIX: Globe drag rotation
     // Fix: Dispose pointer listeners with the WebGL scene so closed/recreated widgets do not keep stale drag handlers.
     // Sync: Keep src/globe/globe-drag-controls.ts listener registrations aligned.
+    this.friendDotTooltip.dispose();
+    this.tooltipElement.remove();
     this.dragControls.dispose();
     disposeFriendDotsGroup(this.friendDotsGroup);
     this.friendDotsGroup.removeFromParent();
@@ -230,4 +265,19 @@ function cloneImportedProfiles(importedProfiles: ImportedProfile[]): ImportedPro
     ...profile,
     locations: profile.locations.map((location) => ({ ...location })),
   }));
+}
+
+function createFriendDotTooltipElement(host: HTMLElement): HTMLElement {
+  const existing = host.querySelector<HTMLElement>('#friend-dot-tooltip');
+  if (existing) {
+    return existing;
+  }
+
+  const tooltip = document.createElement('div');
+  tooltip.id = 'friend-dot-tooltip';
+  tooltip.className = 'friend-dot-tooltip';
+  tooltip.hidden = true;
+  tooltip.setAttribute('role', 'tooltip');
+  host.append(tooltip);
+  return tooltip;
 }
