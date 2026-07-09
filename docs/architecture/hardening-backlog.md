@@ -12,7 +12,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 
 | Rank | Item | Evidence | Invariant protected | Surgical change | Blast radius | Verification | Non-goals (explicit) |
 |------|------|----------|---------------------|-----------------|--------------|--------------|----------------------|
-| 1 | **Atmosphere / visual polish** | Phase 4 roadmap; globe is readable but still bare procedural | I4 — lighting from sun calc; dots additive | Soft atmosphere rim or palette pass without forking sun math | `globe/DayNightShader.ts`, CSS | Widget feels more “alive” at glance | **Not** NASA texture pipeline or pixel-art rewrite |
+| 1 | **Empty states + settings persistence** | Phase 4 roadmap; panel empty rows exist but no settings store/window prefs | I6/I7 — modular settings boundary | Lightweight settings adapter + empty-state copy polish | `state/`, `ui/`, maybe `friends/` | Restart keeps simple prefs; empty friends/import feels intentional | **Not** full tray or cloud sync |
 | 2 | **Richer camera scan indicator chrome** | Continuous scan has compact preview/status; user noted a clearer “what’s going on” affordance may still help | I5 — keep decode on importer path | Optional reticle/progress overlay on `camera-scan-shell` only | `ui/ProfilePanel.ts`, CSS | Scan state is obvious without reading status text alone | **Not** new QR libraries or Rust camera plugins |
 | 3 | **Terminator motion / sunrise–sunset stylization** | User request 2026-07-09: day/night split is clear, but **direction of travel** (where daybreak arrives vs night advances) is not | I4 — lighting still from sun calc only | Subtle asymmetric dawn/dusk band or soft directional cue in `DayNightShader` (+ optional settings toggle later) | `globe/DayNightShader.ts`, maybe settings later | Viewer can tell which terminator edge is sunrise vs sunset without math | **Not** gaudy arrows, weather sim, or replacing sun authority |
 
@@ -49,6 +49,7 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 - `v1.16` (2026-07-09) — Camera scan import landed through a thin WebView `getUserMedia` adapter; Phase 3 channel adapters complete; top hardening item returns to GlobeScene lifecycle pause.
 - `v1.17` (2026-07-09) — Continuous camera scan + GlobeScene visibility pause landed; next Phase 4 risk is friend-dot tooltips.
 - `v1.18` (2026-07-09) — Friend-dot tooltips landed; terminator motion stylization parked as future visual idea; next Phase 4 risk is atmosphere/visual polish.
+- `v1.19` (2026-07-09) — Pin selection UX + atmosphere limb glow landed; next Phase 4 risk is empty states / settings.
 
 ## Completed hardening
 
@@ -72,14 +73,16 @@ Ranked anticipatory hardening — smallest changes that remove a *class* of futu
 | Camera continuous-scan UX | `importProfileCameraScan()` settles, probes ImageData on a throttle, downscales to 640px, and ProfilePanel shows preview/status/cancel; verified by `npm run test:importer`. |
 | GlobeScene visibility pause | `GlobeScene` pauses rAF while `document.hidden`, resumes with a forced sun refresh, and keeps explicit `stop()` sticky; verified by `npm run test:globe`. |
 | Friend-dot tooltips | `friend-dot-tooltip.ts` + larger pick spheres show name/status/rough local-ish time on hover/click; verified by `npm run test:dots` and `npm run build`. |
+| Pin selection UX | Click pin / re-click toggle / switch pins / no hover steal while pinned + auto-rotate pause; verified by `npm run test:dots`. |
+| Atmosphere limb glow | Fresnel atmosphere shell + stronger globe rim in `DayNightShader`; verified by `npm run test:globe`. |
 
 ---
 
 ## Resume in a new chat (carry-forward)
 
 ```
-Hardening backlog v1.18 — top item: atmosphere / visual polish.
-Friend-dot tooltips done; terminator sunrise/sunset directional stylization is parked future work (rank 3 / TODO Future ideas).
+Hardening backlog v1.19 — top item: empty states + settings persistence.
+Pin selection UX + atmosphere glow done; terminator sunrise/sunset directional stylization remains parked (rank 3 / TODO Future ideas).
 Full table: docs/architecture/hardening-backlog.md.
 Run architecture-hardening before starting the next feature slice to re-score items.
 ```

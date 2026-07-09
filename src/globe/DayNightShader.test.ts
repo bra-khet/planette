@@ -2,7 +2,10 @@
 // WHY: Globe lighting must stay synced to the shared sun-position authority.
 
 import {
+  createAtmosphereMaterial,
+  createAtmosphereMesh,
   createDayNightMaterial,
+  DEFAULT_ATMOSPHERE_RADIUS,
   sunStateToVector3,
   updateDayNightMaterial,
 } from './DayNightShader.js';
@@ -50,4 +53,35 @@ assertClose(updatedUniform.z, laterState.direction.z, 'updated uniform z');
 
 material.dispose();
 
+const atmosphereMaterial = createAtmosphereMaterial();
+assert(
+  atmosphereMaterial.transparent === true,
+  'atmosphere material should be transparent'
+);
+assert(
+  atmosphereMaterial.uniforms.uIntensity.value > 0,
+  'atmosphere intensity should be positive'
+);
+assert(
+  atmosphereMaterial.uniforms.uPower.value > 1,
+  'atmosphere fresnel power should be > 1'
+);
+
+const atmosphereMesh = createAtmosphereMesh();
+assert(
+  Math.abs(atmosphereMesh.geometry.parameters.radius - DEFAULT_ATMOSPHERE_RADIUS) < 1e-9,
+  'atmosphere shell radius'
+);
+assertEqual(atmosphereMesh.name, 'planette-atmosphere', 'atmosphere mesh name');
+
+atmosphereMaterial.dispose();
+atmosphereMesh.geometry.dispose();
+atmosphereMesh.material.dispose();
+
 console.log('day-night shader tests passed');
+
+function assertEqual<T>(actual: T, expected: T, label: string) {
+  if (actual !== expected) {
+    throw new Error(`${label}: expected ${String(expected)}, got ${String(actual)}`);
+  }
+}

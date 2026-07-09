@@ -60,12 +60,46 @@ const DAY_NIGHT_FRAGMENT_SHADER = `
     vec3 gridColor = mix(vec3(0.20, 0.37, 0.68), vec3(0.68, 0.83, 1.0), dayBlend);
     color += grid * uGridStrength * gridColor;
 
-    float rim = pow(1.0 - abs(vViewNormal.z), 2.0);
-    color += rim * vec3(0.05, 0.10, 0.22);
+    // Soft limb glow so the planet edge reads as atmosphere even without a shell mesh.
+    float rim = pow(1.0 - abs(vViewNormal.z), 1.65);
+    color += rim * vec3(0.08, 0.16, 0.34);
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
+
+// CHANGED: Add a lightweight fresnel atmosphere shell for Phase 4 visual polish.
+// WHY: A subtle limb glow makes the widget feel less "flat sphere" without NASA textures.
+const ATMOSPHERE_VERTEX_SHADER = `
+  varying vec3 vViewNormal;
+
+  void main() {
+    vViewNormal = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const ATMOSPHERE_FRAGMENT_SHADER = `
+  uniform vec3 uAtmosphereColor;
+  uniform float uIntensity;
+  uniform float uPower;
+
+  varying vec3 vViewNormal;
+
+  void main() {
+    float fresnel = pow(1.0 - abs(normalize(vViewNormal).z), uPower);
+    float alpha = clamp(fresnel * uIntensity, 0.0, 0.85);
+    gl_FragColor = vec4(uAtmosphereColor, alpha);
+  }
+`;
+
+export interface AtmosphereMaterialOptions {
+  color?: THREE.ColorRepresentation;
+  intensity?: number;
+  power?: number;
+}
+
+export const DEFAULT_ATMOSPHERE_RADIUS = 1.045;
 
 export function createDayNightMaterial(
   sunState: SunState,
@@ -106,4 +140,38 @@ export function sunStateToVector3(sunState: SunState): THREE.Vector3 {
     sunState.direction.y,
     sunState.direction.z
   ).normalize();
+}
+
+export function createAtmosphereMaterial(
+  options: AtmosphereMaterialOptions = {}
+): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uAtmosphereColor: {
+        value: new THREE.Color(options.color ?? 0x6eb6ff),
+      },
+      uIntensity: { value: options.intensity ?? 0.72 },
+      uPower: { value: options.power ?? 2.4 },
+    },
+    vertexShader: ATMOSPHERE_VERTEX_SHADER,
+    fragmentShader: ATMOSPHERE_FRAGMENT_SHADER,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+}
+
+export function createAtmosphereMesh(
+  radius = DEFAULT_ATMOSPHERE_RADIUS,
+  options: AtmosphereMaterialOptions = {}
+): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 48, 48),
+    createAtmosphereMaterial(options)
+  );
+  mesh.name = 'planette-atmosphere';
+  mesh.renderOrder = 1;
+  return mesh;
 }

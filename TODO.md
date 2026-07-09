@@ -2,15 +2,15 @@
 
 **Project:** planette (little planet desktop buddy)  
 **Current phase:** Phase 4 — Polish, Integration, Packaging & Alpha
-**Status:** Friend-dot tooltips landed; atmosphere / empty states / settings next
+**Status:** Pin selection UX + atmosphere glow landed; empty states / settings next
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Add friend-dot hover/click tooltips (name + status + rough local time) and document the terminator-motion stylization future idea.
+This sprint: Refine friend-dot pin selection (toggle same pin, click-to-switch, no hover steal while pinned) and ship Phase 4 atmosphere limb glow.
 
-Do not implement terminator motion stylization, atmosphere, settings, tray, or installer packaging in this exchange.
+Do not implement terminator motion stylization, settings, tray, or installer packaging in this exchange.
 
 ---
 
@@ -73,7 +73,9 @@ Do not implement terminator motion stylization, atmosphere, settings, tray, or i
 ## Phase 4 — Polish, Integration, Packaging & Alpha
 - [x] Performance: pause globe render loop when document is hidden
 - [x] Hover/click tooltips on friend dots (name + status + rough local time)
-- [ ] Better visuals: atmosphere glow, optional clouds, dot/status palette polish
+- [x] Pin selection UX (toggle / switch / no hover steal; auto-rotate pause while pinned)
+- [x] Better visuals: soft atmosphere limb glow
+- [ ] Optional clouds / further palette polish
 - [ ] Error handling & empty states
 - [ ] Basic settings persistence
 - [ ] Windows installer build

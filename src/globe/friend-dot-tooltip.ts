@@ -186,14 +186,46 @@ export interface FriendDotTooltipControllerOptions {
 /** Max pointer travel for a press to count as a click-to-pin (vs a globe drag). */
 export const FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX = 6;
 
+export type FriendDotClickSelection =
+  | { kind: 'pin'; markerId: string }
+  | { kind: 'switch'; markerId: string }
+  | { kind: 'unpin' }
+  | { kind: 'none' };
+
+/**
+ * Pure click-selection rules for pinned friend-dot tooltips.
+ * Hover never switches a pinned selection — only clicks do.
+ */
+export function resolveFriendDotClickSelection(
+  pinnedMarkerId: string | null,
+  clickedMarkerId: string | null
+): FriendDotClickSelection {
+  if (!clickedMarkerId) {
+    return pinnedMarkerId ? { kind: 'unpin' } : { kind: 'none' };
+  }
+
+  if (pinnedMarkerId === clickedMarkerId) {
+    return { kind: 'unpin' };
+  }
+
+  if (pinnedMarkerId) {
+    return { kind: 'switch', markerId: clickedMarkerId };
+  }
+
+  return { kind: 'pin', markerId: clickedMarkerId };
+}
+
 /**
  * Hover/click friend-dot tooltips. Keeps DOM chrome out of ProfilesStore and sun calc.
  *
  * Intended UX:
- * - Hover: temporary tooltip while the pointer is over a friend dot.
- * - Click (low-slop): pin the tooltip; GlobeScene pauses idle auto-rotate so the view holds.
+ * - Hover (unpinned only): temporary tooltip while the pointer is over a friend dot.
+ * - Click unselected pin: select/pin that tooltip; GlobeScene pauses idle auto-rotate.
+ * - Click selected pin again: unselect, dismiss tooltip, resume auto-rotate.
+ * - Click a different pin while one is selected: switch selection (stay paused).
+ * - Click empty space: unselect / resume.
+ * - While pinned, hover over other dots does not steal the tooltip.
  * - Manual drag still works while pinned (tooltip follows the projected dot).
- * - Click empty space: unpin and resume auto-rotate.
  */
 export class FriendDotTooltipController {
   private readonly canvas: HTMLCanvasElement;
@@ -313,11 +345,15 @@ export class FriendDotTooltipController {
       return;
     }
 
+    // CHANGED: While a pin is selected, ignore hover over other dots.
+    // WHY: Switching should be an intentional click, not a mouseover steal.
+    if (this.pinned) {
+      return;
+    }
+
     const hit = this.pick(event);
     if (!hit) {
-      if (!this.pinned) {
-        this.clear();
-      }
+      this.clear();
       return;
     }
 
@@ -344,8 +380,8 @@ export class FriendDotTooltipController {
       markerId: source?.id ?? null,
     };
 
-    // Immediate feedback on press over a dot (still not pinned until click-up).
-    if (hit) {
+    // Hover preview only when nothing is pinned — do not steal a pinned selection on press.
+    if (hit && !this.pinned) {
       this.showForObject(hit);
     }
   };
@@ -367,19 +403,27 @@ export class FriendDotTooltipController {
       return;
     }
 
-    if (press.markerId) {
-      const object =
-        this.dotsGroup.getObjectByName(`friend-dot:${press.markerId}`) ??
-        this.pick(event);
-      if (object) {
-        this.pinned = true;
-        this.showForObject(object);
-        return;
+    const decision = resolveFriendDotClickSelection(
+      this.pinned ? this.getActiveMarkerId() : null,
+      press.markerId
+    );
+
+    if (decision.kind === 'unpin' || decision.kind === 'none') {
+      if (decision.kind === 'unpin') {
+        this.clear();
       }
+      return;
     }
 
-    // Empty click dismisses a pinned tooltip.
-    this.clear();
+    const object =
+      this.dotsGroup.getObjectByName(`friend-dot:${decision.markerId}`) ??
+      this.pick(event);
+    if (!object) {
+      return;
+    }
+
+    this.pinned = true;
+    this.showForObject(object);
   };
 
   private readonly handlePointerCancel = (event: PointerEvent): void => {

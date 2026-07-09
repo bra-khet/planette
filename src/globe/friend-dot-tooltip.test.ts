@@ -11,6 +11,7 @@ import {
   projectObjectToClientPoint,
   readFriendDotTooltipSource,
   renderFriendDotTooltip,
+  resolveFriendDotClickSelection,
 } from './friend-dot-tooltip.js';
 
 function assert(condition: boolean, message: string) {
@@ -134,6 +135,43 @@ assertEqual(
   FRIEND_DOT_TOOLTIP_CLICK_SLOP_PX > 0,
   true,
   'click slop should be positive so tiny jitter still pins'
+);
+
+// Selection rules: pin / toggle off / switch / empty dismiss.
+assertEqual(
+  resolveFriendDotClickSelection(null, 'a').kind,
+  'pin',
+  'click unselected pin should pin'
+);
+assertEqual(
+  (resolveFriendDotClickSelection(null, 'a') as { markerId: string }).markerId,
+  'a',
+  'pin targets clicked marker'
+);
+assertEqual(
+  resolveFriendDotClickSelection('a', 'a').kind,
+  'unpin',
+  'click selected pin should unpin'
+);
+assertEqual(
+  resolveFriendDotClickSelection('a', 'b').kind,
+  'switch',
+  'click other pin while selected should switch'
+);
+assertEqual(
+  (resolveFriendDotClickSelection('a', 'b') as { markerId: string }).markerId,
+  'b',
+  'switch targets the newly clicked marker'
+);
+assertEqual(
+  resolveFriendDotClickSelection('a', null).kind,
+  'unpin',
+  'empty click while selected should unpin'
+);
+assertEqual(
+  resolveFriendDotClickSelection(null, null).kind,
+  'none',
+  'empty click while unselected is a no-op'
 );
 
 console.log('friend-dot tooltip tests passed');

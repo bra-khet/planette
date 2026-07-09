@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 
 import {
+  createAtmosphereMesh,
   createDayNightMaterial,
   updateDayNightMaterial,
 } from './DayNightShader.js';
@@ -37,6 +38,7 @@ export class GlobeScene {
   private camera: THREE.PerspectiveCamera;
   private globe: THREE.Mesh;
   private globeMaterial: THREE.ShaderMaterial;
+  private atmosphere: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private friendDotsGroup: THREE.Group;
   private dragControls: GlobeDragControls;
   private friendDotTooltip: FriendDotTooltipController;
@@ -91,6 +93,11 @@ export class GlobeScene {
     this.globeMaterial = createDayNightMaterial(this.currentSunState);
     this.globe = new THREE.Mesh(geometry, this.globeMaterial);
     this.scene.add(this.globe);
+
+    // CHANGED: Soft atmosphere shell for Phase 4 glance polish.
+    // WHY: A fresnel limb glow makes the little planet feel more dimensional without textures.
+    this.atmosphere = createAtmosphereMesh();
+    this.globe.add(this.atmosphere);
 
     // BUG FIX: Friend dot globe anchoring
     // Fix: Parent friend dots to the rotating globe mesh instead of the scene so dots stay glued to longitude/latitude.
@@ -214,6 +221,9 @@ export class GlobeScene {
     this.dragControls.dispose();
     disposeFriendDotsGroup(this.friendDotsGroup);
     this.friendDotsGroup.removeFromParent();
+    this.atmosphere.geometry.dispose();
+    this.atmosphere.material.dispose();
+    this.atmosphere.removeFromParent();
     this.globe.geometry.dispose();
     this.globeMaterial.dispose();
     this.renderer.dispose();

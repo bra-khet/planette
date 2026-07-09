@@ -219,6 +219,13 @@ Scope: name/status/rough local-time tooltips on globe friend dots; park sunrise/
 - Confirmed prior pin-open/dismiss behavior; added idle auto-rotate pause while `friendDotTooltip.isPinned()` so the globe no longer drifts under a pinned readout. Manual drag remains available while pinned.
 - Intended behavior documented on `FriendDotTooltipController`.
 
+## Session: 2026-07-09 — Pin selection UX + atmosphere glow
+- User refinement: while pinned, hover must not steal tooltips; click same pin toggles off; click another pin switches selection (stay paused); empty click still dismisses.
+- Added pure `resolveFriendDotClickSelection()` and wired controller: hover disabled while pinned; click rules for pin/switch/unpin.
+- Phase 4 visual slice: soft fresnel atmosphere shell (`createAtmosphereMesh`) parented to the globe, plus slightly stronger limb rim in the day/night shader.
+- Verification: `npm run test:dots`, `npm run test:globe`, and `npm run build` passed.
+- Next clean slice: empty states / settings persistence, or further palette/clouds polish.
+
 ---
 
 ## Completed (this session)
