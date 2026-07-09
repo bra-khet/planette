@@ -1,16 +1,14 @@
 # TODO — planette
 
 **Project:** planette (little planet desktop buddy)  
-**Current phase:** Phase 4 — Polish, Integration, Packaging & Alpha
-**Status:** README/help/privacy + QA checklist landed; seed missing settings.json; installer next
+**Current phase:** Phase 4 complete — **v0.0.1-alpha released**  
+**Status:** Alpha core loop signed off; optional Phase 5 / beta hardening next  
 **Date:** 2026-07-09
 
 ---
 
 ## Sprint Contract (this exchange)
-This sprint: Fix missing `settings.json` first-run (seed defaults), expand README help/privacy, and add a manual QA checklist.
-
-Do not implement Windows installer packaging, tray, or terminator stylization in this exchange.
+This sprint: Wrap v0.0.1-alpha — finalize QA sign-off, release notes, and project status docs.
 
 ---
 
@@ -28,7 +26,7 @@ Do not implement Windows installer packaging, tray, or terminator stylization in
 - [x] Ensure `npm run tauri dev` launches: frontend + cargo check clean (full GUI run in user terminal with cargo in PATH)
 - [x] Git commit: "Sprint: Phase 0 initialization - scaffold + basic globe widget + project files"
 
-## Phase 1 — Core Globe + Real-time Illumination (next)
+## Phase 1 — Core Globe + Real-time Illumination
 - [x] Implement sun position calculator (`src/time/sun-position.ts`)
 - [x] Add focused Node-testable coverage for sun calc (`npm run test:sun`)
 - [x] Accept ADR-0001: pure TypeScript sun-position authority
@@ -36,9 +34,10 @@ Do not implement Windows installer packaging, tray, or terminator stylization in
 - [x] Add focused shader wiring coverage (`npm run test:globe`)
 - [x] Auto-update sun uniform loop in `GlobeScene`
 - [x] Drag rotate controls (`src/globe/globe-drag-controls.ts`)
-- [ ] (deferred) Controls: auto-rotate toggle and presets
-- [ ] (deferred) Window polish: always-on-top toggle, tray icon + menu, minimize on close
-- Deliverable: Live day/night globe
+- [x] Auto-rotate toggle + speed (via settings)
+- [x] Always-on-top toggle (settings + capability)
+- [ ] (deferred post-alpha) Tray icon + menu, minimize on close
+- Deliverable: Live day/night globe — **done for alpha**
 
 ## Phase 2 — Friends Data Model + Local Storage + Basic UI
 - [x] Shared friend/profile types (`src/friends/types.ts`)
@@ -63,6 +62,7 @@ Do not implement Windows installer packaging, tray, or terminator stylization in
 - [x] QR export payload generator contract (`src/import-export/qr-generator.ts`)
 - [x] qr-code-styling for export with center icon
 - [x] QR preview + SVG/PNG export formats
+- [x] Copy QR image to clipboard
 - [x] Minimal raw JSON import UI path
 - [x] File/text import adapter
 - [x] QR image file import adapter
@@ -79,14 +79,22 @@ Do not implement Windows installer packaging, tray, or terminator stylization in
 - [x] Basic settings persistence (`settings.json`: auto-rotate, speed, always-on-top + privacy note)
 - [x] Seed missing/blank `settings.json` with defaults on first load
 - [x] README + help + privacy
-- [x] Manual QA checklist (`docs/manual-qa-checklist.md`)
-- [ ] Optional clouds / further palette polish
-- [ ] Windows installer build
+- [x] Manual QA checklist signed off
+- [x] Windows installer build (QA 7.2 Pass)
+- [x] Release notes: `docs/releases/v0.0.1-alpha.md`
+- [ ] Optional clouds / further palette polish (post-alpha)
 
 ## Phase 5 — Optional Beta Hardening
-- ...
+- [ ] Tray icon + minimize-on-close
+- [ ] Richer panel pointer / context-menu interactions
+- [ ] Camera “in use / unavailable” guidance
+- [ ] Terminator sunrise/sunset directional stylization
+- [ ] Night-side atmosphere shade refinement
+- [ ] Optional clouds / palette polish
+- [ ] Public GitHub release packaging polish (if publishing)
 
-See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap.md`.
+See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap.md`.  
+Release notes: `docs/releases/v0.0.1-alpha.md`.
 
 ---
 
@@ -96,7 +104,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - **Ask (2026-07-09):** Optional setting or visual treatment that clearly indicates **which way** the day/night terminator is moving — where daybreak is arriving vs where night is advancing.
 - **Intent:** Nothing gaudy. Prefer subtle shader/stylization cues (e.g. warmer dawn-side band, cooler dusk-side band, soft motion suggestion, or asymmetric terminator blend) so the viewer can tell sunrise from sunset at a glance.
 - **Related existing aspirations:** Roadmap already emphasizes “at a glance” terminator intuition and Phase 4 visual polish (atmosphere, palette). This is a **directional readability** refinement on top of the current day/night split.
-- **Out of scope until scheduled:** No implementation in the friend-dot tooltip sprint; park for a later visual/settings pass.
+- **Out of scope until scheduled:** Parked for post-alpha visual pass.
 
 ### Richer pointer / context-menu interactions
 - **Ask (2026-07-09 QA):** Explicit **Copy QR** button works; user wants more native-feeling right-click / menu interactions later (panel surfaces, not just globe-suppressed context menus).
@@ -121,6 +129,7 @@ See full details and invariants in `docs/dev-workspace/v0-initialization-roadmap
 - `npm run test:qr`
 - `npm run test:settings`
 - `npm run tauri dev`  (note: requires cargo/rust in PATH)
+- `npm run tauri build`  (Windows installer / package)
 - After changes to Rust: may need rebuild
 
 ## Notes

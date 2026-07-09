@@ -9,13 +9,13 @@ Glance at the corner of your screen and instantly understand who is likely awake
 - Import friends via QR (camera / clipboard image / file / pasted JSON) — their dots appear on your globe
 - Local-first, privacy-respecting, works completely offline
 
-**v0 status:** Phase 4 polish / alpha packaging in progress (core loop works: live globe → share QR → import friends → glance status).
+**v0 status:** **Alpha released** — `v0.0.1-alpha` (2026-07-09). Core loop signed off: live globe → share QR → import friends → glance status.
 
-Full roadmap and architecture:  
-[docs/dev-workspace/v0-initialization-roadmap.md](docs/dev-workspace/v0-initialization-roadmap.md)
-
-Manual QA checklist for alpha smoke:  
-[docs/manual-qa-checklist.md](docs/manual-qa-checklist.md)
+| Doc | Link |
+|-----|------|
+| **Release notes** | [docs/releases/v0.0.1-alpha.md](docs/releases/v0.0.1-alpha.md) |
+| Manual QA (signed off) | [docs/manual-qa-checklist.md](docs/manual-qa-checklist.md) |
+| Roadmap / architecture | [docs/dev-workspace/v0-initialization-roadmap.md](docs/dev-workspace/v0-initialization-roadmap.md) |
 
 ---
 

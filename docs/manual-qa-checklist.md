@@ -2,7 +2,8 @@
 
 **Purpose:** Short smoke path for “it just works” core loop after a build or meaningful change.  
 **Environment:** Windows preferred (`npm run tauri dev` or packaged build).  
-**Date / build / tester:** 09-Jul-26, alpha v0.0.1, bra-khet
+**Date / build / tester:** 09-Jul-26, alpha v0.0.1, bra-khet  
+**Sign-off:** **Alpha core loop COMPLETE** (2026-07-09)
 
 Mark each item **Pass / Fail / N/A** and note failures.
 
@@ -39,7 +40,7 @@ Mark each item **Pass / Fail / N/A** and note failures.
 | 2.1 | **Preview QR** shows a scannable code | Pass | |
 | 2.2 | Download **SVG** and **PNG** produce files | Pass | |
 | 2.3 | Phone camera / external QR reader can decode the payload (spot check) | Pass | |
-| 2.4 | **Copy** puts a QR PNG on the clipboard (or right-click the QR preview) | Pass | Covered with 3.4 retest; OS right-click on globe is suppressed |
+| 2.4 | **Copy** puts a QR PNG on the clipboard (or right-click the QR preview) | Pass | Prefer **Copy** button; OS right-click on globe is suppressed |
 
 ---
 
@@ -50,15 +51,15 @@ Mark each item **Pass / Fail / N/A** and note failures.
 | 3.1 | **Manual friend** adds a named lat/lon → colored dot on globe | Pass | |
 | 3.2 | **Import JSON** accepts a valid export payload → friend appears | Pass | |
 | 3.3 | **Import file** works for JSON and for a QR image file | Pass | |
-| 3.4 | **Import clipboard image** works when a QR image is on the clipboard | Pass | Preview → **Copy** → Import clipboard image. Future: richer panel right-click / native-feeling mouse interactions. |
-| 3.5 | **Scan camera QR** opens preview, settles, imports or allows cancel | Pass | OBS holding the camera blocked detection; best-effort only. Future: clearer “camera in use / unavailable” hint. |
+| 3.4 | **Import clipboard image** works when a QR image is on the clipboard | Pass | Preview → **Copy** → Import clipboard image. Future: richer panel right-click. |
+| 3.5 | **Scan camera QR** opens preview, settles, imports or allows cancel | Pass | OBS holding camera can block; best-effort. Future: clearer unavailable hint. |
 | 3.6 | Re-importing the same profile upserts (no duplicate dots for same content id) | Pass | |
 | 3.7 | After friends exist, globe empty hint is hidden | Pass | |
 | 3.8 | Restart: imported friends still on globe | Pass | |
 
 ---
 
-## 4. Friend-dot tooltips + pin
+## 4. Friend-dot tooltips + pin - PASS
 
 | # | Check | Result | Notes |
 |---|--------|--------|-------|
@@ -68,23 +69,23 @@ Mark each item **Pass / Fail / N/A** and note failures.
 | 4.4 | While pinned, hover other dots does **not** steal tooltip | Pass | |
 | 4.5 | Click another pin: switches selection; stays paused | Pass | |
 | 4.6 | Click empty globe: unpins + resumes | Pass | |
-| 4.7 | Drag while pinned does not drop the sticky tooltip | | Spot-check if not already done with 4.2–4.6 |
+| 4.7 | Drag while pinned does not drop the sticky tooltip | Pass | |
 
 ---
 
-## 5. Settings persistence
+## 5. Settings persistence - PASS
 
 | # | Check | Result | Notes |
 |---|--------|--------|-------|
 | 5.1 | Toggle **Auto-rotate** off → globe stops idle spin; drag still works | Pass | |
 | 5.2 | Change **Rotation speed** → noticeable when auto-rotate on | Pass | |
-| 5.3 | Toggle **Always on top** → window stays above others (desktop) | **Retest** | Was Fail: pref saved but shell never stayed on top. Fix: add `core:window:allow-set-always-on-top` (default window set only allows *reading* always-on-top). Restart app after pull; toggle on; open another app over it — planette should stay visible. Status should say “Always on top on” (errors now surface if apply fails). |
+| 5.3 | Toggle **Always on top** → window stays above others (desktop) | Pass | Fixed via `core:window:allow-set-always-on-top` |
 | 5.4 | Restart app: settings match last choices | Pass | |
 | 5.5 | Delete `settings.json` only → next launch recreates defaults without error | Pass | |
 
 ---
 
-## 6. Privacy / safety smoke
+## 6. Privacy / safety smoke - PASS
 
 | # | Check | Result | Notes |
 |---|--------|--------|-------|
@@ -94,20 +95,21 @@ Mark each item **Pass / Fail / N/A** and note failures.
 
 ---
 
-## 7. Optional / later (not blocking alpha)
+## 7. Optional / later
 
 | # | Check | Result | Notes |
 |---|--------|--------|-------|
-| 7.1 | Atmosphere limb glow looks acceptable (night side may be flat blue) | Pass | |
+| 7.1 | Atmosphere limb glow looks acceptable (night side may be flat blue) | Pass | Night limb polish deferred |
 | 7.2 | Packaged Windows installer installs and launches | Pass | |
-| 7.3 | Tray / minimize-on-close (when implemented) | N/A | I don't believe this is implemented yet. |
+| 7.3 | Tray / minimize-on-close (when implemented) | N/A | Deferred to post-alpha |
 
 ---
 
 ## Sign-off
 
-- **Core loop pass?** Yes / No  **Yes**  
-- **Blockers:**  Just fix the always-on-top issue.
-- **Nice-to-fix:**  adding the ability to appropriately capture right clicking in submenus or to ensure that the behavior operates appropriately.
-- **Tester:**  bra-khet
-- **Date:**  09-Jul-26
+- **Core loop pass?** **Yes**
+- **Blockers:** None
+- **Nice-to-fix (post-alpha):** richer panel right-click / native pointer UX; camera-in-use copy; tray; terminator direction; night-limb shade
+- **Tester:** bra-khet
+- **Date:** 09-Jul-26
+- **Release notes:** [docs/releases/v0.0.1-alpha.md](./releases/v0.0.1-alpha.md)

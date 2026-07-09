@@ -2,7 +2,7 @@
 
 **Initialized:** 2026-07-08  
 **Owner / Primary:** bra-khet  
-**Current phase:** v0 Phase 4 (Polish, Integration, Packaging & Alpha) — **IN PROGRESS**
+**Current phase:** v0.0.1-alpha **RELEASED** (Phase 4 core complete)  
 **Baseline:** Fresh Tauri v2 + Vite + vanilla TS scaffold (completed + committed in this session)
 
 ---
@@ -18,9 +18,7 @@
 ---
 
 ## Current Sprint Contract
-**This sprint: Seed missing settings.json + README/help/privacy + manual QA checklist.**
-
-Scope: first-run creates defaults when settings.json is absent; expand README; add docs/manual-qa-checklist.md. No installer packaging or tray.
+**This sprint: Wrap v0.0.1-alpha — finalize QA sign-off, release notes, status docs, tag readiness.**
 
 ---
 
@@ -254,6 +252,13 @@ Scope: first-run creates defaults when settings.json is absent; expand README; a
 - Fix: add capability permission; verify via `isAlwaysOnTop` after set; toggle surfaces failures in panel status.
 - Parked future notes: richer panel right-click UX; camera-in-use blurb (TODO Future ideas).
 - Verification: `npm run test:settings`, `npm run build`.
+
+## Session: 2026-07-09 — v0.0.1-alpha release wrap
+- User confirmed 5.3 always-on-top Pass and 4.7 pin-drag Pass; core loop complete.
+- Finalized manual QA checklist sign-off; wrote `docs/releases/v0.0.1-alpha.md`.
+- Updated README, TODO, roadmap, hardening backlog to alpha-released / Phase 5 next.
+- Suggested git tag: `v0.0.1-alpha` (annotated from release notes).
+- Next optional work: tray, richer pointer UX, visual polish — not blocking alpha.
 
 ---
 
